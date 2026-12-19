@@ -11,6 +11,7 @@
 - Monorepo directories: `/mobile`, `/web/staff`, `/web/admin`, `/supabase`, `/ml`, `/design`, `/docs`, `/.github/workflows`.
 - Root `.gitignore`, README, CONTRIBUTING, OPEN_QUESTIONS, IMPROVEMENTS, CHANGELOG and `docs/traceability.csv`.
 - Flutter F0 authoring sources: palette tokens, themes, motion tokens, shared LL widget library, LLBottomNav shell, EN/UR ARB assets and loader, go_router paths/shell, async state components, OpenAPI-based fake API boundary, widget catalogue, widget/state/localization/golden-harness tests.
+- CI workflow `.github/workflows/ci.yml` now runs build_runner, formatting, Flutter analyze/tests, and Supabase pgTAP RLS tests; later Flutter checks are attempted even if an earlier check fails, and any step error fails its job. CI awaits the user's push; no CI run is claimed yet.
 - Supabase project skeleton, `profiles` RLS migration, seed placeholder and pgTAP RLS test.
 - G-02/G-04 are not implemented in F0; their DRAFT status and F1 rebuilding requirement are recorded. D-03–D-05 are deferred to F1. User scheduling for R screens (F3), Staff (W1), Admin (W2) is recorded.
 - The prior HTML patches remain references only at `design/reference_html/`; they are not considered Flutter fixes.
