@@ -1,0 +1,1 @@
+-- Synthetic/local seed only. No real user data. Test fixtures are in supabase/tests/database.

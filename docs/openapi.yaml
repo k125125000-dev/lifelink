@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: LifeLink API (F0 mock contract)
+  version: 0.1.0-draft
+  description: Minimal foundation contract for mock transport wiring. Feature endpoints are added in their owning phases.
+servers:
+  - url: https://api.example.invalid/v1
+    description: Placeholder only; no production endpoint configured.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Read service health for the F0 mock.
+      responses:
+        '200':
+          description: Healthy mock response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /public/summary:
+    get:
+      operationId: getPublicSummary
+      summary: Public aggregate counts; production values must come from the service, never hard-coded demo figures.
+      responses:
+        '200':
+          description: Public aggregate response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSummary'
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok, degraded, unavailable] }
+        requestId: { type: [string, 'null'] }
+    PublicSummary:
+      type: object
+      required: [sampleData, counts]
+      properties:
+        sampleData: { type: boolean }
+        counts:
+          type: object
+          required: [registeredDonors, coordinatedRequests, partnerBanks]
+          properties:
+            registeredDonors: { type: [integer, 'null'], minimum: 0 }
+            coordinatedRequests: { type: [integer, 'null'], minimum: 0 }
+            partnerBanks: { type: [integer, 'null'], minimum: 0 }

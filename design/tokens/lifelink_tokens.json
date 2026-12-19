@@ -1,0 +1,23 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "name": "LifeLink logo-palette foundation",
+  "version": "0.1.0-draft",
+  "status": "F0 foundation; owner review pending",
+  "color": {
+    "lifeRed": { "value": "#C20303", "comment": "Action, urgency, live blood; do not use for body text on dark." },
+    "redTint25": { "value": "#D14041", "comment": "Red glow tint." },
+    "redTint50": { "value": "#DF7D7F", "comment": "Red glow tint." },
+    "deepCrimson": { "value": "#370101" },
+    "deepShadow": { "value": "#170100" },
+    "pureWhite": { "value": "#FCF7FC" },
+    "pearlMist": { "value": "#F4EBF2" }
+  },
+  "spacing": { "unit": 4, "screenPadding": 20, "cardGap": 12 },
+  "radius": { "card": 24, "button": 16, "sheetTop": 32, "input": 14, "pill": 999 },
+  "touchTargetDp": 48,
+  "emergencyTargetDp": 64,
+  "motionMs": { "instant": 100, "fast": 160, "base": 240, "slow": 360, "hero": 600 },
+  "motionCurves": { "standard": [0.2, 0, 0, 1], "decelerate": [0, 0, 0, 1], "accelerate": [0.3, 0, 1, 1] },
+  "typography": { "latin": "Plus Jakarta Sans", "urdu": "Noto Nastaliq Urdu", "bodyMinDarkPx": 13, "textScaleMax": 2.0 },
+  "quality": { "contrastText": "4.5:1", "contrastLargeTextAndIcons": "3:1", "mobileLocales": ["en", "ur"], "themes": ["light", "dark"] }
+}

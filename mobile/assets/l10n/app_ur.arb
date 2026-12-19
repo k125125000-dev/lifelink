@@ -1,0 +1,21 @@
+{
+  "@@locale": "ur",
+  "appName": "لائف لنک",
+  "home": "ہوم",
+  "activity": "سرگرمی",
+  "needBlood": "خون چاہیے",
+  "inbox": "ان باکس",
+  "profile": "پروفائل",
+  "catalogueTitle": "لائف لنک ویجٹ کیٹلاگ",
+  "catalogueSubtitle": "ایف صفر بنیاد — مشترکہ اجزاء کی حالتیں",
+  "loading": "لوڈ ہو رہا ہے",
+  "empty": "ابھی یہاں کچھ نہیں",
+  "error": "کچھ غلط ہو گیا",
+  "offline": "آپ آف لائن ہیں",
+  "success": "مکمل",
+  "donate": "عطیہ دیں",
+  "request": "درخواست",
+  "sampleData": "نمونہ ڈیٹا",
+  "appearsEligible": "بظاہر اہل، بلڈ بینک سے تصدیق شدہ",
+  "finalScreening": "حتمی اسکریننگ مرکز پر ہوگی"
+}
