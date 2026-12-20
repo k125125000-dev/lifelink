@@ -1,4 +1,4 @@
-NEXT STEP: Implement G-20–G-22 (My reports, Update required, System states), then continue D-01–D-06 in Stage A.
+NEXT STEP: Implement D-01–D-06 (donor setup and home) in Demo mode; then resolve all D-19 links and continue the Stage A screen order.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -28,9 +28,9 @@ NEXT STEP: Implement G-20–G-22 (My reports, Update required, System states), t
 - [~] G-17 Help centre
 - [~] G-18 Guide detail
 - [~] G-19 Report a problem
-- [ ] G-20 My reports
-- [ ] G-21 Update required
-- [ ] G-22 System states
+- [~] G-20 My reports
+- [~] G-21 Update required
+- [~] G-22 System states
 
 ### Donor/mobile
 - [ ] D-01 Donor basics
@@ -118,7 +118,7 @@ NEXT STEP: Implement G-20–G-22 (My reports, Update required, System states), t
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- G-01–G-19 and D-07–D-14 are WIP only; G-12 availability shortcut targets not-yet-built D-19.
+- G-01–G-22 and D-07–D-14 are WIP only; G-12 availability shortcut targets not-yet-built D-19.
 - Widget tests stall during initial `pumpWidget`; focused route-only test passed. Widget behavior remains unverified.
 - Flutter analysis has 48 informational findings (mostly older code); zero-findings requirement is unmet.
 - G-08 legal text is not configured; current sample policy is non-binding, pending OQ-11 review.

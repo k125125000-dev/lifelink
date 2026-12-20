@@ -77,6 +77,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
   Widget build(BuildContext context) {
     final currentLocale = Localizations.localeOf(context).languageCode;
     if (_language == 'en' && currentLocale == 'ur') _language = 'ur';
+    if (widget.screenId == 'G-22') return _systemStatesScreen();
     if (widget.state != 'success') return _stateScaffold();
     return switch (widget.screenId) {
       'G-02' => _languageScreen(),
@@ -97,6 +98,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'G-17' => _helpCentreScreen(),
       'G-18' => _guideDetailScreen(),
       'G-19' => _reportProblemScreen(),
+      'G-20' => _myReportsScreen(),
+      'G-21' => _updateRequiredScreen(),
+      'G-22' => _systemStatesScreen(),
       _ => _unavailableScreen(),
     };
   }
@@ -201,6 +205,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
     'G-17' => _copy('Help centre', 'مدد مرکز'),
     'G-18' => _copy('Guide', 'رہنما'),
     'G-19' => _copy('Report a problem', 'مسئلے کی اطلاع دیں'),
+    'G-20' => _copy('My reports', 'میری رپورٹس'),
+    'G-21' => _copy('Update required', 'اپ ڈیٹ ضروری ہے'),
+    'G-22' => _copy('System status', 'سسٹم کی حالت'),
     _ => _copy('LifeLink', 'لائف لنک'),
   };
 
@@ -1992,6 +1999,270 @@ class _GeneralScreenState extends State<GeneralScreen> {
           ),
         ],
       ),
+    ),
+  );
+
+  Widget _myReportsScreen() => Scaffold(
+    appBar: LLAppBar(title: _title),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 14),
+          LLGlassCard(
+            child: Row(
+              children: [
+                const Icon(Icons.flag_outlined, color: LLColors.lifeRed),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _copy(
+                      'Sample reports · no reporter details shown',
+                      'نمونہ رپورٹس · اطلاع دینے والے کی '
+                          'تفصیل نہیں دکھائی جاتی',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _reportStatusCard(
+            'OPEN',
+            _copy('Report received', 'رپورٹ موصول ہوئی'),
+            _copy(
+              'We are reviewing this sample report.',
+              'اس نمونہ رپورٹ کا جائزہ لیا جا رہا ہے۔',
+            ),
+          ),
+          const SizedBox(height: 10),
+          _reportStatusCard(
+            'RESOLVED',
+            _copy('Review complete', 'جائزہ مکمل'),
+            _copy(
+              'The report was reviewed. No reporter identity is shared.',
+              'رپورٹ کا جائزہ لیا گیا۔ اطلاع دینے والے کی '
+                  'شناخت شیئر نہیں کی جاتی۔',
+            ),
+          ),
+          const SizedBox(height: 16),
+          _continueButton(
+            label: _copy('Report a problem', 'مسئلے کی اطلاع دیں'),
+            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-19')),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _reportStatusCard(String status, String title, String outcome) =>
+      LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.timeline, color: LLColors.deepCrimson),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                Text(status),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(outcome),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: status == 'RESOLVED' ? 1 : .35,
+              color: LLColors.lifeRed,
+              backgroundColor: LLColors.pearlMist,
+            ),
+          ],
+        ),
+      );
+
+  Widget _updateRequiredScreen() => PopScope(
+    canPop: false,
+    child: Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(LLSpacing.screen),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _heroMark(
+                  Icons.system_update_alt,
+                  _copy('Update required', 'اپ ڈیٹ ضروری ہے'),
+                  size: 200,
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  _copy(
+                    'Update LifeLink to continue',
+                    'جاری رکھنے کے لیے LifeLink اپ ڈیٹ کریں',
+                  ),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _copy(
+                    'Version information is a sample '
+                        'configuration in this Demo build.',
+                    'اس ڈیمو میں ورژن کی معلومات نمونہ ترتیب ہے۔',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                LLButton(
+                  label: _copy('Open app store', 'ایپ اسٹور کھولیں'),
+                  icon: Icons.open_in_new,
+                  onPressed: _showStoreNotConfigured,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _showStoreNotConfigured() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(
+        _copy('Store link not configured', 'اسٹور لنک ترتیب نہیں دیا گیا'),
+      ),
+      content: Text(
+        _copy(
+          'The store listing is a release configuration.',
+          'اسٹور لسٹنگ ریلیز کی ترتیب ہے۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Close', 'بند کریں')),
+        ),
+      ],
+    ),
+  );
+
+  Widget _systemStatesScreen() {
+    final state = widget.state;
+    final details = switch (state) {
+      'offline' => (
+        Icons.wifi_off,
+        _copy('You are offline', 'آپ آف لائن ہیں'),
+        _copy(
+          'Cached essentials and queued actions remain available.',
+          'محفوظ ضروری معلومات اور قطار میں لگی کارروائیاں دستیاب رہتی ہیں۔',
+        ),
+      ),
+      'maintenance' => (
+        Icons.build_circle_outlined,
+        _copy('Service maintenance', 'سروس کی دیکھ بھال جاری ہے'),
+        _copy(
+          'Some services are temporarily unavailable. Try again later.',
+          'کچھ سروسز عارضی طور پر دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔',
+        ),
+      ),
+      'no-access' => (
+        Icons.lock_outline,
+        _copy('No access', 'رسائی نہیں'),
+        _copy(
+          'This account cannot open this screen.',
+          'یہ اکاؤنٹ اس اسکرین تک رسائی نہیں رکھتا۔',
+        ),
+      ),
+      'not-found' => (
+        Icons.search_off,
+        _copy('Page not found', 'صفحہ نہیں ملا'),
+        _copy(
+          'This page is not available. Return to the welcome screen.',
+          'یہ صفحہ دستیاب نہیں۔ خوش آمدید اسکرین پر واپس جائیں۔',
+        ),
+      ),
+      'error' => (
+        Icons.error_outline,
+        _copy('Something went wrong', 'کچھ غلط ہو گیا'),
+        _copy(
+          'No changes were saved. Try again when connected.',
+          'کوئی تبدیلی محفوظ نہیں ہوئی۔ منسلک ہونے پر دوبارہ کوشش کریں۔',
+        ),
+      ),
+      _ => (
+        Icons.info_outline,
+        _copy('System status is not connected', 'سسٹم کی حالت منسلک نہیں'),
+        _copy(
+          'This Demo build does not check live service status.',
+          'یہ ڈیمو لائیو سروس کی حالت نہیں دیکھتا۔',
+        ),
+      ),
+    };
+    return Scaffold(
+      appBar: LLAppBar(title: _title),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(LLSpacing.screen),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _heroMark(details.$1, details.$2, size: 172),
+                const SizedBox(height: 20),
+                Text(
+                  details.$2,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                Text(details.$3, textAlign: TextAlign.center),
+                const SizedBox(height: 18),
+                if (state == 'no-access' || state == 'not-found')
+                  _continueButton(
+                    label: _copy('Return to welcome', 'خوش آمدید پر واپس'),
+                    onPressed: () =>
+                        context.go(LLRoutePaths.mobileScreen('G-04')),
+                  )
+                else
+                  LLButton(
+                    label: _copy('Retry', 'دوبارہ کوشش کریں'),
+                    variant: LLButtonVariant.outline,
+                    onPressed: _showDemoRetryNotice,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showDemoRetryNotice() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(_copy('Demo mode', 'ڈیمو موڈ')),
+      content: Text(
+        _copy(
+          'No live service is connected. Nothing was sent; '
+              'try again when connected.',
+          'لائیو سروس منسلک نہیں۔ کچھ بھی نہیں بھیجا گیا؛ '
+              'منسلک ہونے پر دوبارہ کوشش کریں۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Close', 'بند کریں')),
+        ),
+      ],
     ),
   );
 

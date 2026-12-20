@@ -20,6 +20,7 @@ void main() {
     expect(LLRoutePaths.mobileScreen('G-06'), '/screen/G-06');
     expect(LLRoutePaths.mobileScreen('G-08'), '/screen/G-08');
     expect(LLRoutePaths.mobileScreen('G-14'), '/screen/G-14');
+    expect(LLRoutePaths.mobileScreen('G-22'), '/screen/G-22');
   });
 
   testWidgets('FR-GEN-001 language choice switches to Urdu and continues', (
