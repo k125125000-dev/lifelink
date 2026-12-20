@@ -18,6 +18,8 @@ void main() {
   test('FR-GEN-001 screen IDs are explicit app routes', () {
     expect(LLRoutePaths.mobileScreen('G-02'), '/screen/G-02');
     expect(LLRoutePaths.mobileScreen('G-06'), '/screen/G-06');
+    expect(LLRoutePaths.mobileScreen('G-08'), '/screen/G-08');
+    expect(LLRoutePaths.mobileScreen('G-14'), '/screen/G-14');
   });
 
   testWidgets('FR-GEN-001 language choice switches to Urdu and continues', (
@@ -53,6 +55,22 @@ void main() {
     await pumpBounded(tester);
     expect(
       find.textContaining('Final screening takes place at the centre.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('FR-NOT-010 urgent filter never shows update rows', (
+    tester,
+  ) async {
+    await pumpScreen(tester, '/screen/G-11');
+    expect(find.text('No urgent messages'), findsOneWidget);
+    expect(find.text('Sample request update'), findsNothing);
+
+    await tester.tap(find.text('Updates'));
+    await pumpBounded(tester);
+    expect(find.text('Sample request update'), findsOneWidget);
+    expect(
+      find.text('This request has been completed, thank you.'),
       findsOneWidget,
     );
   });

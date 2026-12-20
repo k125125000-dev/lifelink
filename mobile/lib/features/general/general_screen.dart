@@ -41,11 +41,17 @@ class _GeneralScreenState extends State<GeneralScreen> {
   bool _notificationsEnabled = false;
   bool _areaLocationEnabled = false;
   bool _liveLocationEnabled = false;
+  bool _largeSimpleMode = false;
+  bool _profileDonorRole = true;
+  String _inboxFilter = 'urgent';
+  bool _allNotificationsRead = false;
+  final TextEditingController _profileNameController = TextEditingController();
 
   @override
   void dispose() {
     _onboardingController.dispose();
     _consentController.dispose();
+    _profileNameController.dispose();
     super.dispose();
   }
 
@@ -64,6 +70,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'G-08' => _consentScreen(),
       'G-09' => _notificationPrimerScreen(),
       'G-10' => _locationPrimerScreen(),
+      'G-11' => _inboxScreen(),
+      'G-12' => _profileHubScreen(),
+      'G-13' => _editProfileScreen(),
+      'G-14' => _settingsScreen(),
       _ => _unavailableScreen(),
     };
   }
@@ -159,6 +169,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
     'G-08' => _copy('Terms and privacy', 'شرائط اور رازداری'),
     'G-09' => _copy('Stay informed', 'باخبر رہیں'),
     'G-10' => _copy('Choose location access', 'مقام تک رسائی منتخب کریں'),
+    'G-11' => _copy('Inbox', 'ان باکس'),
+    'G-12' => _copy('Profile', 'پروفائل'),
+    'G-13' => _copy('Edit profile', 'پروفائل میں ترمیم'),
+    'G-14' => _copy('Settings', 'ترتیبات'),
     _ => _copy('LifeLink', 'لائف لنک'),
   };
 
@@ -1123,6 +1137,421 @@ class _GeneralScreenState extends State<GeneralScreen> {
           ),
         ],
       ),
+    ),
+  );
+
+  Widget _inboxScreen() => Scaffold(
+    appBar: LLAppBar(
+      title: _title,
+      actions: [
+        IconButton(
+          tooltip: _copy('Profile', 'پروفائل'),
+          onPressed: () => context.go(LLRoutePaths.mobileScreen('G-12')),
+          icon: const Icon(Icons.account_circle_outlined),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 12),
+          Semantics(
+            liveRegion: true,
+            label: _allNotificationsRead
+                ? _copy('No unread messages', 'کوئی غیر پڑھے پیغام نہیں')
+                : _copy(
+                    'One unread sample message',
+                    'ایک غیر پڑھا نمونہ پیغام',
+                  ),
+            child: LLGlassCard(
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.mark_email_unread_outlined,
+                    color: LLColors.lifeRed,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _allNotificationsRead
+                          ? _copy('All caught up', 'تمام پیغامات دیکھ لیے گئے')
+                          : _copy(
+                              'Sample inbox · 1 unread',
+                              'نمونہ ان باکس · 1 غیر پڑھا',
+                            ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _allNotificationsRead
+                        ? null
+                        : () => setState(() => _allNotificationsRead = true),
+                    child: Text(_copy('Mark all read', 'سب کو پڑھا ہوا کریں')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LLSegmented(
+            values: const ['Urgent', 'Updates'],
+            selected: _inboxFilter == 'urgent' ? 'Urgent' : 'Updates',
+            onChanged: (value) =>
+                setState(() => _inboxFilter = value.toLowerCase()),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _copy('Today', 'آج'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (_inboxFilter == 'urgent')
+            SizedBox(
+              height: 220,
+              child: LLEmptyState(
+                title: _copy('No urgent messages', 'کوئی فوری پیغام نہیں'),
+                message: _copy(
+                  'Urgent messages will appear here when available.',
+                  'فوری پیغامات دستیاب ہونے پر یہاں دکھائے جائیں گے۔',
+                ),
+              ),
+            )
+          else
+            LLCard(
+              padding: EdgeInsets.zero,
+              child: LLNotificationTile(
+                title: _copy('Sample request update', 'نمونہ درخواست اپ ڈیٹ'),
+                subtitle: _copy(
+                  'This request has been completed, thank you.',
+                  'یہ درخواست مکمل ہو گئی ہے، شکریہ۔',
+                ),
+                unread: !_allNotificationsRead,
+                onTap: () => setState(() => _allNotificationsRead = true),
+              ),
+            ),
+          const SizedBox(height: 18),
+          Text(
+            _copy('Earlier · last 90 days', 'پہلے · گزشتہ 90 دن'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(
+            _copy(
+              'Older notifications are kept for up to 90 days.',
+              'پرانے نوٹیفکیشن 90 دن تک محفوظ رکھے جاتے ہیں۔',
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _profileHubScreen() => Scaffold(
+    appBar: LLAppBar(title: _title),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 16),
+          LLGlassCard(
+            child: Row(
+              children: [
+                Semantics(
+                  image: true,
+                  label: _copy('Demo profile avatar', 'ڈیمو پروفائل تصویر'),
+                  child: const CircleAvatar(
+                    radius: 32,
+                    backgroundColor: LLColors.pearlMist,
+                    child: Icon(
+                      Icons.person_outline,
+                      color: LLColors.deepCrimson,
+                      size: 34,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _copy('Demo profile', 'ڈیمو پروفائل'),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      Text(_copy('Sample account', 'نمونہ اکاؤنٹ')),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.verified_user_outlined,
+                  color: LLColors.deepCrimson,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _copy('Your roles', 'آپ کے کردار'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          LLSegmented(
+            values: const ['Donor', 'Requester'],
+            selected: _profileDonorRole ? 'Donor' : 'Requester',
+            onChanged: (role) =>
+                setState(() => _profileDonorRole = role == 'Donor'),
+          ),
+          const SizedBox(height: 12),
+          _profileRow(
+            Icons.edit_outlined,
+            _copy('Edit profile', 'پروفائل میں ترمیم'),
+            'G-13',
+          ),
+          _profileRow(Icons.tune, _copy('Availability', 'دستیابی'), 'D-19'),
+          _profileRow(
+            Icons.privacy_tip_outlined,
+            _copy('Privacy and consents', 'رازداری اور رضامندی'),
+            'G-16',
+          ),
+          _profileRow(Icons.language, _copy('Language', 'زبان'), 'G-15'),
+          _profileRow(Icons.help_outline, _copy('Help', 'مدد'), 'G-17'),
+          _profileRow(
+            Icons.settings_outlined,
+            _copy('Settings', 'ترتیبات'),
+            'G-14',
+          ),
+          LLListTile(
+            title: _copy('Sign out', 'سائن آؤٹ'),
+            leading: const Icon(Icons.logout),
+            onTap: () => context.go(LLRoutePaths.splash),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _profileRow(IconData icon, String title, String screenId) =>
+      LLListTile(
+        title: title,
+        leading: Icon(icon),
+        onTap: () => context.go(LLRoutePaths.mobileScreen(screenId)),
+      );
+
+  Widget _editProfileScreen() => Scaffold(
+    appBar: LLAppBar(
+      title: _title,
+      leading: IconButton(
+        tooltip: _copy('Back', 'واپس'),
+        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-12')),
+        icon: const Icon(Icons.arrow_back),
+      ),
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _profileNameController,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: _copy('Full name', 'پورا نام'),
+              prefixIcon: const Icon(Icons.person_outline),
+            ),
+          ),
+          const SizedBox(height: 12),
+          LLListTile(
+            title: _copy('Date of birth', 'تاریخ پیدائش'),
+            subtitle: _copy('Year and month only', 'صرف سال اور مہینہ'),
+            leading: const Icon(Icons.calendar_month_outlined),
+            onTap: _showDemoProfileNotice,
+          ),
+          LLListTile(
+            title: _copy('Gender', 'جنس'),
+            subtitle: _copy('Choose in Live mode', 'لائیو موڈ میں منتخب کریں'),
+            leading: const Icon(Icons.badge_outlined),
+            onTap: _showDemoProfileNotice,
+          ),
+          LLListTile(
+            title: _copy('Blood group', 'بلڈ گروپ'),
+            subtitle: _copy('Not verified in Demo', 'ڈیمو میں تصدیق شدہ نہیں'),
+            leading: const Icon(Icons.bloodtype_outlined),
+            trailing: TextButton(
+              onPressed: _showDemoProfileNotice,
+              child: Text(_copy('Request change', 'تبدیلی کی درخواست')),
+            ),
+          ),
+          TextField(
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: _copy('Weight · kg', 'وزن · کلوگرام'),
+              prefixIcon: const Icon(Icons.monitor_weight_outlined),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            decoration: InputDecoration(
+              labelText: _copy('City and area', 'شہر اور علاقہ'),
+              prefixIcon: const Icon(Icons.location_city_outlined),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(
+              labelText: _copy('Email · optional', 'ای میل · اختیاری'),
+              prefixIcon: const Icon(Icons.email_outlined),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LLButton(
+            label: _copy('Save · Demo only', 'محفوظ کریں · صرف ڈیمو'),
+            onPressed: _showDemoProfileNotice,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _showDemoProfileNotice() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(_copy('Demo only', 'صرف ڈیمو')),
+      content: Text(
+        _copy(
+          'Profile changes are not saved in this Demo build.',
+          'اس ڈیمو میں پروفائل کی تبدیلیاں محفوظ نہیں ہوتیں۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Close', 'بند کریں')),
+        ),
+      ],
+    ),
+  );
+
+  Widget _settingsScreen() => Scaffold(
+    appBar: LLAppBar(title: _title),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 12),
+          Text(
+            _copy('Preferences', 'ترجیحات'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          _profileRow(
+            Icons.language,
+            _copy('Language and theme', 'زبان اور تھیم'),
+            'G-15',
+          ),
+          _profileRow(
+            Icons.notifications_outlined,
+            _copy('Notifications', 'نوٹیفکیشن'),
+            'G-09',
+          ),
+          _profileRow(
+            Icons.privacy_tip_outlined,
+            _copy('Privacy and consents', 'رازداری اور رضامندی'),
+            'G-16',
+          ),
+          _profileRow(
+            Icons.download_outlined,
+            _copy('Export my data', 'میرا ڈیٹا برآمد کریں'),
+            'G-16',
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _copy('Accessibility', 'رسائی'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          LLSwitchTile(
+            title: _copy('Large and simple display', 'بڑا اور سادہ ڈسپلے'),
+            subtitle: _copy(
+              'Use larger text and touch targets in this Demo session.',
+              'اس ڈیمو سیشن میں بڑا متن اور ٹچ کے بڑے اہداف استعمال کریں۔',
+            ),
+            value: _largeSimpleMode,
+            onChanged: (value) => setState(() => _largeSimpleMode = value),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _copy('Alerts', 'الرٹس'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          LLListTile(
+            title: _copy(
+              'Emergency alerts stay enabled',
+              'ہنگامی الرٹس فعال رہتے ہیں',
+            ),
+            subtitle: _copy(
+              'Turn availability off if you do not want donor requests.',
+              'اگر آپ عطیہ درخواستیں نہیں چاہتے تو دستیابی بند کریں۔',
+            ),
+            leading: const Icon(Icons.emergency_outlined),
+            trailing: const Icon(Icons.lock_outline),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _copy('Account', 'اکاؤنٹ'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          _profileRow(
+            Icons.help_outline,
+            _copy('Help and legal', 'مدد اور قانونی معلومات'),
+            'G-17',
+          ),
+          LLListTile(
+            title: _copy('Delete account', 'اکاؤنٹ حذف کریں'),
+            subtitle: _copy(
+              'Personal data is anonymised within 30 days.',
+              'ذاتی ڈیٹا 30 دن کے اندر گمنام کیا جاتا ہے۔',
+            ),
+            leading: const Icon(Icons.delete_outline),
+            onTap: _confirmDemoDeletion,
+          ),
+          LLListTile(
+            title: _copy('Sign out', 'سائن آؤٹ'),
+            leading: const Icon(Icons.logout),
+            onTap: () => context.go(LLRoutePaths.splash),
+          ),
+          Text(
+            _copy('LifeLink · Demo build', 'LifeLink · ڈیمو بلڈ'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _confirmDemoDeletion() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(_copy('Delete Demo account?', 'ڈیمو اکاؤنٹ حذف کریں؟')),
+      content: Text(
+        _copy(
+          'This Demo account has no saved '
+              'personal data. No account will be deleted.',
+          'اس ڈیمو اکاؤنٹ میں ذاتی ڈیٹا محفوظ نہیں۔ '
+              'کوئی اکاؤنٹ حذف نہیں ہوگا۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Keep account', 'اکاؤنٹ برقرار رکھیں')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Close', 'بند کریں')),
+        ),
+      ],
     ),
   );
 

@@ -1,4 +1,4 @@
-NEXT STEP: Implement G-11–G-14 (Inbox, Profile, Edit Profile, Settings) in Demo mode, reusing shared widgets and SRS privacy rules.
+NEXT STEP: Implement G-15–G-19 (Language/theme, Privacy/data, Help, Guide, Report problem) in Demo mode, including reachable links from Profile and Settings.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -19,10 +19,10 @@ NEXT STEP: Implement G-11–G-14 (Inbox, Profile, Edit Profile, Settings) in Dem
 - [~] G-08 Terms/privacy consent
 - [~] G-09 Notification primer
 - [~] G-10 Location primer
-- [ ] G-11 Inbox
-- [ ] G-12 Profile hub
-- [ ] G-13 Edit profile
-- [ ] G-14 Settings
+- [~] G-11 Inbox
+- [~] G-12 Profile hub
+- [~] G-13 Edit profile
+- [~] G-14 Settings
 - [ ] G-15 Language/theme
 - [ ] G-16 Privacy/data
 - [ ] G-17 Help centre
@@ -118,7 +118,7 @@ NEXT STEP: Implement G-11–G-14 (Inbox, Profile, Edit Profile, Settings) in Dem
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- General onboarding/role/consent work and the earlier donor journey are committed as WIP; the full screen batches remain incomplete.
+- G-11–G-14 and earlier screens are committed as WIP; profile/settings shortcuts to G-15–G-17 await those next screens.
 - Most widget tests stall in initial `pumpWidget`; only a focused route-only test passed. Widget tests are not verified.
 - Latest Flutter analysis had 48 informational findings (mostly existing); zero-findings requirement is unmet.
 - Full SRS/80-screen scope is substantially incomplete; no web or ML service exists yet.
