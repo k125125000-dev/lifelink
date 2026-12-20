@@ -1,0 +1,81 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelink_mobile/app.dart';
+import 'package:lifelink_mobile/app/app_routes.dart';
+import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import '../test_pump.dart';
+
+void main() {
+  test('FR-DON-010 journey links keep screen IDs explicit', () {
+    expect(LLRoutePaths.donorJourney('D-10'), '/donor/D-10');
+    expect(LLRoutePaths.donorJourney('D-14'), '/donor/D-14');
+  });
+
+  testWidgets('FR-DON-010 demo arrival code is visibly non-scannable', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const LifeLinkApp(initialLocation: '/donor/D-11'),
+    );
+    await pumpBounded(tester);
+
+    expect(find.text('Demo preview · not scannable'), findsOneWidget);
+    expect(find.textContaining('does not create a check-in code'), findsOneWidget);
+    expect(find.text('Simulate staff scan · Demo only'), findsOneWidget);
+  });
+
+  testWidgets('FR-DON-010 arrival action advances to D-11', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-10'));
+    await pumpBounded(tester);
+
+    await tester.tap(find.text('I have arrived'));
+    await pumpBounded(tester);
+    expect(find.text('Demo preview · not scannable'), findsOneWidget);
+  });
+
+  testWidgets('UX-008 donor deferral does not expose a medical reason', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-13'));
+    await pumpBounded(tester);
+
+    expect(find.text('Not able to donate today'), findsWidgets);
+    expect(find.textContaining('No reason is needed'), findsOneWidget);
+    expect(find.textContaining('illness'), findsNothing);
+  });
+
+  for (final state in DonorPageState.values) {
+    testWidgets('UX-008 D-10 renders ${state.name} state', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() async => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LifeLinkApp(initialLocation: '/donor/D-10?state=${state.name}'),
+      );
+      await pumpBounded(tester);
+      expect(find.byType(DonorJourneyScreen), findsOneWidget);
+      switch (state) {
+        case DonorPageState.loading:
+          expect(find.byType(LLSkeleton), findsWidgets);
+          break;
+        case DonorPageState.empty:
+          expect(find.text('No active visit'), findsOneWidget);
+          break;
+        case DonorPageState.error:
+          expect(find.text('Try again'), findsOneWidget);
+          break;
+        case DonorPageState.offline:
+          expect(find.textContaining('Offline.'), findsOneWidget);
+          break;
+        case DonorPageState.success:
+          expect(find.text('Sample data · demonstration only'), findsOneWidget);
+          break;
+      }
+    });
+  }
+}

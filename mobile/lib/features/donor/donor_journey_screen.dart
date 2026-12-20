@@ -1,0 +1,485 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../design_system/design_tokens.dart';
+import '../../design_system/motion_preferences.dart';
+import '../../design_system/motion_tokens.dart';
+import '../../design_system/widgets/foundation_widgets.dart';
+import '../../l10n/app_localizations.dart';
+
+/// D-10..D-14: donor travel, check-in, completion, neutral deferral, eligibility.
+/// Demo QR content is explicitly non-scannable; no medical decision is made here.
+class DonorJourneyScreen extends StatefulWidget {
+  const DonorJourneyScreen({super.key, required this.screenId, this.state});
+
+  final String screenId;
+  final DonorPageState? state;
+
+  @override
+  State<DonorJourneyScreen> createState() => _DonorJourneyScreenState();
+}
+
+enum DonorPageState { loading, empty, error, offline, success }
+
+class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
+  late DonorPageState _pageState = widget.state ?? DonorPageState.success;
+  bool _cancelled = false;
+  bool _deferred = false;
+
+  bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
+  String _c(String en, String ur) => _isUrdu ? ur : en;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final title = switch (widget.screenId) {
+      'D-10' => _c('On the way', 'راستے میں'),
+      'D-11' => _c('Arrival check-in', 'آمد کا اندراج'),
+      'D-12' => _c('Thank you', 'شکریہ'),
+      'D-13' => _c('Not able to donate today', 'آج عطیہ ممکن نہیں'),
+      'D-14' => _c('Eligibility information', 'اہلیت کی معلومات'),
+      _ => _c('Donor journey', 'عطیہ دہندہ کا سفر'),
+    };
+    final disableMotion = LLMotionPreferences.shouldDisableAnimations(context);
+    return Scaffold(
+      appBar: LLAppBar(
+        title: title,
+        leading: IconButton(
+          tooltip: _c('Back', 'واپس'),
+          onPressed: () => context.go(LLRoutePaths.splash),
+          icon: const Icon(Icons.arrow_back),
+        ),
+        textScale: MediaQuery.textScalerOf(context).scale(1),
+      ),
+      body: SafeArea(
+        top: false,
+        child: AnimatedSwitcher(
+          duration: disableMotion ? Duration.zero : LLMotion.fast,
+          child: _stateBody(l10n, key: ValueKey('$_pageState-${widget.screenId}')),
+        ),
+      ),
+    );
+  }
+
+  Widget _stateBody(AppLocalizations l10n, {required Key key}) {
+    if (_pageState == DonorPageState.loading) {
+      return ListView(
+        key: key,
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: const [
+          LLSkeleton(height: 220, radius: LLRadii.card),
+          SizedBox(height: 16),
+          LLSkeleton(height: 26, width: 210),
+          SizedBox(height: 12),
+          LLSkeleton(height: 88),
+          SizedBox(height: 16),
+          LLSkeleton(height: 56),
+        ],
+      );
+    }
+    if (_pageState == DonorPageState.empty) {
+      return ListView(
+        key: key,
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          const SizedBox(height: 100),
+          LLEmptyState(
+            title: _c('No active visit', 'کوئی فعال وزٹ نہیں'),
+            message: _c(
+              'An accepted request will appear here when one is available.',
+              'قبول کی گئی درخواست دستیاب ہونے پر یہاں دکھائی دے گی۔',
+            ),
+            icon: Icons.volunteer_activism_outlined,
+            action: LLButton(
+              label: _c('View eligibility information', 'اہلیت کی معلومات دیکھیں'),
+              variant: LLButtonVariant.outline,
+              onPressed: () => _open('D-14'),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView(
+      key: key,
+      padding: const EdgeInsets.fromLTRB(
+        LLSpacing.screen,
+        8,
+        LLSpacing.screen,
+        32,
+      ),
+      children: [
+        _sampleBanner(),
+        if (_pageState == DonorPageState.offline) ...[
+          const SizedBox(height: 12),
+          LLBanner(
+            message: _c(
+              'Offline. Saved details are shown; updates will wait until you reconnect.',
+              'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
+            ),
+            kind: LLBannerKind.offline,
+          ),
+        ],
+        if (_pageState == DonorPageState.error) ...[
+          const SizedBox(height: 12),
+          LLBanner(
+            message: _c(
+              'This information could not be refreshed. Try again when connected.',
+              'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ کوشش کریں۔',
+            ),
+            kind: LLBannerKind.error,
+          ),
+          const SizedBox(height: 8),
+          LLButton(
+            label: _c('Try again', 'دوبارہ کوشش کریں'),
+            variant: LLButtonVariant.outline,
+            onPressed: () => setState(() => _pageState = DonorPageState.success),
+          ),
+        ],
+        const SizedBox(height: 12),
+        switch (widget.screenId) {
+          'D-10' => _onTheWay(),
+          'D-11' => _arrivalCheckIn(),
+          'D-12' => _thankYou(),
+          'D-13' => _deferral(),
+          'D-14' => _eligibility(l10n),
+          _ => _unknownScreen(),
+        },
+      ],
+    );
+  }
+
+  Widget _sampleBanner() => Semantics(
+    label: _c('Sample data. Demonstration only.', 'نمونہ ڈیٹا۔ صرف مظاہرے کے لیے۔'),
+    child: LLCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          const Icon(Icons.science_outlined, color: LLColors.lifeRed, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              _c('Sample data · demonstration only', 'نمونہ ڈیٹا · صرف مظاہرے کے لیے'),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _onTheWay() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        _cancelled
+            ? _c('Visit cancelled', 'وزٹ منسوخ ہو گیا')
+            : _c('Travel to the blood bank', 'بلڈ بینک تک جائیں'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const SizedBox(height: 12),
+      if (_cancelled)
+        LLEmptyState(
+          title: _c('This demo visit is cancelled', 'یہ ڈیمو وزٹ منسوخ ہے'),
+          message: _c(
+            'No requester contact details are shown in this preview.',
+            'اس پیش نظارہ میں درخواست گزار کی رابطہ معلومات نہیں دکھائی جاتیں۔',
+          ),
+          icon: Icons.check_circle_outline,
+        )
+      else ...[
+        _builtInMap(),
+        const SizedBox(height: 12),
+        LLCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک'),
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 6),
+              Text(_c('Pilot location not configured', 'پائلٹ مقام ترتیب نہیں دیا گیا')),
+              const SizedBox(height: 12),
+              Text(
+                _c(
+                  'Your exact location is not displayed to the requester. Live location sharing is not active in this demo.',
+                  'درخواست گزار کو آپ کا درست مقام نہیں دکھایا جاتا۔ اس ڈیمو میں لائیو مقام شیئرنگ فعال نہیں ہے۔',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        LLButton(
+          label: _c('I have arrived', 'میں پہنچ گیا/گئی ہوں'),
+          icon: Icons.place_outlined,
+          onPressed: () => _open('D-11'),
+        ),
+        const SizedBox(height: 8),
+        LLButton(
+          label: _c('Cancel visit', 'وزٹ منسوخ کریں'),
+          variant: LLButtonVariant.outline,
+          onPressed: _confirmCancel,
+        ),
+      ],
+    ],
+  );
+
+  Widget _builtInMap() => Semantics(
+    image: true,
+    label: _c('Illustrative map preview, not a live route', 'مثالی نقشہ، لائیو راستہ نہیں'),
+    child: Container(
+      height: 220,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(LLRadii.card),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.pureWhite, LLColors.pearlMist],
+        ),
+      ),
+      child: ExcludeSemantics(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Positioned.fill(
+              child: CustomPaint(painter: _SampleRoadPainter()),
+            ),
+            const Positioned(
+              left: 18,
+              bottom: 22,
+              child: LLMapPin(label: 'You'),
+            ),
+            const Positioned(
+              right: 22,
+              top: 24,
+              child: LLMapPin(label: 'Sample destination', accepted: true),
+            ),
+            Positioned(
+              bottom: 10,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: LLColors.pureWhite.withValues(alpha: .94),
+                  borderRadius: BorderRadius.circular(LLRadii.pill),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  child: Text(
+                    _c(
+                      'Illustrative map · no live location',
+                      'مثالی نقشہ · لائیو مقام نہیں',
+                    ),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _arrivalCheckIn() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(_c('Show this at the desk', 'کاؤنٹر پر یہ دکھائیں'),
+          style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 12),
+      LLGlassCard(
+        child: Column(
+          children: [
+            const Icon(Icons.qr_code_2, size: 112, color: LLColors.deepCrimson),
+            const SizedBox(height: 8),
+            Text(
+              _c('Demo preview · not scannable', 'ڈیمو پیش نظارہ · اسکین نہیں ہو سکتا'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _c(
+                'A real single-use QR code is issued and verified by the server. This demo does not create a check-in code.',
+                'اصل ایک بار استعمال ہونے والا کیو آر کوڈ سرور جاری اور تصدیق کرتا ہے۔ یہ ڈیمو چیک اِن کوڈ نہیں بناتا۔',
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Text(
+          _c('Final screening takes place at the centre.', 'حتمی اسکریننگ مرکز پر ہوگی۔'),
+        ),
+      ),
+      const SizedBox(height: 16),
+      LLButton(
+        label: _c('Simulate staff scan · Demo only', 'اسٹاف اسکین کی نقل · صرف ڈیمو'),
+        icon: Icons.qr_code_scanner,
+        onPressed: () => _open('D-12'),
+      ),
+      const SizedBox(height: 8),
+      LLButton(
+        label: _c('Unable to donate today', 'آج عطیہ ممکن نہیں'),
+        variant: LLButtonVariant.outline,
+        onPressed: () => _open('D-13'),
+      ),
+    ],
+  );
+
+  Widget _thankYou() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: 24),
+      const Icon(Icons.favorite_border, size: 80, color: LLColors.lifeRed),
+      const SizedBox(height: 12),
+      Text(
+        _c('Thank you for showing up', 'آنے کا شکریہ'),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Text(
+          _c(
+            'This is a sample completion screen. A donation is recorded only after authorized blood bank staff confirm it.',
+            'یہ نمونہ تکمیل اسکرین ہے۔ عطیہ صرف مجاز بلڈ بینک عملے کی تصدیق کے بعد ریکارڈ ہوتا ہے۔',
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ),
+      const SizedBox(height: 16),
+      LLButton(
+        label: _c('View eligibility information', 'اہلیت کی معلومات دیکھیں'),
+        variant: LLButtonVariant.outline,
+        onPressed: () => _open('D-14'),
+      ),
+    ],
+  );
+
+  Widget _deferral() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        _c('Not able to donate today', 'آج عطیہ ممکن نہیں'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Text(
+          _deferred
+              ? _c('Your response was saved in this demo.', 'آپ کا جواب اس ڈیمو میں محفوظ ہو گیا۔')
+              : _c(
+                  'No reason is needed. A re-eligibility date has not been configured for this sample.',
+                  'وجہ بتانا ضروری نہیں۔ اس نمونے کے لیے دوبارہ اہلیت کی تاریخ ترتیب نہیں دی گئی۔',
+                ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      if (!_deferred)
+        LLButton(
+          label: _c('Confirm for this demo', 'اس ڈیمو کے لیے تصدیق کریں'),
+          onPressed: () => setState(() => _deferred = true),
+        ),
+      const SizedBox(height: 8),
+      LLButton(
+        label: _c('Back to eligibility information', 'اہلیت کی معلومات پر واپس جائیں'),
+        variant: LLButtonVariant.outline,
+        onPressed: () => _open('D-14'),
+      ),
+    ],
+  );
+
+  Widget _eligibility(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(_c('Eligibility information', 'اہلیت کی معلومات'),
+          style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${_c('Example wording: ', 'مثالی متن: ')}${l10n.text('appearsEligible')}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            Text(l10n.text('finalScreening')),
+            const SizedBox(height: 12),
+            Text(
+              _c(
+                'Medical thresholds and any re-eligibility date come from partner-bank configuration; none is assumed in this sample.',
+                'طبی حدیں اور دوبارہ اہلیت کی تاریخ شراکت دار بینک کی ترتیب سے آتی ہے؛ اس نمونے میں کوئی فرضی قدر نہیں لی گئی۔',
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+      LLButton(
+        label: _c('Back to the journey', 'سفر پر واپس جائیں'),
+        onPressed: () => _open('D-10'),
+      ),
+    ],
+  );
+
+  Widget _unknownScreen() => LLEmptyState(
+    title: _c('Screen not available', 'اسکرین دستیاب نہیں'),
+    message: _c('This donor screen ID is not in this batch.', 'یہ عطیہ دہندہ اسکرین شناخت اس بیچ میں نہیں ہے۔'),
+  );
+
+  Future<void> _confirmCancel() async {
+    final shouldCancel = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(_c('Cancel this visit?', 'یہ وزٹ منسوخ کریں؟')),
+        content: Text(
+          _c('This only changes the sample journey. No contact details are shared.', 'یہ صرف نمونہ سفر بدلتا ہے۔ رابطہ معلومات شیئر نہیں ہوتیں۔'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(_c('Keep visit', 'وزٹ جاری رکھیں')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(_c('Cancel visit', 'وزٹ منسوخ کریں')),
+          ),
+        ],
+      ),
+    );
+    if (shouldCancel == true && mounted) setState(() => _cancelled = true);
+  }
+
+  void _open(String screenId) => context.go(LLRoutePaths.donorJourney(screenId));
+}
+
+class _SampleRoadPainter extends CustomPainter {
+  const _SampleRoadPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final roadPaint = Paint()
+      ..color = LLColors.deepCrimson.withValues(alpha: .11)
+      ..strokeWidth = 18
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final paths = [
+      Path()..moveTo(0, size.height * .28)..cubicTo(size.width * .22, size.height * .2, size.width * .35, size.height * .75, size.width, size.height * .56),
+      Path()..moveTo(size.width * .2, 0)..cubicTo(size.width * .34, size.height * .35, size.width * .58, size.height * .44, size.width * .65, size.height),
+      Path()..moveTo(0, size.height * .78)..lineTo(size.width, size.height * .14),
+    ];
+    for (final path in paths) {
+      canvas.drawPath(path, roadPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SampleRoadPainter oldDelegate) => false;
+}

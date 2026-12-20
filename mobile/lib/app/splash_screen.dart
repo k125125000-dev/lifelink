@@ -42,6 +42,9 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
     super.dispose();
   }
 
+  bool _isUrdu(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'ur';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -103,6 +106,17 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                         child: Text(l10n.text('debugCatalogue')),
                       ),
                     ],
+                    const SizedBox(height: LLSpacing.unit),
+                    TextButton(
+                      onPressed: () => context.go(
+                        LLRoutePaths.donorJourney('D-10'),
+                      ),
+                      child: Text(
+                        _isUrdu(context)
+                            ? 'عطیہ دہندہ کے سفر کا نمونہ دیکھیں'
+                            : 'Preview donor journey · sample',
+                      ),
+                    ),
                   ],
                 ),
               ),
