@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/app/app_routes.dart';
 import 'package:material_ui/material_ui.dart';
+import 'test_pump.dart';
 
 void main() {
   test('FR-GEN-001 deep-link IDs are percent-encoded', () {
@@ -12,7 +13,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const LifeLinkApp());
-    await tester.pumpAndSettle();
+    await pumpBounded(tester);
     expect(find.text('LifeLink'), findsOneWidget);
     expect(find.text('Connect. Coordinate. Care.'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
@@ -22,11 +23,13 @@ void main() {
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    addTearDown(() async {
+      await tester.binding.setSurfaceSize(null);
+    });
     await tester.pumpWidget(
       const LifeLinkApp(initialLocation: LLRoutePaths.catalogue),
     );
-    await tester.pumpAndSettle();
+    await pumpBounded(tester);
     expect(find.text('LifeLink widget catalogue'), findsOneWidget);
     expect(find.text('Need blood'), findsWidgets);
   });

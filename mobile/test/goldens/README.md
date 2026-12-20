@@ -1,3 +1,8 @@
 # Golden baselines
 
-No PNG baselines are committed yet because Flutter/Skia and the target font assets were unavailable in the F0 authoring environment. After installing Flutter and obtaining the approved font assets, generate with `flutter test --update-goldens`, inspect each PNG against the Design Bible, and commit only approved baselines. The golden test source remains explicitly skipped until that review step.
+The EN light 1x and UR dark 2x baselines are reviewed screenshots for the
+shared component catalogue. The harness loads the bundled Latin and Nastaliq
+fonts plus Material Icons, disables motion through `MediaQuery`, and advances
+finite frames with bounded pumps. To intentionally review changes, run each
+named golden separately with `flutter test --update-goldens --plain-name ...`;
+inspect the resulting PNG before accepting it.

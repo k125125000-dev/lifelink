@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design_system/design_tokens.dart';
+import '../design_system/motion_preferences.dart';
 import '../design_system/motion_tokens.dart';
 import '../l10n/app_localizations.dart';
 import 'app_routes.dart';
@@ -20,7 +21,20 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: LLMotion.hero,
-  )..forward();
+  );
+  bool _hasStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (LLMotionPreferences.shouldDisableAnimations(context)) {
+      _controller.value = 1;
+      _hasStarted = true;
+    } else if (!_hasStarted) {
+      _hasStarted = true;
+      _controller.forward();
+    }
+  }
 
   @override
   void dispose() {

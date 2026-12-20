@@ -59,6 +59,8 @@ abstract final class LifeLinkTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: LLTypography.latin,
+          fontFamilyFallback: const [LLTypography.urdu],
           color: foreground,
           fontSize: 20,
           fontWeight: FontWeight.w800,
@@ -104,7 +106,10 @@ abstract final class LifeLinkTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LLRadii.button),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          textStyle: const TextStyle(
+            fontFamily: LLTypography.latin,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -113,6 +118,7 @@ abstract final class LifeLinkTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LLRadii.button),
           ),
+          textStyle: const TextStyle(fontFamily: LLTypography.latin),
         ),
       ),
     );

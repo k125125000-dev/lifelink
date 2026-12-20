@@ -21,7 +21,10 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: LLAppBar(title: l10n.text('catalogueTitle')),
+      appBar: LLAppBar(
+        title: l10n.text('catalogueTitle'),
+        textScale: MediaQuery.textScalerOf(context).scale(1),
+      ),
       bottomNavigationBar: LLBottomNav(
         selectedIndex: _selectedNavIndex,
         inboxBadge: 3,

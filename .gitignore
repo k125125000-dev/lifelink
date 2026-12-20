@@ -26,7 +26,9 @@ service-role*.json
 .DS_Store
 Thumbs.db
 
-# Generated reports and test diffs
+# Generated logs and test diffs
+*.log
+*.exit
 **/failures/
 *.profdata
 *.lcov

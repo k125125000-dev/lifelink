@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'test_pump.dart';
 
 void main() {
   testWidgets('ARB locale delegate loads English and Urdu copy', (
@@ -26,10 +27,10 @@ void main() {
       ),
     );
     await pump(const Locale('en'));
-    await tester.pumpAndSettle();
+    await pumpBounded(tester);
     expect(find.text('LifeLink'), findsOneWidget);
     await pump(const Locale('ur'));
-    await tester.pumpAndSettle();
+    await pumpBounded(tester);
     expect(find.text('لائف لنک'), findsOneWidget);
   });
 }

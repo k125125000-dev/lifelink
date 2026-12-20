@@ -1,8 +1,10 @@
+import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../design_tokens.dart';
+import '../motion_preferences.dart';
 import '../motion_tokens.dart';
 
 /// Shared F0 widgets. Feature screens should compose these rather than
@@ -14,15 +16,25 @@ class LLAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.leading,
     this.actions = const [],
+    this.textScale = 1,
   });
   final String title;
   final Widget? leading;
   final List<Widget> actions;
+  final double textScale;
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => Size.fromHeight(
+    max(
+      kToolbarHeight,
+      kToolbarHeight + (textScale - 1).clamp(0, 1) * 32,
+    ).toDouble(),
+  );
   @override
-  Widget build(BuildContext context) =>
-      AppBar(title: Text(title), leading: leading, actions: actions);
+  Widget build(BuildContext context) => AppBar(
+    title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+    leading: leading,
+    actions: actions,
+  );
 }
 
 enum LLButtonVariant {
@@ -63,6 +75,7 @@ class LLButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final busy = state == LLButtonState.loading;
+    final reduceMotion = LLMotionPreferences.shouldDisableAnimations(context);
     final disabled =
         state == LLButtonState.disabled || onPressed == null || busy;
     final color =
@@ -76,9 +89,12 @@ class LLButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (busy) ...[
-          const SizedBox.square(
+          SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator(
+              value: reduceMotion ? 0.62 : null,
+              strokeWidth: 2,
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -1042,44 +1058,54 @@ class LLBottomNav extends StatelessWidget {
     (Icons.person_outline, 'Profile'),
   ];
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        LLSpacing.navInset,
-        LLSpacing.unit,
-        LLSpacing.navInset,
-        LLSpacing.navBottomInset,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(LLRadii.navBar),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: .94),
-            border: Border.all(
-              color: LLColors.redTint50.withValues(alpha: .35),
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: LLColors.shadowSoft,
-                blurRadius: 16,
-                offset: Offset(0, 5),
+  Widget build(BuildContext context) {
+    final textScaleFactor = MediaQuery.textScalerOf(context).scale(1);
+    final navHeight = max(
+      LLSpacing.navHeight,
+      LLSpacing.navHeight + (textScaleFactor - 1).clamp(0, 1) * 48,
+    ).toDouble();
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          LLSpacing.navInset,
+          LLSpacing.unit,
+          LLSpacing.navInset,
+          LLSpacing.navBottomInset,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(LLRadii.navBar),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(
+                context,
+              ).colorScheme.surface.withValues(alpha: .94),
+              border: Border.all(
+                color: LLColors.redTint50.withValues(alpha: .35),
               ),
-            ],
-          ),
-          child: SizedBox(
-            height: LLSpacing.navHeight,
-            child: Row(
-              children: [
-                for (var i = 0; i < _items.length; i++)
-                  Expanded(child: _navItem(context, i)),
+              boxShadow: const [
+                BoxShadow(
+                  color: LLColors.shadowSoft,
+                  blurRadius: 16,
+                  offset: Offset(0, 5),
+                ),
               ],
+            ),
+            child: SizedBox(
+              height: navHeight,
+              child: Row(
+                children: [
+                  for (var i = 0; i < _items.length; i++)
+                    Expanded(child: _navItem(context, i)),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
   Widget _navItem(BuildContext context, int index) {
     final (icon, defaultLabel) = _items[index];
     final label = labels != null && index < labels!.length
