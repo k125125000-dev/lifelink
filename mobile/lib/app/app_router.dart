@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../catalog/widget_catalog_screen.dart';
 import '../features/donor/donor_journey_screen.dart';
@@ -9,6 +10,10 @@ import 'splash_screen.dart';
 
 GoRouter createLifeLinkRouter({
   required ValueChanged<String> onLocaleChanged,
+  required ValueChanged<ThemeMode> onThemeChanged,
+  required ThemeMode themeMode,
+  required ValueChanged<bool> onLargeSimpleChanged,
+  required bool largeSimpleMode,
   String initialLocation = LLRoutePaths.splash,
 }) => GoRouter(
   initialLocation: initialLocation,
@@ -25,6 +30,10 @@ GoRouter createLifeLinkRouter({
         screenId: state.pathParameters['screenId'] ?? '',
         state: state.uri.queryParameters['state'] ?? 'success',
         onLocaleChanged: onLocaleChanged,
+        onThemeChanged: onThemeChanged,
+        themeMode: themeMode,
+        onLargeSimpleChanged: onLargeSimpleChanged,
+        largeSimpleMode: largeSimpleMode,
       ),
     ),
     GoRoute(

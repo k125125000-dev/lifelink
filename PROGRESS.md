@@ -1,4 +1,4 @@
-NEXT STEP: Implement G-15–G-19 (Language/theme, Privacy/data, Help, Guide, Report problem) in Demo mode, including reachable links from Profile and Settings.
+NEXT STEP: Implement G-20–G-22 (My reports, Update required, System states), then continue D-01–D-06 in Stage A.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -23,11 +23,11 @@ NEXT STEP: Implement G-15–G-19 (Language/theme, Privacy/data, Help, Guide, Rep
 - [~] G-12 Profile hub
 - [~] G-13 Edit profile
 - [~] G-14 Settings
-- [ ] G-15 Language/theme
-- [ ] G-16 Privacy/data
-- [ ] G-17 Help centre
-- [ ] G-18 Guide detail
-- [ ] G-19 Report a problem
+- [~] G-15 Language/theme
+- [~] G-16 Privacy/data
+- [~] G-17 Help centre
+- [~] G-18 Guide detail
+- [~] G-19 Report a problem
 - [ ] G-20 My reports
 - [ ] G-21 Update required
 - [ ] G-22 System states
@@ -118,9 +118,10 @@ NEXT STEP: Implement G-15–G-19 (Language/theme, Privacy/data, Help, Guide, Rep
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- G-11–G-14 and earlier screens are committed as WIP; profile/settings shortcuts to G-15–G-17 await those next screens.
-- Most widget tests stall in initial `pumpWidget`; only a focused route-only test passed. Widget tests are not verified.
-- Latest Flutter analysis had 48 informational findings (mostly existing); zero-findings requirement is unmet.
-- Full SRS/80-screen scope is substantially incomplete; no web or ML service exists yet.
+- G-01–G-19 and D-07–D-14 are WIP only; G-12 availability shortcut targets not-yet-built D-19.
+- Widget tests stall during initial `pumpWidget`; focused route-only test passed. Widget behavior remains unverified.
+- Flutter analysis has 48 informational findings (mostly older code); zero-findings requirement is unmet.
+- G-08 legal text is not configured; current sample policy is non-binding, pending OQ-11 review.
+- Full 80-screen SRS scope is incomplete; no web portal or ML service exists yet.
 - Backend CI is not green/verified. Do not claim backend readiness.
-- The full user brief was not present in the repository; `AREENA_BRIEF.md` is a concise working copy, not a verbatim duplicate.
+- `AREENA_BRIEF.md` is a concise working copy, not a verbatim duplicate of the full user prompt.

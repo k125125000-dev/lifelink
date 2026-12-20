@@ -13,11 +13,19 @@ class GeneralScreen extends StatefulWidget {
     super.key,
     required this.screenId,
     required this.onLocaleChanged,
+    required this.onThemeChanged,
+    required this.themeMode,
+    required this.onLargeSimpleChanged,
+    required this.largeSimpleMode,
     this.state = 'success',
   });
 
   final String screenId;
   final ValueChanged<String> onLocaleChanged;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  final ThemeMode themeMode;
+  final ValueChanged<bool> onLargeSimpleChanged;
+  final bool largeSimpleMode;
   final String state;
 
   @override
@@ -41,17 +49,27 @@ class _GeneralScreenState extends State<GeneralScreen> {
   bool _notificationsEnabled = false;
   bool _areaLocationEnabled = false;
   bool _liveLocationEnabled = false;
-  bool _largeSimpleMode = false;
   bool _profileDonorRole = true;
   String _inboxFilter = 'urgent';
   bool _allNotificationsRead = false;
   final TextEditingController _profileNameController = TextEditingController();
+  final TextEditingController _helpSearchController = TextEditingController();
+  final TextEditingController _reportDescriptionController =
+      TextEditingController();
+  String _helpQuery = '';
+  String _reportCategory = 'bug';
+  bool _smsConsent = false;
+  bool _analyticsConsent = false;
+  bool _doNotContact = false;
+  bool _reportSubmitted = false;
 
   @override
   void dispose() {
     _onboardingController.dispose();
     _consentController.dispose();
     _profileNameController.dispose();
+    _helpSearchController.dispose();
+    _reportDescriptionController.dispose();
     super.dispose();
   }
 
@@ -74,6 +92,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'G-12' => _profileHubScreen(),
       'G-13' => _editProfileScreen(),
       'G-14' => _settingsScreen(),
+      'G-15' => _languageThemeScreen(),
+      'G-16' => _privacyDataScreen(),
+      'G-17' => _helpCentreScreen(),
+      'G-18' => _guideDetailScreen(),
+      'G-19' => _reportProblemScreen(),
       _ => _unavailableScreen(),
     };
   }
@@ -173,6 +196,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
     'G-12' => _copy('Profile', 'پروفائل'),
     'G-13' => _copy('Edit profile', 'پروفائل میں ترمیم'),
     'G-14' => _copy('Settings', 'ترتیبات'),
+    'G-15' => _copy('Language and theme', 'زبان اور تھیم'),
+    'G-16' => _copy('Privacy and data', 'رازداری اور ڈیٹا'),
+    'G-17' => _copy('Help centre', 'مدد مرکز'),
+    'G-18' => _copy('Guide', 'رہنما'),
+    'G-19' => _copy('Report a problem', 'مسئلے کی اطلاع دیں'),
     _ => _copy('LifeLink', 'لائف لنک'),
   };
 
@@ -250,6 +278,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
               },
             ),
             const SizedBox(height: 8),
+            _textButton(
+              _copy('Large and simple display', 'بڑا اور سادہ ڈسپلے'),
+              () => context.go(LLRoutePaths.mobileScreen('G-14')),
+            ),
             _textButton(
               _copy('Skip for now', 'ابھی چھوڑیں'),
               () => context.go(LLRoutePaths.mobileScreen('G-04')),
@@ -1476,8 +1508,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
               'Use larger text and touch targets in this Demo session.',
               'اس ڈیمو سیشن میں بڑا متن اور ٹچ کے بڑے اہداف استعمال کریں۔',
             ),
-            value: _largeSimpleMode,
-            onChanged: (value) => setState(() => _largeSimpleMode = value),
+            value: widget.largeSimpleMode,
+            onChanged: widget.onLargeSimpleChanged,
           ),
           const SizedBox(height: 12),
           Text(
@@ -1552,6 +1584,414 @@ class _GeneralScreenState extends State<GeneralScreen> {
           child: Text(_copy('Close', 'بند کریں')),
         ),
       ],
+    ),
+  );
+
+  Widget _languageThemeScreen() => Scaffold(
+    appBar: LLAppBar(
+      title: _title,
+      leading: IconButton(
+        tooltip: _copy('Back', 'واپس'),
+        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-14')),
+        icon: const Icon(Icons.arrow_back),
+      ),
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 18),
+          _heroMark(
+            Icons.translate,
+            _copy(
+              'Choose your language and theme',
+              'اپنی زبان اور تھیم منتخب کریں',
+            ),
+            size: 160,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _copy('Language', 'زبان'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          LLSegmented(
+            values: const ['English', 'اردو'],
+            selected: _language == 'ur' ? 'اردو' : 'English',
+            onChanged: (value) {
+              final code = value == 'اردو' ? 'ur' : 'en';
+              setState(() => _language = code);
+              widget.onLocaleChanged(code);
+            },
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _copy('Theme', 'تھیم'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          LLSegmented(
+            values: const ['System', 'Light', 'Dark'],
+            selected: switch (widget.themeMode) {
+              ThemeMode.light => 'Light',
+              ThemeMode.dark => 'Dark',
+              ThemeMode.system => 'System',
+            },
+            onChanged: (value) => widget.onThemeChanged(switch (value) {
+              'Light' => ThemeMode.light,
+              'Dark' => ThemeMode.dark,
+              _ => ThemeMode.system,
+            }),
+          ),
+          const SizedBox(height: 16),
+          LLGlassCard(
+            child: Text(
+              _copy('Preview · LifeLink', 'پیش نظارہ · LifeLink'),
+              style: Theme.of(context).textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _privacyDataScreen() => Scaffold(
+    appBar: LLAppBar(title: _title),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 12),
+          LLSwitchTile(
+            title: _copy('SMS updates', 'SMS اپ ڈیٹس'),
+            subtitle: _copy(
+              'Optional messages about requests you use.',
+              'آپ کی استعمال کردہ درخواستوں کے اختیاری پیغامات۔',
+            ),
+            value: _smsConsent,
+            onChanged: (value) => setState(() => _smsConsent = value),
+          ),
+          LLSwitchTile(
+            title: _copy('Optional analytics', 'اختیاری تجزیات'),
+            subtitle: _copy(
+              'Off by default. No personal details are included.',
+              'ابتدا میں بند۔ ذاتی تفصیلات شامل نہیں ہوتیں۔',
+            ),
+            value: _analyticsConsent,
+            onChanged: (value) => setState(() => _analyticsConsent = value),
+          ),
+          LLSwitchTile(
+            title: _copy(
+              'Do not contact me for donor requests',
+              'عطیہ درخواستوں کے لیے مجھ سے رابطہ نہ کریں',
+            ),
+            value: _doNotContact,
+            onChanged: (value) => setState(() => _doNotContact = value),
+          ),
+          const SizedBox(height: 12),
+          LLBanner(
+            message: _copy(
+              'Changes are kept for this Demo session only.',
+              'تبدیلیاں صرف اس ڈیمو سیشن کے لیے ہیں۔',
+            ),
+            kind: LLBannerKind.info,
+          ),
+          const SizedBox(height: 12),
+          LLButton(
+            label: _copy(
+              'Request data export · Demo',
+              'ڈیٹا برآمد کرنے کی درخواست · ڈیمو',
+            ),
+            icon: Icons.download_outlined,
+            variant: LLButtonVariant.outline,
+            onPressed: _showExportNotice,
+          ),
+          const SizedBox(height: 8),
+          LLListTile(
+            title: _copy('Account deletion', 'اکاؤنٹ حذف کرنا'),
+            subtitle: _copy(
+              'Review the account deletion details.',
+              'اکاؤنٹ حذف کرنے کی تفصیل دیکھیں۔',
+            ),
+            leading: const Icon(Icons.delete_outline),
+            onTap: () => context.go(LLRoutePaths.mobileScreen('G-14')),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _showExportNotice() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(_copy('Data export · Demo', 'ڈیٹا برآمد · ڈیمو')),
+      content: Text(
+        _copy(
+          'A signed export link is not available in Demo mode.',
+          'ڈیمو موڈ میں دستخط شدہ برآمدی لنک دستیاب نہیں۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Close', 'بند کریں')),
+        ),
+      ],
+    ),
+  );
+
+  Widget _helpCentreScreen() {
+    final topics = <(String, String, IconData)>[
+      (
+        'Frequently asked questions',
+        'اکثر پوچھے گئے سوالات',
+        Icons.quiz_outlined,
+      ),
+      ('Donation guide', 'عطیہ دینے کی رہنمائی', Icons.menu_book_outlined),
+      ('Eligibility guide', 'اہلیت کی رہنمائی', Icons.fact_check_outlined),
+    ];
+    final filtered = topics.where((topic) {
+      final query = _helpQuery.toLowerCase();
+      return query.isEmpty ||
+          topic.$1.toLowerCase().contains(query) ||
+          topic.$2.contains(query);
+    });
+    return Scaffold(
+      appBar: LLAppBar(title: _title),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(LLSpacing.screen),
+          children: [
+            _demoNotice(),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _helpSearchController,
+              onChanged: (value) => setState(() => _helpQuery = value),
+              decoration: InputDecoration(
+                labelText: _copy('Search help', 'مدد تلاش کریں'),
+                prefixIcon: const Icon(Icons.search),
+              ),
+            ),
+            const SizedBox(height: 12),
+            LLBanner(
+              message: _copy(
+                'Available offline · sample help content',
+                'آف لائن دستیاب · نمونہ مدد مواد',
+              ),
+              kind: LLBannerKind.info,
+            ),
+            const SizedBox(height: 12),
+            for (final topic in filtered)
+              LLListTile(
+                title: _copy(topic.$1, topic.$2),
+                leading: Icon(topic.$3),
+                onTap: () => context.go(LLRoutePaths.mobileScreen('G-18')),
+              ),
+            if (filtered.isEmpty)
+              LLEmptyState(
+                title: _copy(
+                  'No matching help topics',
+                  'مدد کا کوئی متعلقہ موضوع نہیں',
+                ),
+                message: _copy(
+                  'Try another search.',
+                  'کوئی اور لفظ تلاش کریں۔',
+                ),
+              ),
+            const SizedBox(height: 12),
+            LLCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _copy('Emergency numbers', 'ہنگامی نمبرز'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _copy(
+                      'Sample configuration · numbers pending '
+                          'approval (OQ-09).',
+                      'نمونہ ترتیب · نمبرز کی منظوری باقی ہے (OQ-09).',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            LLListTile(
+              title: _copy('Report a problem', 'مسئلے کی اطلاع دیں'),
+              leading: const Icon(Icons.flag_outlined),
+              onTap: () => context.go(LLRoutePaths.mobileScreen('G-19')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _guideDetailScreen() => Scaffold(
+    appBar: LLAppBar(
+      title: _title,
+      leading: IconButton(
+        tooltip: _copy('Back', 'واپس'),
+        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-17')),
+        icon: const Icon(Icons.arrow_back),
+      ),
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 18),
+          _heroMark(
+            Icons.menu_book_outlined,
+            _copy('How LifeLink coordinates', 'LifeLink کیسے تعاون کرتا ہے'),
+            size: 160,
+          ),
+          const SizedBox(height: 14),
+          _guideStep(
+            '1',
+            _copy(
+              'Share the request details.',
+              'درخواست کی تفصیلات فراہم کریں۔',
+            ),
+          ),
+          _guideStep(
+            '2',
+            _copy(
+              'LifeLink coordinates with participating centres and alerts.',
+              'LifeLink شریک مراکز کے ساتھ رابطہ کرتا اور الرٹس بھیجتا ہے۔',
+            ),
+          ),
+          _guideStep(
+            '3',
+            _copy(
+              'A donor chooses whether to respond.',
+              'عطیہ دہندہ خود فیصلہ کرتا ہے کہ جواب دینا ہے یا نہیں۔',
+            ),
+          ),
+          _guideStep(
+            '4',
+            _copy(
+              'Final screening takes place at the centre.',
+              'حتمی اسکریننگ مرکز پر ہوتی ہے۔',
+            ),
+          ),
+          const SizedBox(height: 12),
+          LLBanner(
+            message: _copy(
+              'LifeLink does not determine medical fitness.',
+              'LifeLink طبی اہلیت کا فیصلہ نہیں کرتا۔',
+            ),
+            kind: LLBannerKind.info,
+          ),
+          const SizedBox(height: 16),
+          _continueButton(
+            label: _copy('Back to help', 'مدد پر واپس'),
+            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-17')),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _guideStep(String number, String text) => LLCard(
+    child: Row(
+      children: [
+        CircleAvatar(
+          backgroundColor: LLColors.pearlMist,
+          foregroundColor: LLColors.deepCrimson,
+          child: Text(number),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
+
+  Widget _reportProblemScreen() => Scaffold(
+    appBar: LLAppBar(title: _title),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 14),
+          Text(
+            _copy('What happened?', 'کیا مسئلہ پیش آیا؟'),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final category in const [
+                'fake request',
+                'misconduct',
+                'no-show',
+                'privacy issue',
+                'bug',
+              ])
+                ChoiceChip(
+                  label: Text(
+                    _copy(category, switch (category) {
+                      'fake request' => 'جعلی درخواست',
+                      'misconduct' => 'نامناسب رویہ',
+                      'no-show' => 'عدم حاضری',
+                      'privacy issue' => 'رازداری کا مسئلہ',
+                      _ => 'بگ',
+                    }),
+                  ),
+                  selected: _reportCategory == category,
+                  onSelected: (_) => setState(() => _reportCategory = category),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _reportDescriptionController,
+            onChanged: (_) => setState(() {}),
+            minLines: 4,
+            maxLines: 8,
+            maxLength: 2000,
+            decoration: InputDecoration(
+              labelText: _copy('Describe the problem', 'مسئلے کی وضاحت کریں'),
+              alignLabelWithHint: true,
+            ),
+          ),
+          Text(
+            _copy(
+              'Image is optional. Demo uploads are not sent.',
+              'تصویر اختیاری ہے۔ ڈیمو کی اپ لوڈز نہیں بھیجی جاتیں۔',
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_reportSubmitted)
+            LLBanner(
+              message: _copy(
+                'Sample report saved in this Demo session.',
+                'نمونہ رپورٹ اس ڈیمو سیشن میں محفوظ ہے۔',
+              ),
+              kind: LLBannerKind.success,
+            ),
+          LLButton(
+            label: _reportSubmitted
+                ? _copy('Report submitted · Demo', 'رپورٹ جمع · ڈیمو')
+                : _copy('Submit report · Demo', 'رپورٹ جمع کریں · ڈیمو'),
+            onPressed:
+                _reportDescriptionController.text.trim().isEmpty ||
+                    _reportSubmitted
+                ? null
+                : () => setState(() => _reportSubmitted = true),
+          ),
+        ],
+      ),
     ),
   );
 

@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -18,12 +20,24 @@ class LifeLinkApp extends StatefulWidget {
 
 class _LifeLinkAppState extends State<LifeLinkApp> {
   Locale _locale = const Locale('en');
+  ThemeMode _themeMode = ThemeMode.system;
+  bool _largeSimpleMode = false;
   late final GoRouter _router = createLifeLinkRouter(
     initialLocation: widget.initialLocation,
     onLocaleChanged: (languageCode) {
       if (!mounted) return;
       setState(() => _locale = Locale(languageCode));
     },
+    onThemeChanged: (themeMode) {
+      if (!mounted) return;
+      setState(() => _themeMode = themeMode);
+    },
+    themeMode: _themeMode,
+    onLargeSimpleChanged: (enabled) {
+      if (!mounted) return;
+      setState(() => _largeSimpleMode = enabled);
+    },
+    largeSimpleMode: _largeSimpleMode,
   );
 
   @override
@@ -38,7 +52,17 @@ class _LifeLinkAppState extends State<LifeLinkApp> {
     debugShowCheckedModeBanner: false,
     theme: LifeLinkTheme.light(),
     darkTheme: LifeLinkTheme.dark(),
+    themeMode: _themeMode,
     routerConfig: _router,
+    builder: (context, child) {
+      if (!_largeSimpleMode) return child ?? const SizedBox.shrink();
+      final mediaQuery = MediaQuery.of(context);
+      final scale = max(1.3, mediaQuery.textScaler.scale(1));
+      return MediaQuery(
+        data: mediaQuery.copyWith(textScaler: TextScaler.linear(scale)),
+        child: child ?? const SizedBox.shrink(),
+      );
+    },
     locale: _locale,
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
