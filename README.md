@@ -27,3 +27,29 @@ Set `storeFile` to the keystore path and add `storePassword`, `keyAlias`, and `k
 ## Runtime notes
 
 Demo mode uses clearly labelled synthetic examples. Live mode uses the configured Supabase URL and public anon/publishable key. SMS delivery, push notifications, and external map services are not required to build; push is off and maps are illustrative. Phone OTP delivery requires a configured Supabase SMS provider. Do not put credentials or personal data in logs.
+
+
+## Check-in QR functions
+
+The `issue-checkin-qr` and `verify-checkin-qr` Edge Functions require a server-only
+`QR_SIGNING_SECRET` containing at least 32 random bytes. Set it through the Supabase
+secret manager in deployed environments, or in the ignored local
+`supabase/functions/.env` file for local development. Never place it in Flutter,
+`mobile/env.json`, or source control. The functions use the caller's authenticated
+JWT and the project's anon/publishable key; they do not use a service-role key.
+
+For a deployment, generate a secret and provide it directly to the CLI (do not print
+or commit it):
+
+```sh
+supabase secrets set QR_SIGNING_SECRET="$(openssl rand -hex 32)"
+```
+
+A platform admin must also set the private `qr_ttl_seconds` workflow setting, for
+example to 300 seconds, using `public.set_workflow_setting`. The setting is required;
+QR issuance fails closed until it exists. Function request contracts:
+
+- `POST /functions/v1/issue-checkin-qr` with `{ "response_id": "<uuid>" }` returns a signed `token` and `expires_at`.
+- `POST /functions/v1/verify-checkin-qr` with `{ "token": "<token>", "blood_bank_id": "<uuid>" }` consumes it once and marks arrival. The authenticated bank staff membership must match the request's blood bank.
+
+Run the cryptographic unit tests with `deno test supabase/functions/_shared/qr_test.ts` when Deno is installed. Database integration tests are in `supabase/tests/database/checkin_qr.test.sql`.

@@ -31,3 +31,9 @@ enabled = false
 
 [functions.health]
 verify_jwt = false
+
+[functions.issue-checkin-qr]
+verify_jwt = true
+
+[functions.verify-checkin-qr]
+verify_jwt = true
