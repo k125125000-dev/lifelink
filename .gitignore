@@ -32,3 +32,6 @@ Thumbs.db
 **/failures/
 *.profdata
 *.lcov
+
+# Local app configuration contains public Supabase client settings only
+/mobile/env.json
