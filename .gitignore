@@ -35,3 +35,6 @@ Thumbs.db
 
 # Local app configuration contains public Supabase client settings only
 /mobile/env.json
+
+# Android release signing material
+/mobile/android/key.properties
