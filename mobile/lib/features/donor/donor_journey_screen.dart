@@ -36,8 +36,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     final l10n = AppLocalizations.of(context);
     final title = switch (widget.screenId) {
       'D-07' => _c('New request alert', 'نئی درخواست کا الرٹ'),
-      'D-08' => _c('Request details', 'درخواست کی تفصیل'),
-      'D-09' => _c('Confirm response', 'جواب کی تصدیق'),
+      'D-08' => _c('Declaration and accept', 'اعلان اور قبولیت'),
+      'D-09' => _c('Accepted route preview', 'قبول شدہ راستے کا پیش نظارہ'),
       'D-10' => _c('On the way', 'راستے میں'),
       'D-11' => _c('Arrival check-in', 'آمد کا اندراج'),
       'D-12' => _c('Thank you', 'شکریہ'),
@@ -60,7 +60,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         top: false,
         child: AnimatedSwitcher(
           duration: disableMotion ? Duration.zero : LLMotion.fast,
-          child: _stateBody(l10n, key: ValueKey('$_pageState-${widget.screenId}')),
+          child: _stateBody(
+            l10n,
+            key: ValueKey('$_pageState-${widget.screenId}'),
+          ),
         ),
       ),
     );
@@ -96,7 +99,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             ),
             icon: Icons.volunteer_activism_outlined,
             action: LLButton(
-              label: _c('View eligibility information', 'اہلیت کی معلومات دیکھیں'),
+              label: _c(
+                'View eligibility information',
+                'اہلیت کی معلومات دیکھیں',
+              ),
               variant: LLButtonVariant.outline,
               onPressed: () => _open('D-14'),
             ),
@@ -138,14 +144,15 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           LLButton(
             label: _c('Try again', 'دوبارہ کوشش کریں'),
             variant: LLButtonVariant.outline,
-            onPressed: () => setState(() => _pageState = DonorPageState.success),
+            onPressed: () =>
+                setState(() => _pageState = DonorPageState.success),
           ),
         ],
         const SizedBox(height: 12),
         switch (widget.screenId) {
           'D-07' => _alert(),
           'D-08' => _requestDetails(),
-          'D-09' => _acceptRequest(),
+          'D-09' => _acceptedRoutePreview(),
           'D-10' => _onTheWay(),
           'D-11' => _arrivalCheckIn(),
           'D-12' => _thankYou(),
@@ -158,7 +165,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   }
 
   Widget _sampleBanner() => Semantics(
-    label: _c('Sample data. Demonstration only.', 'نمونہ ڈیٹا۔ صرف مظاہرے کے لیے۔'),
+    label: _c(
+      'Sample data. Demonstration only.',
+      'نمونہ ڈیٹا۔ صرف مظاہرے کے لیے۔',
+    ),
     child: LLCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
@@ -167,7 +177,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              _c('Sample data · demonstration only', 'نمونہ ڈیٹا · صرف مظاہرے کے لیے'),
+              _c(
+                'Sample data · demonstration only',
+                'نمونہ ڈیٹا · صرف مظاہرے کے لیے',
+              ),
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
@@ -185,12 +198,17 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.notifications_active_outlined,
-                    color: LLColors.lifeRed),
+                const Icon(
+                  Icons.notifications_active_outlined,
+                  color: LLColors.lifeRed,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _c('A request may need your response', 'ایک درخواست آپ کے جواب کی منتظر ہے'),
+                    _c(
+                      'A request may need your response',
+                      'ایک درخواست آپ کے جواب کی منتظر ہے',
+                    ),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -206,9 +224,16 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             const SizedBox(height: 6),
             const LLBloodGroupChip(group: 'O−', selected: true),
             const SizedBox(height: 12),
-            Text(_c('Sample Hospital', 'نمونہ ہسپتال'),
-                style: Theme.of(context).textTheme.titleMedium),
-            Text(_c('Pilot location not configured', 'پائلٹ مقام ترتیب نہیں دیا گیا'))
+            Text(
+              _c('Sample Hospital', 'نمونہ ہسپتال'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(
+              _c(
+                'Pilot location not configured',
+                'پائلٹ مقام ترتیب نہیں دیا گیا',
+              ),
+            ),
           ],
         ),
       ),
@@ -232,22 +257,35 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   Widget _requestDetails() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(_c('Request details', 'درخواست کی تفصیل'),
-          style: Theme.of(context).textTheme.headlineSmall),
+      Text(
+        _c('Request details', 'درخواست کی تفصیل'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
       const SizedBox(height: 12),
       LLCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_c('Sample request', 'نمونہ درخواست'),
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              _c('Sample request', 'نمونہ درخواست'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 12),
             _detailRow(_c('Blood group', 'بلڈ گروپ'), 'O−'),
-            _detailRow(_c('Component', 'اجزا'), _c('Whole blood', 'مکمل خون')) ,
+            _detailRow(_c('Component', 'اجزا'), _c('Whole blood', 'مکمل خون')),
             _detailRow(_c('Units', 'یونٹس'), '1 · ${_c('sample', 'نمونہ')}'),
-            _detailRow(_c('Hospital', 'ہسپتال'), _c('Sample Hospital', 'نمونہ ہسپتال')) ,
-            _detailRow(_c('Distance', 'فاصلہ'), _c('Not available in sample', 'نمونے میں دستیاب نہیں')) ,
-            _detailRow(_c('Deadline', 'آخری وقت'), _c('Not configured', 'ترتیب نہیں دیا گیا')),
+            _detailRow(
+              _c('Hospital', 'ہسپتال'),
+              _c('Sample Hospital', 'نمونہ ہسپتال'),
+            ),
+            _detailRow(
+              _c('Distance', 'فاصلہ'),
+              _c('Not available in sample', 'نمونے میں دستیاب نہیں'),
+            ),
+            _detailRow(
+              _c('Deadline', 'آخری وقت'),
+              _c('Not configured', 'ترتیب نہیں دیا گیا'),
+            ),
           ],
         ),
       ),
@@ -261,27 +299,33 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      LLButton(
-        label: _c('Continue', 'جاری رکھیں'),
-        onPressed: () => _open('D-09'),
-      ),
+      _acceptRequest(),
     ],
   );
 
   Widget _acceptRequest() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(_c('Can you travel to this centre?', 'کیا آپ اس مرکز تک جا سکتے ہیں؟'),
-          style: Theme.of(context).textTheme.headlineSmall),
+      Text(
+        _c('Can you travel to this centre?', 'کیا آپ اس مرکز تک جا سکتے ہیں؟'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
       const SizedBox(height: 12),
       LLCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_c('Sample Hospital', 'نمونہ ہسپتال'),
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              _c('Sample Hospital', 'نمونہ ہسپتال'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 4),
-            Text(_c('Pilot location not configured', 'پائلٹ مقام ترتیب نہیں دیا گیا')),
+            Text(
+              _c(
+                'Pilot location not configured',
+                'پائلٹ مقام ترتیب نہیں دیا گیا',
+              ),
+            ),
             const SizedBox(height: 12),
             Text(
               _c(
@@ -297,14 +341,19 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         contentPadding: EdgeInsets.zero,
         controlAffinity: ListTileControlAffinity.leading,
         onChanged: (value) => setState(() => _canTravel = value ?? false),
-        title: Text(_c('I can travel to the sample centre', 'میں نمونہ مرکز تک جا سکتا/سکتی ہوں')),
+        title: Text(
+          _c(
+            'I can travel to the sample centre',
+            'میں نمونہ مرکز تک جا سکتا/سکتی ہوں',
+          ),
+        ),
       ),
       const SizedBox(height: 8),
       LLButton(
         label: _c('Accept request · Demo only', 'درخواست قبول کریں · صرف ڈیمو'),
         icon: Icons.check,
         state: _canTravel ? LLButtonState.normal : LLButtonState.disabled,
-        onPressed: _canTravel ? () => _open('D-10') : null,
+        onPressed: _canTravel ? () => _open('D-09') : null,
       ),
       const SizedBox(height: 8),
       LLButton(
@@ -336,6 +385,52 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ),
   );
 
+  Widget _acceptedRoutePreview() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        _c('Request accepted · Demo', 'درخواست قبول · ڈیمو'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const SizedBox(height: 12),
+      _builtInMap(),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _c('Destination', 'منزل'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(_c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک')),
+            const SizedBox(height: 10),
+            Text(_c('ETA · not configured', 'متوقع وقت · ترتیب نہیں دیا گیا')),
+            Text(
+              _c(
+                'This is an illustrative route preview. Live navigation begins on the next screen.',
+                'یہ راستے کا مثالی پیش نظارہ ہے۔ اگلی اسکرین پر لائیو نیویگیشن شروع ہوگی۔',
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+      LLButton(
+        label: _c('Start navigation · Demo', 'نیویگیشن شروع کریں · ڈیمو'),
+        icon: Icons.directions,
+        onPressed: () => _open('D-10'),
+      ),
+      const SizedBox(height: 8),
+      LLButton(
+        label: _c('Cancel visit', 'وزٹ منسوخ کریں'),
+        variant: LLButtonVariant.outline,
+        onPressed: _confirmCancel,
+      ),
+    ],
+  );
+
   Widget _onTheWay() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -362,10 +457,17 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک'),
-                  style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                _c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 6),
-              Text(_c('Pilot location not configured', 'پائلٹ مقام ترتیب نہیں دیا گیا')),
+              Text(
+                _c(
+                  'Pilot location not configured',
+                  'پائلٹ مقام ترتیب نہیں دیا گیا',
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 _c(
@@ -394,7 +496,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
 
   Widget _builtInMap() => Semantics(
     image: true,
-    label: _c('Illustrative map preview, not a live route', 'مثالی نقشہ، لائیو راستہ نہیں'),
+    label: _c(
+      'Illustrative map preview, not a live route',
+      'مثالی نقشہ، لائیو راستہ نہیں',
+    ),
     child: Container(
       height: 220,
       decoration: BoxDecoration(
@@ -455,8 +560,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   Widget _arrivalCheckIn() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(_c('Show this at the desk', 'کاؤنٹر پر یہ دکھائیں'),
-          style: Theme.of(context).textTheme.headlineSmall),
+      Text(
+        _c('Show this at the desk', 'کاؤنٹر پر یہ دکھائیں'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
       const SizedBox(height: 12),
       LLGlassCard(
         child: Column(
@@ -464,7 +571,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             const Icon(Icons.qr_code_2, size: 112, color: LLColors.deepCrimson),
             const SizedBox(height: 8),
             Text(
-              _c('Demo preview · not scannable', 'ڈیمو پیش نظارہ · اسکین نہیں ہو سکتا'),
+              _c(
+                'Demo preview · not scannable',
+                'ڈیمو پیش نظارہ · اسکین نہیں ہو سکتا',
+              ),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -482,12 +592,18 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       const SizedBox(height: 12),
       LLCard(
         child: Text(
-          _c('Final screening takes place at the centre.', 'حتمی اسکریننگ مرکز پر ہوگی۔'),
+          _c(
+            'Final screening takes place at the centre.',
+            'حتمی اسکریننگ مرکز پر ہوگی۔',
+          ),
         ),
       ),
       const SizedBox(height: 16),
       LLButton(
-        label: _c('Simulate staff scan · Demo only', 'اسٹاف اسکین کی نقل · صرف ڈیمو'),
+        label: _c(
+          'Simulate staff scan · Demo only',
+          'اسٹاف اسکین کی نقل · صرف ڈیمو',
+        ),
         icon: Icons.qr_code_scanner,
         onPressed: () => _open('D-12'),
       ),
@@ -541,7 +657,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       LLCard(
         child: Text(
           _deferred
-              ? _c('Your response was saved in this demo.', 'آپ کا جواب اس ڈیمو میں محفوظ ہو گیا۔')
+              ? _c(
+                  'Your response was saved in this demo.',
+                  'آپ کا جواب اس ڈیمو میں محفوظ ہو گیا۔',
+                )
               : _c(
                   'No reason is needed. A re-eligibility date has not been configured for this sample.',
                   'وجہ بتانا ضروری نہیں۔ اس نمونے کے لیے دوبارہ اہلیت کی تاریخ ترتیب نہیں دی گئی۔',
@@ -556,7 +675,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         ),
       const SizedBox(height: 8),
       LLButton(
-        label: _c('Back to eligibility information', 'اہلیت کی معلومات پر واپس جائیں'),
+        label: _c(
+          'Back to eligibility information',
+          'اہلیت کی معلومات پر واپس جائیں',
+        ),
         variant: LLButtonVariant.outline,
         onPressed: () => _open('D-14'),
       ),
@@ -566,8 +688,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   Widget _eligibility(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(_c('Eligibility information', 'اہلیت کی معلومات'),
-          style: Theme.of(context).textTheme.headlineSmall),
+      Text(
+        _c('Eligibility information', 'اہلیت کی معلومات'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
       const SizedBox(height: 12),
       LLCard(
         child: Column(
@@ -599,7 +723,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
 
   Widget _unknownScreen() => LLEmptyState(
     title: _c('Screen not available', 'اسکرین دستیاب نہیں'),
-    message: _c('This donor screen ID is not in this batch.', 'یہ عطیہ دہندہ اسکرین شناخت اس بیچ میں نہیں ہے۔'),
+    message: _c(
+      'This donor screen ID is not in this batch.',
+      'یہ عطیہ دہندہ اسکرین شناخت اس بیچ میں نہیں ہے۔',
+    ),
   );
 
   Future<void> _confirmCancel() async {
@@ -608,7 +735,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       builder: (context) => AlertDialog(
         title: Text(_c('Cancel this visit?', 'یہ وزٹ منسوخ کریں؟')),
         content: Text(
-          _c('This only changes the sample journey. No contact details are shared.', 'یہ صرف نمونہ سفر بدلتا ہے۔ رابطہ معلومات شیئر نہیں ہوتیں۔'),
+          _c(
+            'This only changes the sample journey. No contact details are shared.',
+            'یہ صرف نمونہ سفر بدلتا ہے۔ رابطہ معلومات شیئر نہیں ہوتیں۔',
+          ),
         ),
         actions: [
           TextButton(
@@ -622,10 +752,14 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         ],
       ),
     );
-    if (shouldCancel == true && mounted) setState(() => _cancelled = true);
+    if (shouldCancel == true && mounted) {
+      setState(() => _cancelled = true);
+      _open('D-10');
+    }
   }
 
-  void _open(String screenId) => context.go(LLRoutePaths.donorJourney(screenId));
+  void _open(String screenId) =>
+      context.go(LLRoutePaths.donorJourney(screenId));
 }
 
 class _SampleRoadPainter extends CustomPainter {
@@ -639,9 +773,29 @@ class _SampleRoadPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
     final paths = [
-      Path()..moveTo(0, size.height * .28)..cubicTo(size.width * .22, size.height * .2, size.width * .35, size.height * .75, size.width, size.height * .56),
-      Path()..moveTo(size.width * .2, 0)..cubicTo(size.width * .34, size.height * .35, size.width * .58, size.height * .44, size.width * .65, size.height),
-      Path()..moveTo(0, size.height * .78)..lineTo(size.width, size.height * .14),
+      Path()
+        ..moveTo(0, size.height * .28)
+        ..cubicTo(
+          size.width * .22,
+          size.height * .2,
+          size.width * .35,
+          size.height * .75,
+          size.width,
+          size.height * .56,
+        ),
+      Path()
+        ..moveTo(size.width * .2, 0)
+        ..cubicTo(
+          size.width * .34,
+          size.height * .35,
+          size.width * .58,
+          size.height * .44,
+          size.width * .65,
+          size.height,
+        ),
+      Path()
+        ..moveTo(0, size.height * .78)
+        ..lineTo(size.width, size.height * .14),
     ];
     for (final path in paths) {
       canvas.drawPath(path, roadPaint);

@@ -15,6 +15,8 @@ void main() {
   test('FR-DON-010 journey links keep screen IDs explicit', () {
     expect(LLRoutePaths.donorJourney('D-10'), '/donor/D-10');
     expect(LLRoutePaths.donorJourney('D-14'), '/donor/D-14');
+    expect(LLRoutePaths.donorJourney('D-15'), '/donor/D-15');
+    expect(LLRoutePaths.donorJourney('D-20'), '/donor/D-20');
   });
 
   testWidgets('FR-DON-007 acceptance journey preserves requester privacy', (
@@ -31,8 +33,7 @@ void main() {
       find.textContaining('No patient name or requester phone'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Continue'));
-    await pumpBounded(tester);
+    expect(find.text('Declaration and accept'), findsOneWidget);
     expect(find.text('Accept request · Demo only'), findsOneWidget);
     expect(
       tester
@@ -46,6 +47,10 @@ void main() {
     await tester.tap(find.text('I can travel to the sample centre'));
     await pumpBounded(tester);
     await tester.tap(find.text('Accept request · Demo only'));
+    await pumpBounded(tester);
+    expect(find.text('Request accepted · Demo'), findsOneWidget);
+    expect(find.textContaining('ETA · not configured'), findsOneWidget);
+    await tester.tap(find.text('Start navigation · Demo'));
     await pumpBounded(tester);
     expect(find.text('Travel to the blood bank'), findsOneWidget);
   });

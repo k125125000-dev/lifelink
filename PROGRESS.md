@@ -1,4 +1,4 @@
-NEXT STEP: Implement D-15–D-20 (history, campaigns, availability and centres) in Demo mode; then build the requester journey starting with R-01–R-06.
+NEXT STEP: Build the requester journey starting with R-01–R-06 in Demo mode; after that continue R-07–R-15 and the remaining Stage A scope.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -12,19 +12,19 @@ NEXT STEP: Implement D-15–D-20 (history, campaigns, availability and centres) 
 - [~] G-01 Splash
 - [~] G-02 Language
 - [~] G-03 Onboarding
-- [~] G-04 Welcome/guest
+- [~] G-04 Welcome (guest)
 - [~] G-05 Phone entry
 - [~] G-06 OTP
 - [~] G-07 Role choice
-- [~] G-08 Terms/privacy consent
-- [~] G-09 Notification primer
-- [~] G-10 Location primer
+- [~] G-08 Terms and privacy consent
+- [~] G-09 Notification permission primer
+- [~] G-10 Location permission primer
 - [~] G-11 Inbox
 - [~] G-12 Profile hub
 - [~] G-13 Edit profile
 - [~] G-14 Settings
-- [~] G-15 Language/theme
-- [~] G-16 Privacy/data
+- [~] G-15 Language and theme
+- [~] G-16 Privacy and data
 - [~] G-17 Help centre
 - [~] G-18 Guide detail
 - [~] G-19 Report a problem
@@ -40,32 +40,32 @@ NEXT STEP: Implement D-15–D-20 (history, campaigns, availability and centres) 
 - [~] D-05 Registration complete
 - [~] D-06 Donor home
 - [~] D-07 Alert detail
-- [~] D-08 Request details
-- [~] D-09 Declaration/accept
+- [~] D-08 Declaration and accept
+- [~] D-09 Accepted, route preview
 - [~] D-10 Live navigation
 - [~] D-11 Arrival QR
 - [~] D-12 Thank-you
 - [~] D-13 Deferral
-- [~] D-14 Eligibility/cooldown
-- [ ] D-15 Donation history
-- [ ] D-16 Campaigns
-- [ ] D-17 Campaign detail/booking
-- [ ] D-18 Badges (R2)
-- [ ] D-19 Availability/quiet hours
-- [ ] D-20 Nearby centres
+- [~] D-14 Eligibility and cooldown
+- [~] D-15 Donation history
+- [~] D-16 Campaigns
+- [~] D-17 Campaign detail and booking
+- [~] D-18 Badges (R2)
+- [~] D-19 Availability and quiet hours
+- [~] D-20 Nearby centres
 
 ### Requester/mobile
 - [ ] R-01 Requester home
 - [ ] R-02 Need-blood form
 - [ ] R-03 Hospital picker
 - [ ] R-04 Upload requisition
-- [ ] R-05 Review/submit
-- [ ] R-06 Waiting/verification
+- [ ] R-05 Review and submit
+- [ ] R-06 Waiting and verification
 - [ ] R-07 Status timeline
 - [ ] R-08 Live map
 - [ ] R-09 Donor contact card
-- [ ] R-10 Closure/feedback
-- [ ] R-11 My requests/activity hub
+- [ ] R-10 Closure and feedback
+- [ ] R-11 My requests (Activity hub)
 - [ ] R-12 Create series
 - [ ] R-13 Series detail
 - [ ] R-14 Cancel confirmation
@@ -78,8 +78,8 @@ NEXT STEP: Implement D-15–D-20 (history, campaigns, availability and centres) 
 - [ ] S-04 Request review
 - [ ] S-05 Matching monitor
 - [ ] S-06 Inventory grid
-- [ ] S-07 Unit add/detail
-- [ ] S-08 Scan/record donation
+- [ ] S-07 Unit add and detail
+- [ ] S-08 Scan and record donation
 - [ ] S-09 Campaign manager
 - [ ] S-10 Donor lookup
 - [ ] S-11 Bank reports
@@ -90,13 +90,13 @@ NEXT STEP: Implement D-15–D-20 (history, campaigns, availability and centres) 
 - [ ] M-03 User detail
 - [ ] M-04 Partner banks
 - [ ] M-05 Complaints
-- [ ] M-06 Configuration
+- [ ] M-06 Configuration console
 - [ ] M-07 Audit log
 - [ ] M-08 Demand map
-- [ ] M-09 Forecast/ML monitor
+- [ ] M-09 Forecast and ML monitor
 - [ ] M-10 System health
 - [ ] M-11 Feature flags
-- [ ] M-12 Reports/exports
+- [ ] M-12 Reports and exports
 
 ## Backend checklist
 - [~] Initial schema, RLS, seed and selected workflow/QR RPCs and Edge Functions exist; incomplete and not CI-verified.
@@ -118,9 +118,11 @@ NEXT STEP: Implement D-15–D-20 (history, campaigns, availability and centres) 
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- G-01–G-22 and D-01–D-14 are WIP only; G-12 availability shortcut targets not-yet-built D-19.
-- Widget tests stall during initial `pumpWidget`; focused general route test passed. Donor registration test timed out; widget behavior remains unverified.
-- Flutter analysis has 48 informational findings (mostly older code); zero-findings requirement is unmet.
+- G-01–G-22 and D-01–D-20 are WIP only; no screen has passed design review and green CI verification.
+- Widget-test bisect did not reach test body: Flutter reported “No tests ran” then `Bad state: Cannot add event while adding stream`; 120s timeout. Test environment/harness remains suspect; CI still needs verification.
+- Donor registration/acceptance widget test timed out at 120s (tester subprocess SIGTERM); behavior remains unverified. Route-ID test passed.
+- Flutter analysis has 34 informational findings; zero-findings requirement is unmet.
+- All 80 screen IDs are present exactly once; screen names/design labels still need source-by-source verification.
 - G-08 legal text is not configured; current sample policy is non-binding, pending OQ-11 review.
 - Full 80-screen SRS scope is incomplete; no web portal or ML service exists yet.
 - Backend CI is not green/verified. Do not claim backend readiness.

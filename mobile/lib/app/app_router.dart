@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../catalog/widget_catalog_screen.dart';
 import '../features/donor/donor_journey_screen.dart';
+import '../features/donor/donor_library_screen.dart';
 import '../features/donor/donor_registration_screen.dart';
 import '../features/general/general_screen.dart';
 import 'app_routes.dart';
@@ -54,6 +55,22 @@ GoRouter createLifeLinkRouter({
           return DonorRegistrationScreen(
             screenId: screenId,
             state: requested ?? 'success',
+          );
+        }
+        if (const {
+          'D-15',
+          'D-16',
+          'D-17',
+          'D-18',
+          'D-19',
+          'D-20',
+        }.contains(screenId)) {
+          final libraryState = DonorLibraryState.values.where(
+            (value) => value.name == requested,
+          );
+          return DonorLibraryScreen(
+            screenId: screenId,
+            state: libraryState.isEmpty ? null : libraryState.first,
           );
         }
         final pageState = DonorPageState.values.where(
