@@ -7,6 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../test_pump.dart';
 
 void main() {
+  test('FR-DON-001 registration links keep setup screen IDs explicit', () {
+    expect(LLRoutePaths.donorJourney('D-01'), '/donor/D-01');
+    expect(LLRoutePaths.donorJourney('D-06'), '/donor/D-06');
+  });
+
   test('FR-DON-010 journey links keep screen IDs explicit', () {
     expect(LLRoutePaths.donorJourney('D-10'), '/donor/D-10');
     expect(LLRoutePaths.donorJourney('D-14'), '/donor/D-14');

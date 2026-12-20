@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../catalog/widget_catalog_screen.dart';
 import '../features/donor/donor_journey_screen.dart';
+import '../features/donor/donor_registration_screen.dart';
 import '../features/general/general_screen.dart';
 import 'app_routes.dart';
 import 'splash_screen.dart';
@@ -40,12 +41,26 @@ GoRouter createLifeLinkRouter({
       name: LLRouteNames.donorJourney,
       path: LLRoutePaths.donorJourneyPattern,
       builder: (_, state) {
+        final screenId = state.pathParameters['screenId'] ?? '';
         final requested = state.uri.queryParameters['state'];
+        if (const {
+          'D-01',
+          'D-02',
+          'D-03',
+          'D-04',
+          'D-05',
+          'D-06',
+        }.contains(screenId)) {
+          return DonorRegistrationScreen(
+            screenId: screenId,
+            state: requested ?? 'success',
+          );
+        }
         final pageState = DonorPageState.values.where(
           (value) => value.name == requested,
         );
         return DonorJourneyScreen(
-          screenId: state.pathParameters['screenId'] ?? '',
+          screenId: screenId,
           state: pageState.isEmpty ? null : pageState.first,
         );
       },

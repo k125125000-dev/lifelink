@@ -23,6 +23,11 @@ abstract final class LLSpacing {
   static const double navIcon = 24;
   static const double centerAction = 52;
   static const double centerActionIcon = 28;
+  static const double heroMedium = 150;
+  static const double heroLarge = 200;
+  static const double heroIcon = 64;
+  static const double heroGlowBlur = 24;
+  static const double heroGlowSpread = 2;
   static const double touchTarget = 48;
   static const double emergencyTarget = 64;
 }

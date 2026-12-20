@@ -46,7 +46,12 @@
     "navHeight": 72,
     "navIcon": 24,
     "centerAction": 52,
-    "centerActionIcon": 28
+    "centerActionIcon": 28,
+    "heroMedium": 150,
+    "heroLarge": 200,
+    "heroIcon": 64,
+    "heroGlowBlur": 24,
+    "heroGlowSpread": 2
   },
   "radius": {
     "card": 24,

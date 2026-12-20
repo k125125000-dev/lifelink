@@ -1,4 +1,4 @@
-NEXT STEP: Implement D-01–D-06 (donor setup and home) in Demo mode; then resolve all D-19 links and continue the Stage A screen order.
+NEXT STEP: Implement D-15–D-20 (history, campaigns, availability and centres) in Demo mode; then build the requester journey starting with R-01–R-06.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -33,12 +33,12 @@ NEXT STEP: Implement D-01–D-06 (donor setup and home) in Demo mode; then resol
 - [~] G-22 System states
 
 ### Donor/mobile
-- [ ] D-01 Donor basics
-- [ ] D-02 Blood group
-- [ ] D-03 Health questionnaire
-- [ ] D-04 Location consent
-- [ ] D-05 Registration complete
-- [ ] D-06 Donor home
+- [~] D-01 Donor basics
+- [~] D-02 Blood group
+- [~] D-03 Health questionnaire
+- [~] D-04 Location consent
+- [~] D-05 Registration complete
+- [~] D-06 Donor home
 - [~] D-07 Alert detail
 - [~] D-08 Request details
 - [~] D-09 Declaration/accept
@@ -118,8 +118,8 @@ NEXT STEP: Implement D-01–D-06 (donor setup and home) in Demo mode; then resol
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- G-01–G-22 and D-07–D-14 are WIP only; G-12 availability shortcut targets not-yet-built D-19.
-- Widget tests stall during initial `pumpWidget`; focused route-only test passed. Widget behavior remains unverified.
+- G-01–G-22 and D-01–D-14 are WIP only; G-12 availability shortcut targets not-yet-built D-19.
+- Widget tests stall during initial `pumpWidget`; focused general route test passed. Donor registration test timed out; widget behavior remains unverified.
 - Flutter analysis has 48 informational findings (mostly older code); zero-findings requirement is unmet.
 - G-08 legal text is not configured; current sample policy is non-binding, pending OQ-11 review.
 - Full 80-screen SRS scope is incomplete; no web portal or ML service exists yet.
