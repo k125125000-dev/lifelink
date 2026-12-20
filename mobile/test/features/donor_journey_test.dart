@@ -11,6 +11,29 @@ void main() {
     expect(LLRoutePaths.donorJourney('D-14'), '/donor/D-14');
   });
 
+  testWidgets('FR-DON-007 acceptance journey preserves requester privacy', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-07'));
+    await pumpBounded(tester);
+
+    await tester.tap(find.text('Review request'));
+    await pumpBounded(tester);
+    expect(find.textContaining('No patient name or requester phone'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await pumpBounded(tester);
+    expect(find.text('Accept request · Demo only'), findsOneWidget);
+    expect(tester.widget<LLButton>(find.widgetWithText(LLButton, 'Accept request · Demo only')).onPressed, isNull);
+
+    await tester.tap(find.text('I can travel to the sample centre'));
+    await pumpBounded(tester);
+    await tester.tap(find.text('Accept request · Demo only'));
+    await pumpBounded(tester);
+    expect(find.text('Travel to the blood bank'), findsOneWidget);
+  });
+
   testWidgets('FR-DON-010 demo arrival code is visibly non-scannable', (
     tester,
   ) async {

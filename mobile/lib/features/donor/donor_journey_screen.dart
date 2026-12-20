@@ -7,7 +7,7 @@ import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
 import '../../l10n/app_localizations.dart';
 
-/// D-10..D-14: donor travel, check-in, completion, neutral deferral, eligibility.
+/// D-07..D-14: donor response through arrival, completion, and eligibility.
 /// Demo QR content is explicitly non-scannable; no medical decision is made here.
 class DonorJourneyScreen extends StatefulWidget {
   const DonorJourneyScreen({super.key, required this.screenId, this.state});
@@ -25,6 +25,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   late DonorPageState _pageState = widget.state ?? DonorPageState.success;
   bool _cancelled = false;
   bool _deferred = false;
+  bool _canTravel = false;
 
   bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
   String _c(String en, String ur) => _isUrdu ? ur : en;
@@ -33,6 +34,9 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final title = switch (widget.screenId) {
+      'D-07' => _c('New request alert', 'نئی درخواست کا الرٹ'),
+      'D-08' => _c('Request details', 'درخواست کی تفصیل'),
+      'D-09' => _c('Confirm response', 'جواب کی تصدیق'),
       'D-10' => _c('On the way', 'راستے میں'),
       'D-11' => _c('Arrival check-in', 'آمد کا اندراج'),
       'D-12' => _c('Thank you', 'شکریہ'),
@@ -138,6 +142,9 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         ],
         const SizedBox(height: 12),
         switch (widget.screenId) {
+          'D-07' => _alert(),
+          'D-08' => _requestDetails(),
+          'D-09' => _acceptRequest(),
           'D-10' => _onTheWay(),
           'D-11' => _arrivalCheckIn(),
           'D-12' => _thankYou(),
@@ -165,6 +172,166 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           ),
         ],
       ),
+    ),
+  );
+
+  Widget _alert() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.notifications_active_outlined,
+                    color: LLColors.lifeRed),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _c('A request may need your response', 'ایک درخواست آپ کے جواب کی منتظر ہے'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            LLUrgencyPill(
+              urgency: LLUrgency.emergency,
+              label: _c('EMERGENCY · SAMPLE', 'ہنگامی · نمونہ'),
+            ),
+            const SizedBox(height: 12),
+            Text(_c('Blood group', 'بلڈ گروپ')),
+            const SizedBox(height: 6),
+            const LLBloodGroupChip(group: 'O−', selected: true),
+            const SizedBox(height: 12),
+            Text(_c('Sample Hospital', 'نمونہ ہسپتال'),
+                style: Theme.of(context).textTheme.titleMedium),
+            Text(_c('Pilot location not configured', 'پائلٹ مقام ترتیب نہیں دیا گیا'))
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Text(
+          _c(
+            'Sample alert. Distance and deadline are not available in this preview. No requester or patient contact details are shown.',
+            'نمونہ الرٹ۔ اس پیش نظارہ میں فاصلہ اور آخری وقت دستیاب نہیں۔ درخواست گزار یا مریض کی رابطہ معلومات نہیں دکھائی جاتیں۔',
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      LLButton(
+        label: _c('Review request', 'درخواست دیکھیں'),
+        onPressed: () => _open('D-08'),
+      ),
+    ],
+  );
+
+  Widget _requestDetails() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(_c('Request details', 'درخواست کی تفصیل'),
+          style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_c('Sample request', 'نمونہ درخواست'),
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            _detailRow(_c('Blood group', 'بلڈ گروپ'), 'O−'),
+            _detailRow(_c('Component', 'اجزا'), _c('Whole blood', 'مکمل خون')) ,
+            _detailRow(_c('Units', 'یونٹس'), '1 · ${_c('sample', 'نمونہ')}'),
+            _detailRow(_c('Hospital', 'ہسپتال'), _c('Sample Hospital', 'نمونہ ہسپتال')) ,
+            _detailRow(_c('Distance', 'فاصلہ'), _c('Not available in sample', 'نمونے میں دستیاب نہیں')) ,
+            _detailRow(_c('Deadline', 'آخری وقت'), _c('Not configured', 'ترتیب نہیں دیا گیا')),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Text(
+          _c(
+            'No patient name or requester phone is shown. Final screening takes place at the centre.',
+            'مریض کا نام یا درخواست گزار کا فون نہیں دکھایا جاتا۔ حتمی اسکریننگ مرکز پر ہوگی۔',
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      LLButton(
+        label: _c('Continue', 'جاری رکھیں'),
+        onPressed: () => _open('D-09'),
+      ),
+    ],
+  );
+
+  Widget _acceptRequest() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(_c('Can you travel to this centre?', 'کیا آپ اس مرکز تک جا سکتے ہیں؟'),
+          style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_c('Sample Hospital', 'نمونہ ہسپتال'),
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(_c('Pilot location not configured', 'پائلٹ مقام ترتیب نہیں دیا گیا')),
+            const SizedBox(height: 12),
+            Text(
+              _c(
+                'This preview does not contact a requester or confirm a donation. The blood bank performs final screening.',
+                'یہ پیش نظارہ درخواست گزار سے رابطہ یا عطیہ کی تصدیق نہیں کرتا۔ حتمی اسکریننگ بلڈ بینک کرے گا۔',
+              ),
+            ),
+          ],
+        ),
+      ),
+      CheckboxListTile(
+        value: _canTravel,
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        onChanged: (value) => setState(() => _canTravel = value ?? false),
+        title: Text(_c('I can travel to the sample centre', 'میں نمونہ مرکز تک جا سکتا/سکتی ہوں')),
+      ),
+      const SizedBox(height: 8),
+      LLButton(
+        label: _c('Accept request · Demo only', 'درخواست قبول کریں · صرف ڈیمو'),
+        icon: Icons.check,
+        state: _canTravel ? LLButtonState.normal : LLButtonState.disabled,
+        onPressed: _canTravel ? () => _open('D-10') : null,
+      ),
+      const SizedBox(height: 8),
+      LLButton(
+        label: _c('Not now', 'ابھی نہیں'),
+        variant: LLButtonVariant.outline,
+        onPressed: () => _open('D-07'),
+      ),
+    ],
+  );
+
+  Widget _detailRow(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Text(label)),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            textDirection: value == 'O−' || value.startsWith('1 ·')
+                ? TextDirection.ltr
+                : null,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
     ),
   );
 
