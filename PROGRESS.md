@@ -1,4 +1,4 @@
-NEXT STEP: Diagnose the Flutter widget-test pump stall, then implement the next G-08–G-10 screens in Demo mode.
+NEXT STEP: Implement G-11–G-14 (Inbox, Profile, Edit Profile, Settings) in Demo mode, reusing shared widgets and SRS privacy rules.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -16,9 +16,9 @@ NEXT STEP: Diagnose the Flutter widget-test pump stall, then implement the next 
 - [~] G-05 Phone entry
 - [~] G-06 OTP
 - [~] G-07 Role choice
-- [ ] G-08 Terms/privacy consent
-- [ ] G-09 Notification primer
-- [ ] G-10 Location primer
+- [~] G-08 Terms/privacy consent
+- [~] G-09 Notification primer
+- [~] G-10 Location primer
 - [ ] G-11 Inbox
 - [ ] G-12 Profile hub
 - [ ] G-13 Edit profile
@@ -118,7 +118,7 @@ NEXT STEP: Diagnose the Flutter widget-test pump stall, then implement the next 
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- General and donor journey changes are uncommitted at this handoff; commit them with this progress file before handing off.
+- General onboarding/role/consent work and the earlier donor journey are committed as WIP; the full screen batches remain incomplete.
 - Most widget tests stall in initial `pumpWidget`; only a focused route-only test passed. Widget tests are not verified.
 - Latest Flutter analysis had 48 informational findings (mostly existing); zero-findings requirement is unmet.
 - Full SRS/80-screen scope is substantially incomplete; no web or ML service exists yet.

@@ -57,6 +57,22 @@ void main() {
     );
   });
 
+  testWidgets('FR-AUTH-009 consent remains locked until summary is read', (
+    tester,
+  ) async {
+    await pumpScreen(tester, '/screen/G-08');
+    final accept = find.widgetWithText(LLButton, 'Accept and continue · Demo');
+    expect(tester.widget<LLButton>(accept).onPressed, isNull);
+    expect(
+      find.textContaining('Final screening takes place at the centre.'),
+      findsOneWidget,
+    );
+
+    await tester.drag(find.byType(ListView), const Offset(0, -1400));
+    await pumpBounded(tester);
+    expect(tester.widget<LLButton>(accept).onPressed, isNotNull);
+  });
+
   testWidgets('FR-AUTH-005 requires an explicit role choice', (tester) async {
     await pumpScreen(tester, '/screen/G-07');
     final continueButton = find.widgetWithText(LLButton, 'Continue');

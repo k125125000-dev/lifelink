@@ -36,10 +36,16 @@ class _GeneralScreenState extends State<GeneralScreen> {
   bool get _isUrdu => _language == 'ur';
   String _copy(String en, String ur) => _isUrdu ? ur : en;
   late final PageController _onboardingController = PageController();
+  late final ScrollController _consentController = ScrollController();
+  bool _consentAtEnd = false;
+  bool _notificationsEnabled = false;
+  bool _areaLocationEnabled = false;
+  bool _liveLocationEnabled = false;
 
   @override
   void dispose() {
     _onboardingController.dispose();
+    _consentController.dispose();
     super.dispose();
   }
 
@@ -55,6 +61,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'G-05' => _phoneScreen(),
       'G-06' => _otpScreen(),
       'G-07' => _roleChoiceScreen(),
+      'G-08' => _consentScreen(),
+      'G-09' => _notificationPrimerScreen(),
+      'G-10' => _locationPrimerScreen(),
       _ => _unavailableScreen(),
     };
   }
@@ -147,6 +156,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
     'G-06' => _copy('Verify your number', 'اپنے نمبر کی تصدیق کریں'),
     'G-07' => _copy('Choose how to take part', 'اپنا کردار منتخب کریں'),
+    'G-08' => _copy('Terms and privacy', 'شرائط اور رازداری'),
+    'G-09' => _copy('Stay informed', 'باخبر رہیں'),
+    'G-10' => _copy('Choose location access', 'مقام تک رسائی منتخب کریں'),
     _ => _copy('LifeLink', 'لائف لنک'),
   };
 
@@ -548,7 +560,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
             Icons.volunteer_activism_outlined,
             _copy(
               'Choose your LifeLink role',
-              'لائف لنک میں اپنا کردار منتخب کریں',
+              'لائف لنک میں اپنا کردار منتخب '
+                  'کریں',
             ),
             size: 164,
           ),
@@ -567,8 +580,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
             Icons.bloodtype_outlined,
             _copy('I want to donate', 'میں عطیہ دینا چاہتا ہوں'),
             _copy(
-              'Receive relevant requests and decide freely.',
-              'متعلقہ درخواستیں دیکھیں اور اپنی مرضی سے فیصلہ کریں۔',
+              'Receive relevant requests and '
+                  'decide freely.',
+              'متعلقہ درخواستیں دیکھیں اور '
+                  'اپنی مرضی سے '
+                  'فیصلہ کریں۔',
             ),
           ),
           const SizedBox(height: 12),
@@ -577,8 +593,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
             Icons.volunteer_activism_outlined,
             _copy('I need blood', 'مجھے خون درکار ہے'),
             _copy(
-              'Coordinate a request with participating centres.',
-              'شریک مراکز کے ساتھ درخواست میں تعاون کریں۔',
+              'Coordinate a request with '
+                  'participating '
+                  'centres.',
+              'شریک مراکز کے ساتھ درخواست میں '
+                  'تعاون کریں۔',
             ),
           ),
           const SizedBox(height: 12),
@@ -587,15 +606,21 @@ class _GeneralScreenState extends State<GeneralScreen> {
             Icons.swap_horiz,
             _copy('Both', 'دونوں'),
             _copy(
-              'Use both donor and requester features.',
-              'عطیہ دہندہ اور درخواست گزار، دونوں سہولتیں استعمال کریں۔',
+              'Use both donor and requester '
+                  'features.',
+              'عطیہ دہندہ اور درخواست گزار، '
+                  'دونوں '
+                  'سہولتیں استعمال کریں۔',
             ),
           ),
           const SizedBox(height: 12),
           Text(
             _copy(
-              'You can change roles later in your profile.',
-              'آپ بعد میں اپنے پروفائل میں کردار تبدیل کر سکتے ہیں۔',
+              'You can change roles later in '
+                  'your profile.',
+              'آپ بعد میں اپنے پروفائل میں '
+                  'کردار تبدیل '
+                  'کر سکتے ہیں۔',
             ),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
@@ -666,6 +691,440 @@ class _GeneralScreenState extends State<GeneralScreen> {
       ),
     );
   }
+
+  Widget _consentScreen() => Scaffold(
+    appBar: LLAppBar(
+      title: _title,
+      leading: IconButton(
+        tooltip: _copy('Back', 'واپس'),
+        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-07')),
+        icon: const Icon(Icons.arrow_back),
+      ),
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification.metrics.axis == Axis.vertical) {
+                  final reachedEnd =
+                      notification.metrics.pixels >=
+                      notification.metrics.maxScrollExtent - 8;
+                  if (reachedEnd != _consentAtEnd) {
+                    setState(() => _consentAtEnd = reachedEnd);
+                  }
+                }
+                return false;
+              },
+              child: ListView(
+                controller: _consentController,
+                padding: const EdgeInsets.all(LLSpacing.screen),
+                children: [
+                  _demoNotice(),
+                  const SizedBox(height: 18),
+                  _heroMark(
+                    Icons.policy_outlined,
+                    _copy(
+                      'Review before continuing',
+                      'جاری رکھنے سے پہلے جائزہ لیں',
+                    ),
+                    size: 150,
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    _copy(
+                      'How LifeLink handles your '
+                          'information',
+                      'LifeLink آپ کی معلومات کیسے '
+                          'سنبھالتا ہے',
+                    ),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  _consentSummaryCard(
+                    Icons.phone_android,
+                    _copy('Account and updates', 'اکاؤنٹ اور اپ ڈیٹس'),
+                    _copy(
+                      'Your phone number is used for '
+                          'sign-in and '
+                          'essential request updates.',
+                      'آپ کا فون نمبر سائن اِن اور '
+                          'ضروری درخواست '
+                          'اپ ڈیٹس کے لیے استعمال ہوتا ہے۔',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _consentSummaryCard(
+                    Icons.location_on_outlined,
+                    _copy('Location choices', 'مقام کے اختیارات'),
+                    _copy(
+                      'Area matching and live '
+                          'location are '
+                          'separate choices. Both start '
+                          'off.',
+                      'علاقے کی بنیاد پر تلاش اور '
+                          'لائیو مقام الگ '
+                          'اختیارات ہیں۔ دونوں ابتدا میں '
+                          'بند ہیں۔',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _consentSummaryCard(
+                    Icons.visibility_off_outlined,
+                    _copy(
+                      'Privacy before acceptance',
+                      'قبول کرنے سے پہلے رازداری',
+                    ),
+                    _copy(
+                      'A requester does not see a '
+                          'donor phone '
+                          'number before the donor accepts.',
+                      'عطیہ دہندہ کے قبول کرنے سے '
+                          'پہلے درخواست '
+                          'گزار اس کا فون نمبر نہیں دیکھتا۔',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    onPressed: _showPolicyConfiguration,
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(
+                      _copy(
+                        'View full policy text',
+                        'مکمل پالیسی کا متن دیکھیں',
+                      ),
+                    ),
+                  ),
+                  Text(
+                    _copy(
+                      'Sample policy summary · legal '
+                          'review pending',
+                      'نمونہ پالیسی خلاصہ · قانونی '
+                          'جائزہ باقی ہے',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              LLSpacing.screen,
+              4,
+              LLSpacing.screen,
+              LLSpacing.screen,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LinearProgressIndicator(
+                  value: _consentAtEnd ? 1 : null,
+                  minHeight: 3,
+                  color: LLColors.lifeRed,
+                  backgroundColor: LLColors.pearlMist,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _copy(
+                    'LifeLink coordinates requests. '
+                        'It does not '
+                        'determine medical fitness. '
+                        'Final screening '
+                        'takes place at the centre.',
+                    'LifeLink درخواستوں میں تعاون '
+                        'کرتا ہے، طبی '
+                        'اہلیت کا فیصلہ نہیں۔ حتمی '
+                        'اسکریننگ مرکز پر '
+                        'ہوگی۔',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                LLButton(
+                  label: _copy(
+                    'Accept and continue · Demo',
+                    'قبول کریں اور جاری رکھیں · ڈیمو',
+                  ),
+                  onPressed: _consentAtEnd
+                      ? () => context.go(LLRoutePaths.mobileScreen('G-09'))
+                      : null,
+                ),
+                TextButton(
+                  onPressed: () =>
+                      context.go(LLRoutePaths.mobileScreen('G-07')),
+                  child: Text(
+                    _copy('Decline and go back', 'مسترد کریں اور واپس جائیں'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _consentSummaryCard(IconData icon, String title, String body) =>
+      LLCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: LLColors.lifeRed),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(body),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Future<void> _showPolicyConfiguration() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(_copy('Full policy text', 'مکمل پالیسی کا متن')),
+      content: Text(
+        _copy(
+          'Full approved Terms and '
+              'Privacy Policy are '
+              'not configured in this Demo '
+              'build. This '
+              'sample summary is not a legal '
+              'agreement.',
+          'منظور شدہ مکمل شرائط اور '
+              'رازداری پالیسی اس '
+              'ڈیمو میں ترتیب نہیں دی گئی۔ یہ '
+              'نمونہ خلاصہ '
+              'قانونی معاہدہ نہیں ہے۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Close', 'بند کریں')),
+        ),
+      ],
+    ),
+  );
+
+  Widget _notificationPrimerScreen() => Scaffold(
+    appBar: LLAppBar(title: _title),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 20),
+          _heroMark(
+            Icons.notifications_active_outlined,
+            _copy(
+              'Important updates, when you '
+                  'need them',
+              'ضروری وقت پر اہم اپ ڈیٹس',
+            ),
+            size: 180,
+          ),
+          const SizedBox(height: 18),
+          Text(
+            _copy(
+              'Choose whether to receive alerts',
+              'منتخب کریں کہ آپ الرٹس وصول '
+                  'کرنا چاہتے ہیں',
+            ),
+            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          _consentSummaryCard(
+            Icons.emergency_outlined,
+            _copy('Emergency requests', 'ہنگامی درخواستیں'),
+            _copy(
+              'Time-sensitive blood requests.',
+              'وقت کے لحاظ سے اہم خون کی '
+                  'درخواستیں۔',
+            ),
+          ),
+          const SizedBox(height: 10),
+          _consentSummaryCard(
+            Icons.notifications_outlined,
+            _copy('Urgent requests and updates', 'فوری درخواستیں اور اپ ڈیٹس'),
+            _copy(
+              'Request changes and essential '
+                  'account '
+                  'updates.',
+              'درخواست میں تبدیلیاں اور '
+                  'اکاؤنٹ کی ضروری '
+                  'اپ ڈیٹس۔',
+            ),
+          ),
+          const SizedBox(height: 10),
+          _consentSummaryCard(
+            Icons.event_outlined,
+            _copy('Reminders and system notices', 'یاددہانی اور سسٹم نوٹس'),
+            _copy(
+              'Reminders and important '
+                  'service notices.',
+              'یاددہانیاں اور سروس کے اہم نوٹس۔',
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            _notificationsEnabled
+                ? _copy(
+                    'Alert preference saved for '
+                        'this Demo '
+                        'session. System permission is '
+                        'not '
+                        'connected.',
+                    'اس ڈیمو سیشن کے لیے الرٹ کی '
+                        'ترجیح محفوظ '
+                        'ہے۔ سسٹم اجازت منسلک نہیں۔',
+                  )
+                : _copy(
+                    'System notification permission '
+                        'is not '
+                        'connected in this Demo build.',
+                    'اس ڈیمو میں سسٹم نوٹیفکیشن کی '
+                        'اجازت '
+                        'منسلک نہیں۔',
+                  ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          LLButton(
+            label: _notificationsEnabled
+                ? _copy('Alerts enabled · Demo', 'الرٹس فعال · ڈیمو')
+                : _copy('Allow alerts · Demo', 'الرٹس کی اجازت دیں · ڈیمو'),
+            icon: Icons.notifications_active_outlined,
+            onPressed: () => setState(() => _notificationsEnabled = true),
+          ),
+          const SizedBox(height: 8),
+          _continueButton(
+            label: _copy('Continue', 'جاری رکھیں'),
+            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-10')),
+          ),
+          TextButton(
+            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-10')),
+            child: Text(_copy('Not now', 'ابھی نہیں')),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _locationPrimerScreen() => Scaffold(
+    appBar: LLAppBar(title: _title),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoNotice(),
+          const SizedBox(height: 16),
+          _heroMark(
+            Icons.map_outlined,
+            _copy(
+              'You stay in control of '
+                  'location sharing',
+              'مقام کی شیئرنگ آپ کے اختیار '
+                  'میں ہے',
+            ),
+            size: 168,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _copy(
+              'Two separate choices · both '
+                  'off by default',
+              'دو الگ اختیارات · دونوں پہلے '
+                  'سے بند',
+            ),
+            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          LLConsentTile(
+            title: _copy(
+              'Approximate area for matching',
+              'تلاش کے لیے اندازاً علاقہ',
+            ),
+            description: _copy(
+              'Use a coarse area to find '
+                  'relevant '
+                  'requests. Precise coordinates '
+                  'are not used '
+                  'for this choice.',
+              'متعلقہ درخواستیں تلاش کرنے کے '
+                  'لیے عمومی '
+                  'علاقہ استعمال کریں۔ اس اختیار '
+                  'میں درست '
+                  'نقاط استعمال نہیں ہوتے۔',
+            ),
+            value: _areaLocationEnabled,
+            onChanged: (value) =>
+                setState(() => _areaLocationEnabled = value ?? false),
+          ),
+          const SizedBox(height: 8),
+          LLConsentTile(
+            title: _copy(
+              'Live location during an '
+                  'accepted request',
+              'قبول شدہ درخواست کے دوران '
+                  'لائیو مقام',
+            ),
+            description: _copy(
+              'This separate choice applies '
+                  'only while '
+                  'you are travelling for an '
+                  'accepted '
+                  'request.',
+              'یہ الگ اختیار صرف قبول شدہ '
+                  'درخواست کے لیے '
+                  'سفر کے دوران لاگو ہوتا ہے۔',
+            ),
+            value: _liveLocationEnabled,
+            onChanged: (value) =>
+                setState(() => _liveLocationEnabled = value ?? false),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _copy(
+              'Location permissions are not '
+                  'connected in '
+                  'this Demo build. You can '
+                  'continue with '
+                  'both choices off.',
+              'اس ڈیمو میں مقام کی اجازت '
+                  'منسلک نہیں۔ '
+                  'دونوں اختیارات بند رکھ کر بھی '
+                  'جاری رکھ '
+                  'سکتے ہیں۔',
+            ),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 16),
+          LLButton(
+            label: _copy('Continue · Demo', 'جاری رکھیں · ڈیمو'),
+            onPressed: () => context.go(LLRoutePaths.donorJourney('D-01')),
+          ),
+          TextButton(
+            onPressed: () => context.go(LLRoutePaths.donorJourney('D-01')),
+            child: Text(_copy('Skip location setup', 'مقام کی ترتیب چھوڑیں')),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _phoneScreen() => Scaffold(
     appBar: LLAppBar(
@@ -888,8 +1347,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
           const SizedBox(height: 6),
           Text(
             _copy(
-              'SMS auto-fill is available when the service is configured.',
-              'سروس ترتیب ہونے پر SMS خودکار طور پر درج ہو سکتا ہے۔',
+              'SMS auto-fill is available '
+                  'when the '
+                  'service is configured.',
+              'سروس ترتیب ہونے پر SMS خودکار '
+                  'طور پر درج '
+                  'ہو سکتا ہے۔',
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
