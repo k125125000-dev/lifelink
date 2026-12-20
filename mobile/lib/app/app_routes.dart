@@ -4,8 +4,10 @@ abstract final class LLRoutePaths {
   static const catalogue = '/debug/catalogue';
   static const requestPattern = '/request/:id';
   static const donorJourneyPattern = '/donor/:screenId';
+  static const mobileScreenPattern = '/screen/:screenId';
   static String request(String id) => '/request/${Uri.encodeComponent(id)}';
   static String donorJourney(String screenId) => '/donor/$screenId';
+  static String mobileScreen(String screenId) => '/screen/$screenId';
 }
 
 abstract final class LLRouteNames {

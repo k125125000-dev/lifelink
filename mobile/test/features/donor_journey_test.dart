@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/app/app_routes.dart';
+import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import '../test_pump.dart';
@@ -15,17 +16,27 @@ void main() {
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() async => tester.binding.setSurfaceSize(null));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-07'));
     await pumpBounded(tester);
 
     await tester.tap(find.text('Review request'));
     await pumpBounded(tester);
-    expect(find.textContaining('No patient name or requester phone'), findsOneWidget);
+    expect(
+      find.textContaining('No patient name or requester phone'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Continue'));
     await pumpBounded(tester);
     expect(find.text('Accept request · Demo only'), findsOneWidget);
-    expect(tester.widget<LLButton>(find.widgetWithText(LLButton, 'Accept request · Demo only')).onPressed, isNull);
+    expect(
+      tester
+          .widget<LLButton>(
+            find.widgetWithText(LLButton, 'Accept request · Demo only'),
+          )
+          .onPressed,
+      isNull,
+    );
 
     await tester.tap(find.text('I can travel to the sample centre'));
     await pumpBounded(tester);
@@ -38,20 +49,21 @@ void main() {
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() async => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      const LifeLinkApp(initialLocation: '/donor/D-11'),
-    );
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-11'));
     await pumpBounded(tester);
 
     expect(find.text('Demo preview · not scannable'), findsOneWidget);
-    expect(find.textContaining('does not create a check-in code'), findsOneWidget);
+    expect(
+      find.textContaining('does not create a check-in code'),
+      findsOneWidget,
+    );
     expect(find.text('Simulate staff scan · Demo only'), findsOneWidget);
   });
 
   testWidgets('FR-DON-010 arrival action advances to D-11', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() async => tester.binding.setSurfaceSize(null));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-10'));
     await pumpBounded(tester);
 
@@ -64,7 +76,7 @@ void main() {
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() async => tester.binding.setSurfaceSize(null));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-13'));
     await pumpBounded(tester);
 
@@ -76,7 +88,7 @@ void main() {
   for (final state in DonorPageState.values) {
     testWidgets('UX-008 D-10 renders ${state.name} state', (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() async => tester.binding.setSurfaceSize(null));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         LifeLinkApp(initialLocation: '/donor/D-10?state=${state.name}'),
       );
@@ -85,19 +97,14 @@ void main() {
       switch (state) {
         case DonorPageState.loading:
           expect(find.byType(LLSkeleton), findsWidgets);
-          break;
         case DonorPageState.empty:
           expect(find.text('No active visit'), findsOneWidget);
-          break;
         case DonorPageState.error:
           expect(find.text('Try again'), findsOneWidget);
-          break;
         case DonorPageState.offline:
           expect(find.textContaining('Offline.'), findsOneWidget);
-          break;
         case DonorPageState.success:
           expect(find.text('Sample data · demonstration only'), findsOneWidget);
-          break;
       }
     });
   }

@@ -209,7 +209,7 @@ abstract class AppLocalizationsGenerated {
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:
-  /// **'Connect. Coordinate. Care.'**
+  /// **'Connecting Humanity. Saving Lives.'**
   String get tagline;
 
   /// No description provided for @debugCatalogue.

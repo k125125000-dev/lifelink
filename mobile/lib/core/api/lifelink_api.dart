@@ -1,6 +1,8 @@
 /// Minimal fake client mapped to `docs/openapi.yaml` operation IDs and paths.
 /// Replace with a generated transport client when the contract grows in feature
 /// phases; keep this adapter as the deterministic test fake.
+library;
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract interface class LifeLinkApi {
@@ -91,8 +93,7 @@ class SupabaseLifeLinkApi implements LifeLinkApi {
 
   @override
   Future<PublicSummary> getPublicSummary() async {
-    final response = await client.rpc('public_summary');
-    if (response is! Map) throw const FormatException('Invalid summary response');
+    final response = await client.rpc<Map<String, dynamic>>('public_summary');
     return PublicSummary.fromJson(Map<String, Object?>.from(response));
   }
 }

@@ -17,9 +17,15 @@ class LifeLinkApp extends StatefulWidget {
 }
 
 class _LifeLinkAppState extends State<LifeLinkApp> {
+  Locale _locale = const Locale('en');
   late final GoRouter _router = createLifeLinkRouter(
     initialLocation: widget.initialLocation,
+    onLocaleChanged: (languageCode) {
+      if (!mounted) return;
+      setState(() => _locale = Locale(languageCode));
+    },
   );
+
   @override
   void dispose() {
     _router.dispose();
@@ -33,6 +39,7 @@ class _LifeLinkAppState extends State<LifeLinkApp> {
     theme: LifeLinkTheme.light(),
     darkTheme: LifeLinkTheme.dark(),
     routerConfig: _router,
+    locale: _locale,
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
       AppLocalizations.delegate,

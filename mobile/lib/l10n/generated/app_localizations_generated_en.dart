@@ -63,7 +63,7 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
   String get finalScreening => 'Final screening at the centre';
 
   @override
-  String get tagline => 'Connect. Coordinate. Care.';
+  String get tagline => 'Connecting Humanity. Saving Lives.';
 
   @override
   String get debugCatalogue => 'Open component catalogue';

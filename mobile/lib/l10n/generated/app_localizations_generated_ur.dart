@@ -63,7 +63,7 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
   String get finalScreening => 'حتمی اسکریننگ مرکز پر ہوگی';
 
   @override
-  String get tagline => 'رابطہ، تعاون، خیال';
+  String get tagline => 'انسانیت کو جوڑیں، زندگیاں بچائیں';
 
   @override
   String get debugCatalogue => 'اجزا کی فہرست کھولیں';

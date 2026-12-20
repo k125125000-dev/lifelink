@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design_system/design_tokens.dart';
 import '../design_system/motion_preferences.dart';
 import '../design_system/motion_tokens.dart';
+import '../design_system/widgets/foundation_widgets.dart';
 import '../l10n/app_localizations.dart';
 import 'app_routes.dart';
 
@@ -107,14 +108,19 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                       ),
                     ],
                     const SizedBox(height: LLSpacing.unit),
+                    const SizedBox(height: 20),
+                    LLButton(
+                      label: _isUrdu(context) ? 'جاری رکھیں' : 'Continue',
+                      onPressed: () =>
+                          context.go(LLRoutePaths.mobileScreen('G-02')),
+                    ),
                     TextButton(
-                      onPressed: () => context.go(
-                        LLRoutePaths.donorJourney('D-10'),
-                      ),
+                      onPressed: () =>
+                          context.go(LLRoutePaths.mobileScreen('G-04')),
                       child: Text(
                         _isUrdu(context)
-                            ? 'عطیہ دہندہ کے سفر کا نمونہ دیکھیں'
-                            : 'Preview donor journey · sample',
+                            ? 'ڈیمو بطور مہمان دیکھیں'
+                            : 'Continue as guest · Demo',
                       ),
                     ),
                   ],

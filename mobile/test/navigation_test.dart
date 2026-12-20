@@ -15,7 +15,7 @@ void main() {
     await tester.pumpWidget(const LifeLinkApp());
     await pumpBounded(tester);
     expect(find.text('LifeLink'), findsOneWidget);
-    expect(find.text('Connect. Coordinate. Care.'), findsOneWidget);
+    expect(find.text('Connecting Humanity. Saving Lives.'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
   });
 

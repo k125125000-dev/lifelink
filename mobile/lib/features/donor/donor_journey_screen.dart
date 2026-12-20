@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_routes.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
