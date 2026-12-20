@@ -394,6 +394,31 @@ begin
 end;
 $$;
 
+create or replace function public.public_summary()
+returns jsonb
+language sql stable security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'sampleData', (
+      exists (select 1 from public.blood_banks b where b.is_synthetic)
+      or exists (select 1 from public.hospitals h where h.is_synthetic)
+    ),
+    'counts', jsonb_build_object(
+      'registeredDonors', (
+        select count(*)::integer from public.account_roles ar where ar.role = 'donor'
+      ),
+      'coordinatedRequests', (
+        select count(*)::integer from public.blood_requests
+      ),
+      'partnerBanks', (
+        select count(*)::integer from public.blood_banks
+        where is_active and not is_synthetic
+      )
+    )
+  );
+$$;
+
 -- All exposed tables are closed first. Policies and narrow grants are then added.
 revoke all on all tables in schema public from anon, authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
@@ -415,6 +440,11 @@ alter table public.outbox_events enable row level security;
 alter table public.complaints enable row level security;
 alter table public.notification_devices enable row level security;
 alter table public.audit_log enable row level security;
+
+drop policy if exists profiles_select_own on public.profiles;
+drop policy if exists profiles_insert_own on public.profiles;
+drop policy if exists profiles_update_own on public.profiles;
+drop policy if exists profiles_delete_own on public.profiles;
 
 create policy profiles_select_own on public.profiles for select to authenticated
   using (id = (select auth.uid()));
@@ -515,6 +545,8 @@ revoke all on function public.create_blood_request(text, jsonb) from public, ano
 grant execute on function public.create_blood_request(text, jsonb) to authenticated;
 revoke all on function public.custom_access_token_hook(jsonb) from public, anon, authenticated;
 grant execute on function public.custom_access_token_hook(jsonb) to supabase_auth_admin;
+revoke all on function public.public_summary() from public;
+grant execute on function public.public_summary() to anon, authenticated;
 
 -- Private request documents. Object keys start requests/<request UUID>/...
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

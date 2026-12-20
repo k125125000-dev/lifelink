@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../supabase/supabase_config.dart';
 import 'lifelink_api.dart';
@@ -14,5 +15,9 @@ final appModeProvider = Provider<AppMode>(
 enum AppMode { demo, live }
 
 final lifeLinkApiProvider = Provider<LifeLinkApi>((ref) {
+  final config = SupabaseConfig.fromEnvironment();
+  if (config.isConfigured) {
+    return SupabaseLifeLinkApi(Supabase.instance.client);
+  }
   return const MockLifeLinkApi();
 });
