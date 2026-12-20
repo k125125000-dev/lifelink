@@ -4,10 +4,10 @@ import 'package:lifelink_mobile/design_system/motion_tokens.dart';
 
 void main() {
   test('logo palette and layout tokens are the agreed source', () {
-    expect(LLColors.lifeRed.value, 0xFFC20303);
-    expect(LLColors.deepCrimson.value, 0xFF370101);
-    expect(LLColors.deepShadow.value, 0xFF170100);
-    expect(LLColors.pureWhite.value, 0xFFFCF7FC);
+    expect(LLColors.lifeRed.toARGB32(), 0xFFC20303);
+    expect(LLColors.deepCrimson.toARGB32(), 0xFF370101);
+    expect(LLColors.deepShadow.toARGB32(), 0xFF170100);
+    expect(LLColors.pureWhite.toARGB32(), 0xFFFCF7FC);
     expect(LLSpacing.touchTarget, 48);
     expect(LLSpacing.emergencyTarget, 64);
     expect(LLRadii.card, 24);

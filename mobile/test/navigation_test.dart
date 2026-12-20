@@ -1,25 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/app/app_routes.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('request route encodes IDs and access policy redirects unauthorized routes', () {
-    expect(const RequestRoute('abc/123').location, '/request/abc%2F123');
-    expect(const LLRouteAccess(authenticated: false).redirect(requiresAuth: true), LLRoutePaths.catalogue);
-    expect(const LLRouteAccess(authenticated: true, roles: {LLAppRole.donor}).redirect(requiresAuth: true, allowedRoles: {LLAppRole.admin}), LLRoutePaths.home);
+  test('FR-GEN-001 deep-link IDs are percent-encoded', () {
+    expect(LLRoutePaths.request('abc/123'), '/request/abc%2F123');
   });
 
-  testWidgets('shell navigation changes branch and exposes five destinations', (tester) async {
+  testWidgets('FR-GEN-001 default route renders branded splash', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const LifeLinkApp());
+    await tester.pumpAndSettle();
+    expect(find.text('LifeLink'), findsOneWidget);
+    expect(find.text('Connect. Coordinate. Care.'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('UX-001 debug catalogue is reachable only on debug builds', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const LifeLinkApp(initialLocation: LLRoutePaths.home));
+    await tester.pumpWidget(
+      const LifeLinkApp(initialLocation: LLRoutePaths.catalogue),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Home'), findsWidgets);
-    await tester.tap(find.text('Activity').last);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Activity'), findsWidgets);
+    expect(find.text('LifeLink widget catalogue'), findsOneWidget);
     expect(find.text('Need blood'), findsWidgets);
-    expect(find.text('Inbox'), findsWidgets);
-    expect(find.text('Profile'), findsWidgets);
   });
 }

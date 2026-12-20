@@ -7,35 +7,26 @@ build/
 coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
-**/android/.gradle/
-**/ios/Flutter/.last_build_id
-**/ios/Pods/
-**/macos/Flutter/ephemeral/
+**/.gradle/
+**/local.properties
+**/key.properties
+/mobile/android/app/lifelink-release.jks
+*.jks
+*.keystore
 
 # Secrets and local configuration
 .env
 .env.*
 !.env.example
-*.jks
-*.keystore
-key.properties
 service-role*.json
 
-# Editors / OS
+# IDE / OS
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 
-# Web / ML generated artifacts
-node_modules/
-dist/
-.venv/
-__pycache__/
-*.py[cod]
-
-# Test outputs
-/test/goldens/failures/
-/mobile/test/goldens/failures/
+# Generated reports and test diffs
+**/failures/
 *.profdata
 *.lcov

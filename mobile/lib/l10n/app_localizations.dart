@@ -1,42 +1,42 @@
-import 'dart:convert';
-
 import 'package:flutter/widgets.dart';
-import 'package:flutter/services.dart';
 
-/// Runtime ARB reader used until `flutter gen-l10n` is run in the real toolchain.
-/// The ARB assets remain the source of truth; `flutter gen-l10n` output is also
-/// configured in l10n.yaml for standard generated-code adoption.
+import 'generated/app_localizations_generated.dart';
+
+/// Thin keyed adapter for feature-owned string IDs backed by generated ARB.
 class AppLocalizations {
-  const AppLocalizations(this.locale, this._messages);
-  final Locale locale;
-  final Map<String, dynamic> _messages;
+  const AppLocalizations(this._generated);
 
-  static const supportedLocales = <Locale>[Locale('en'), Locale('ur')];
+  factory AppLocalizations.of(BuildContext context) =>
+      AppLocalizations(AppLocalizationsGenerated.of(context));
 
-  String text(String key) => _messages[key]?.toString() ?? key;
+  final AppLocalizationsGenerated _generated;
 
-  static AppLocalizations of(BuildContext context) =>
-      Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  static const List<Locale> supportedLocales =
+      AppLocalizationsGenerated.supportedLocales;
+  static const LocalizationsDelegate<AppLocalizationsGenerated> delegate =
+      AppLocalizationsGenerated.delegate;
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
-}
-
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
-  const _AppLocalizationsDelegate();
-
-  @override
-  bool isSupported(Locale locale) =>
-      AppLocalizations.supportedLocales.any((item) => item.languageCode == locale.languageCode);
-
-  @override
-  Future<AppLocalizations> load(Locale locale) async {
-    final selected = locale.languageCode == 'ur' ? 'ur' : 'en';
-    final raw = await rootBundle.loadString('assets/l10n/app_$selected.arb');
-    return AppLocalizations(Locale(selected), jsonDecode(raw) as Map<String, dynamic>);
-  }
-
-  @override
-  bool shouldReload(_AppLocalizationsDelegate old) => false;
+  String text(String key) => switch (key) {
+    'appName' => _generated.appName,
+    'home' => _generated.home,
+    'activity' => _generated.activity,
+    'needBlood' => _generated.needBlood,
+    'inbox' => _generated.inbox,
+    'profile' => _generated.profile,
+    'catalogueTitle' => _generated.catalogueTitle,
+    'catalogueSubtitle' => _generated.catalogueSubtitle,
+    'loading' => _generated.loading,
+    'empty' => _generated.empty,
+    'error' => _generated.error,
+    'offline' => _generated.offline,
+    'success' => _generated.success,
+    'donate' => _generated.donate,
+    'request' => _generated.request,
+    'sampleData' => _generated.sampleData,
+    'appearsEligible' => _generated.appearsEligible,
+    'finalScreening' => _generated.finalScreening,
+    'tagline' => _generated.tagline,
+    'debugCatalogue' => _generated.debugCatalogue,
+    _ => throw ArgumentError.value(key, 'key', 'Unknown localization key'),
+  };
 }

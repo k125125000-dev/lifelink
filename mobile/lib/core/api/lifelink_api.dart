@@ -19,11 +19,6 @@ class PublicSummary {
     this.coordinatedRequests,
     this.partnerBanks,
   });
-  final bool sampleData;
-  final int? registeredDonors;
-  final int? coordinatedRequests;
-  final int? partnerBanks;
-
   factory PublicSummary.fromJson(Map<String, Object?> json) {
     final counts = json['counts'] as Map<String, Object?>? ?? const {};
     return PublicSummary(
@@ -33,23 +28,27 @@ class PublicSummary {
       partnerBanks: counts['partnerBanks'] as int?,
     );
   }
+  final bool sampleData;
+  final int? registeredDonors;
+  final int? coordinatedRequests;
+  final int? partnerBanks;
 }
 
 class OpenApiMockTransport {
   const OpenApiMockTransport();
 
   Future<Map<String, Object?>> get(String path) async => switch (path) {
-        '/health' => const {'status': 'ok', 'requestId': 'mock-f0'},
-        '/public/summary' => const {
-            'sampleData': true,
-            'counts': {
-              'registeredDonors': null,
-              'coordinatedRequests': null,
-              'partnerBanks': null,
-            },
-          },
-        _ => throw StateError('No F0 OpenAPI mock route for $path'),
-      };
+    '/health' => const {'status': 'ok', 'requestId': 'mock-f0'},
+    '/public/summary' => const {
+      'sampleData': true,
+      'counts': {
+        'registeredDonors': null,
+        'coordinatedRequests': null,
+        'partnerBanks': null,
+      },
+    },
+    _ => throw StateError('No F0 OpenAPI mock route for $path'),
+  };
 }
 
 class MockLifeLinkApi implements LifeLinkApi {
@@ -60,7 +59,7 @@ class MockLifeLinkApi implements LifeLinkApi {
   Future<HealthResponse> getHealth() async {
     final response = await transport.get('/health');
     return HealthResponse(
-      status: response['status'] as String,
+      status: response['status']! as String,
       requestId: response['requestId'] as String?,
     );
   }

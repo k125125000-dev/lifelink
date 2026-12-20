@@ -8,7 +8,7 @@ abstract final class SupabaseBootstrap {
   static Future<bool> initializeIfConfigured({SupabaseConfig? config}) async {
     final value = config ?? SupabaseConfig.fromEnvironment();
     if (!value.isConfigured) return false;
-    await Supabase.initialize(url: value.url, anonKey: value.anonKey);
+    await Supabase.initialize(url: value.url, publishableKey: value.anonKey);
     return true;
   }
 }
