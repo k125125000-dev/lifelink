@@ -383,6 +383,66 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
       'نمونہ درخواست اپ ڈیٹ نہیں ہو سکی۔ کچھ بھی نہیں بھیجا گیا۔';
 
   @override
+  String get bloodBankStockTitle => 'بلڈ بینک کا اسٹاک';
+
+  @override
+  String get stockSampleDisclaimer =>
+      'صرف ڈیمو · اسٹاک کے تمام لیبل اور اوقات نمونہ ہیں، لائیو بینک انوینٹری نہیں۔';
+
+  @override
+  String get stockUpdatedPrefix => 'نمونہ حالت اپ ڈیٹ ہوئی';
+
+  @override
+  String get stockMinutesAgo => 'منٹ پہلے';
+
+  @override
+  String get stockUpdatedNow =>
+      'نمونہ وقت · موجودہ سیشن؛ لائیو اسٹاک فیڈ نہیں۔';
+
+  @override
+  String get stockUnverifiedLabel => 'تصدیق نہیں ہوئی · نمونہ';
+
+  @override
+  String get stockOlderThanDay =>
+      'تصدیق نہیں ہوئی · نمونہ وقت 24 گھنٹے سے پرانا ہے۔';
+
+  @override
+  String get stockOk => 'ٹھیک · نمونہ';
+
+  @override
+  String get stockLow => 'کم · نمونہ';
+
+  @override
+  String get stockOut => 'ختم · نمونہ';
+
+  @override
+  String get callSampleBank => 'نمونہ بینک کو کال کریں';
+
+  @override
+  String get stockCallDemoOnly =>
+      'صرف ڈیمو: کوئی کال نہیں ہوتی اور بینک کا حقیقی فون نمبر دستیاب نہیں۔';
+
+  @override
+  String get stockEmptyTitle => 'کوئی نمونہ بینک درج نہیں';
+
+  @override
+  String get stockEmptyBody =>
+      'نمونہ ریکارڈ دستیاب ہونے پر پارٹنر بینک کا اسٹاک یہاں دکھائی دے گا۔';
+
+  @override
+  String get stockError => 'نمونہ اسٹاک کی حالت لوڈ نہیں ہو سکی۔';
+
+  @override
+  String get stockOfflineNotice =>
+      'آف لائن · صرف نمونہ حالت دکھائی جا رہی ہے؛ لائیو انوینٹری دستیاب نہیں۔';
+
+  @override
+  String get stockClose => 'بند کریں';
+
+  @override
+  String get viewPartnerStock => 'نمونہ پارٹنر بینک کا اسٹاک دیکھیں';
+
+  @override
   String get needBloodTitle => 'خون چاہیے';
 
   @override

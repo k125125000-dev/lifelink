@@ -1,4 +1,4 @@
-NEXT STEP: Continue with R-15 Blood bank stock. R-14 is self-designed from FR-REQ-012/UX-011 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -90,7 +90,7 @@ NEXT STEP: Continue with R-15 Blood bank stock. R-14 is self-designed from FR-RE
 - [~] R-12 Create series
 - [~] R-13 Series detail
 - [~] R-14 Cancel confirmation
-- [ ] R-15 Blood bank stock
+- [~] R-15 Blood bank stock
 
 ### Staff/portal
 - [ ] S-01 Staff login
@@ -150,6 +150,7 @@ NEXT STEP: Continue with R-15 Blood bank stock. R-14 is self-designed from FR-RE
 - R-12 is a locally persisted, Demo-labelled recurring-series form. It validates units and the SRS 1–52 occurrence cap, requires a future first date and a labelled local sample supporting-document flag, builds the dated occurrence list, and leaves one-time staff approval pending. English/Urdu strings, loading/error/offline/validation/saved states, accessible fields, responsive layout and design tokens are used. The two R-12 widget tests pass and targeted analyzer reports no issues.
 - R-13 is a self-designed series detail screen from SRS FR-SCH-003/004/005 and the Design Bible; it shows pending approval, dates/count, per-occurrence donor commitment sample data, the seven-day activation rule, and allows rescheduling or cancelling a single occurrence without ending the series. English/Urdu and loading/empty/error/offline/content states are present. Both R-13 widget tests pass. Targeted analyzer ran with one retry; its remaining line-length/raw-type infos were fixed after the retry and not re-analyzed under the one-retry limit.
 - R-14 is a self-designed, routed confirmation screen from FR-REQ-012/UX-011. It states the Live-mode 60-second accepted-donor notification consequence, clearly distinguishes Demo-only local cancellation with no message, provides Keep/Confirm actions, blocks cancellation after terminal states, and updates the requester record locally so R-08/R-09 read the cancelled state. Both R-14 widget tests pass; the R-05–R-07 regression suite passes; targeted analyzer reports no issues.
+- R-15 is a self-designed, routed stock-status screen from FR-INV-012 and the Design Bible. It displays sample-only OK/LOW/OUT group statuses, a sample session update age, an older-than-24-hours unverified sample bank, loading/empty/error/offline/content states, and a call affordance that sends nothing. R-08 links to it. English/Urdu strings and semantic status icons are included. Both R-15 tests pass and targeted analyzer reports no issues.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.

@@ -135,6 +135,12 @@ class _RequestLiveMapScreenState extends State<RequestLiveMapScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: LLSpacing.unit),
+            OutlinedButton.icon(
+              onPressed: () => context.go(LLRoutePaths.mobileScreen('R-15')),
+              icon: const Icon(Icons.inventory_2_outlined),
+              label: Text(l10n.text('viewPartnerStock')),
+            ),
             const SizedBox(height: LLSpacing.cardGap),
             LLCard(
               child: Row(

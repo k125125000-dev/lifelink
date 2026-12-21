@@ -794,6 +794,114 @@ abstract class AppLocalizationsGenerated {
   /// **'The sample request could not be updated. Nothing was sent.'**
   String get cancelRequestError;
 
+  /// No description provided for @bloodBankStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood bank stock'**
+  String get bloodBankStockTitle;
+
+  /// No description provided for @stockSampleDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only · all stock labels and update times are sample data, not live bank inventory.'**
+  String get stockSampleDisclaimer;
+
+  /// No description provided for @stockUpdatedPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample status updated'**
+  String get stockUpdatedPrefix;
+
+  /// No description provided for @stockMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes ago'**
+  String get stockMinutesAgo;
+
+  /// No description provided for @stockUpdatedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample timestamp · current session; not a live stock feed.'**
+  String get stockUpdatedNow;
+
+  /// No description provided for @stockUnverifiedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified · sample'**
+  String get stockUnverifiedLabel;
+
+  /// No description provided for @stockOlderThanDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified · sample timestamp older than 24 hours.'**
+  String get stockOlderThanDay;
+
+  /// No description provided for @stockOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK · sample'**
+  String get stockOk;
+
+  /// No description provided for @stockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'LOW · sample'**
+  String get stockLow;
+
+  /// No description provided for @stockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'OUT · sample'**
+  String get stockOut;
+
+  /// No description provided for @callSampleBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Call sample bank'**
+  String get callSampleBank;
+
+  /// No description provided for @stockCallDemoOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only: no call is placed and no real bank phone number is available.'**
+  String get stockCallDemoOnly;
+
+  /// No description provided for @stockEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No sample banks listed'**
+  String get stockEmptyTitle;
+
+  /// No description provided for @stockEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner bank stock will appear here when sample records are available.'**
+  String get stockEmptyBody;
+
+  /// No description provided for @stockError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample stock status could not be loaded.'**
+  String get stockError;
+
+  /// No description provided for @stockOfflineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · showing sample status only; no live inventory is available.'**
+  String get stockOfflineNotice;
+
+  /// No description provided for @stockClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get stockClose;
+
+  /// No description provided for @viewPartnerStock.
+  ///
+  /// In en, this message translates to:
+  /// **'View sample partner-bank stock'**
+  String get viewPartnerStock;
+
   /// No description provided for @needBloodTitle.
   ///
   /// In en, this message translates to:

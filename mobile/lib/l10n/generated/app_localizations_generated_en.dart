@@ -386,6 +386,66 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
       'The sample request could not be updated. Nothing was sent.';
 
   @override
+  String get bloodBankStockTitle => 'Blood bank stock';
+
+  @override
+  String get stockSampleDisclaimer =>
+      'Demo only · all stock labels and update times are sample data, not live bank inventory.';
+
+  @override
+  String get stockUpdatedPrefix => 'Sample status updated';
+
+  @override
+  String get stockMinutesAgo => 'minutes ago';
+
+  @override
+  String get stockUpdatedNow =>
+      'Sample timestamp · current session; not a live stock feed.';
+
+  @override
+  String get stockUnverifiedLabel => 'Unverified · sample';
+
+  @override
+  String get stockOlderThanDay =>
+      'Unverified · sample timestamp older than 24 hours.';
+
+  @override
+  String get stockOk => 'OK · sample';
+
+  @override
+  String get stockLow => 'LOW · sample';
+
+  @override
+  String get stockOut => 'OUT · sample';
+
+  @override
+  String get callSampleBank => 'Call sample bank';
+
+  @override
+  String get stockCallDemoOnly =>
+      'Demo only: no call is placed and no real bank phone number is available.';
+
+  @override
+  String get stockEmptyTitle => 'No sample banks listed';
+
+  @override
+  String get stockEmptyBody =>
+      'Partner bank stock will appear here when sample records are available.';
+
+  @override
+  String get stockError => 'Sample stock status could not be loaded.';
+
+  @override
+  String get stockOfflineNotice =>
+      'Offline · showing sample status only; no live inventory is available.';
+
+  @override
+  String get stockClose => 'Close';
+
+  @override
+  String get viewPartnerStock => 'View sample partner-bank stock';
+
+  @override
   String get needBloodTitle => 'Need blood';
 
   @override
