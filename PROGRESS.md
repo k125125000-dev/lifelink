@@ -1,4 +1,4 @@
-NEXT STEP: D-03 health questionnaire rebuilt as config-driven local bilingual self-declaration and committed in this run. Proceed with Batch 5 D-16–D-20, then Batch 7 G-13/G-14, Batch 8 G-15–G-19, then self-designed Batch 9 G-20–G-22 and push cards. Visual review for D-03/D-04/D-05 remains limited: the available `LifeLink_Batch4A_wip.html` omits their designs, so those screens follow the SRS and Design Bible. Never mark [x] without the user message CI GREEN <commit>. G-02/G-04 are self-designed from the SRS/Design Bible; G-05–G-07 use Batch 3A Part 1; R-02/D-15 use Batch 2B; LLBottomNav/D-06 use Batch 2A; R-15 is self-designed from FR-INV-012/Design Bible.
+NEXT STEP: D-03 and D-16 have been rebuilt and committed in this run; targeted checks pass. Continue Batch 5 with D-17, D-18, D-19, D-20, then Batch 7 G-13/G-14, Batch 8 G-15–G-19, then self-designed Batch 9 G-20–G-22 and push cards. Visual review for D-03/D-04/D-05 remains limited: the available `LifeLink_Batch4A_wip.html` omits their designs, so those screens follow the SRS and Design Bible. Never mark [x] without the user message CI GREEN <commit>. G-02/G-04 are self-designed from the SRS/Design Bible; G-05–G-07 use Batch 3A Part 1; R-02/D-15 use Batch 2B; LLBottomNav/D-06 use Batch 2A; R-15 is self-designed from FR-INV-012/Design Bible.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -8,7 +8,7 @@ NEXT STEP: D-03 health questionnaire rebuilt as config-driven local bilingual se
 - [ ] Stage E — Hardening and end-to-end verification
 
 ## Latest validation (donor journey continuation)
-- Targeted analysis clean for D-03, D-08, D-10 through D-14 and app routing; D-03 questionnaire suite (8 tests) and donor journey suite (42 tests) pass. D-08 acceptance now requires complete stored self-declaration answers and per-request reconfirmation.
+- Targeted analysis clean for D-03, D-08, D-10 through D-14, D-16 and app routing; D-03 questionnaire suite (8 tests), D-16 campaign suite (7 tests), and donor journey suite (42 tests) pass. D-08 acceptance now requires complete stored self-declaration answers and per-request reconfirmation.
 - Not a CI-green declaration; no screen is marked [x]. Android APK build remains blocked by missing Android SDK.
 - D-08 declaration and accept: three confirmations, requester privacy/final-screening disclosure, and accessible slide-to-accept control retain DemoStore acceptance behavior. Targeted analysis clean; donor journey regression suite passes. D-08 is [~], pending CI and visual review.
 - D-09 route preview: full-screen custom isometric route illustration with animated route reveal, mapped donor/destination markers, glass destination card, configured ETA fallback, and Demo-labelled navigation action. Tested five screen states, Urdu at 200% text in dark theme, and acceptance navigation; targeted analysis clean. Drive folder 2 `selected final UI/` was not returned by Drive search, so implemented against the D-09 reference in `/home/user/google_drive/LifeLink_Batch4A_wip.html`.
@@ -81,7 +81,7 @@ NEXT STEP: D-03 health questionnaire rebuilt as config-driven local bilingual se
 - [~] D-13 Deferral — no-pressure custom illustration, reason-free response, persisted optional reminder preference with no false scheduling claim, and Urdu/200% dark tests.
 - [~] D-14 Eligibility and cooldown — sample-only halo hero, configured sample date/cooldown and pending-review disclaimer, responsive at Urdu/200% dark text; five states covered.
 - [~] D-15 Donation history — Batch 2B activity composition, Requests route, year filters derived from saved sample history, timeline cards, and eligibility disclaimer without invented claims.
-- [w] D-16 Campaigns
+- [~] D-16 Campaigns — Batch 5 date-tile glass cards, code-drawn illustrated community hero with reduced-motion entrance, three interactive filters, sample dates/distances/slot counts copied from Batch 5 and labelled Demo only, link to D-17/D-20; five states and Urdu RTL/dark/200% test.
 - [w] D-17 Campaign detail and booking
 - [w] D-18 Badges (R2)
 - [w] D-19 Availability and quiet hours

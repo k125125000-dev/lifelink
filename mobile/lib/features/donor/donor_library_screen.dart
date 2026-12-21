@@ -28,6 +28,8 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   bool _quietHours = true;
   bool _bookingPreview = false;
   bool _preferencesHydrated = false;
+  int _selectedCampaignIndex = 0;
+  final Set<String> _campaignFilters = <String>{};
   String? _historyYear;
 
   @override
@@ -81,6 +83,45 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     );
   }
 
+  static const _campaignSamples = <_DemoCampaign>[
+    _DemoCampaign(
+      id: 'community-drive',
+      name: 'Community Blood Drive',
+      day: 'SAT',
+      date: '19 DEC',
+      distance: '0.8 km',
+      time: '9:00 AM – 3:00 PM',
+      slots: '12',
+      groups: 'O- · A+ · B+',
+      thisWeek: true,
+      groupMatch: true,
+    ),
+    _DemoCampaign(
+      id: 'campus-camp',
+      name: 'Campus Blood Camp',
+      day: 'WED',
+      date: '6 JAN',
+      distance: '3.4 km',
+      time: '10:00 AM – 2:00 PM',
+      slots: '4',
+      groups: 'A+ · O+',
+      thisWeek: false,
+      groupMatch: true,
+    ),
+    _DemoCampaign(
+      id: 'masjid-camp',
+      name: 'Masjid Road Health Camp',
+      day: 'SUN',
+      date: '24 JAN',
+      distance: '7.9 km',
+      time: '9:00 AM – 1:00 PM',
+      slots: '0',
+      groups: 'O- · B+',
+      thisWeek: false,
+      groupMatch: false,
+    ),
+  ];
+
   Widget _body({required Key key}) {
     if (_state == DonorLibraryState.loading) {
       return ListView(
@@ -92,6 +133,23 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
           LLSkeleton(height: 120),
           SizedBox(height: 14),
           LLSkeleton(height: 56),
+        ],
+      );
+    }
+    if (_state == DonorLibraryState.empty) {
+      return ListView(
+        key: key,
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _demoBanner(),
+          const SizedBox(height: LLSpacing.screen),
+          _empty(_emptyMessage),
+          const SizedBox(height: LLSpacing.cardGap),
+          LLButton(
+            label: _c('Try again', 'دوبارہ کوشش کریں'),
+            variant: LLButtonVariant.outline,
+            onPressed: () => setState(() => _state = DonorLibraryState.success),
+          ),
         ],
       );
     }
@@ -503,46 +561,227 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     );
   }
 
-  Widget _campaigns() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Campaigns', 'مہمات'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        _c(
-          'Only campaigns published by a verified partner appear here.',
-          'یہاں صرف تصدیق شدہ شراکت دار کی شائع کردہ مہمات دکھائی جاتی ہیں۔',
-        ),
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _c('Sample campaign preview', 'نمونہ مہم کا پیش نظارہ'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              _c(
-                'No real event, date, or venue is configured.',
-                'کوئی حقیقی تقریب، تاریخ یا مقام ترتیب نہیں دیا گیا۔',
+  Widget _campaigns() {
+    const campaigns = _campaignSamples;
+    final profile = DemoStoreScope.of(context).mapValue('profile');
+    final selectedGroup = profile['bloodGroup'] as String? ?? 'A+';
+    final filters = [
+      _c('Near me · 20 km', 'قریب · 20 کلومیٹر'),
+      _c('This week', 'اس ہفتے'),
+      _c('My blood group', 'میرا بلڈ گروپ'),
+    ];
+    final visible = campaigns.where((campaign) {
+      if (_campaignFilters.contains(filters[1]) && !campaign.thisWeek) {
+        return false;
+      }
+      if (_campaignFilters.contains(filters[2]) &&
+          (!campaign.groupMatch || !campaign.groups.contains(selectedGroup))) {
+        return false;
+      }
+      return true;
+    }).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          image: true,
+          label: _c(
+            'Illustrated community campaign scene',
+            'کمیونٹی مہم کی تصویری جھلک',
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(LLRadii.card),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: LLMotionPreferences.shouldDisableAnimations(context)
+                  ? Duration.zero
+                  : LLMotion.hero,
+              curve: LLMotion.decelerate,
+              builder: (context, progress, _) => CustomPaint(
+                size: const Size(double.infinity, 184),
+                painter: _CampaignHeroPainter(progress: progress),
+                child: SizedBox(
+                  height: 184,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LLSpacing.screen),
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text(
+                        _c('Campaigns near you', 'آپ کے قریب مہمات'),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              color: LLColors.pureWhite,
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            LLButton(
-              label: _c('View preview details', 'پیش نظارہ کی تفصیل'),
-              variant: LLButtonVariant.outline,
-              onPressed: () => _open('D-17'),
+          ),
+        ),
+        const SizedBox(height: LLSpacing.cardGap),
+        Text(
+          _c(
+            'All event details below are Demo sample data, '
+                'not live availability.',
+            'ذیل میں تقریب کی تمام تفصیل ڈیمو نمونہ ہے، '
+                'لائیو دستیابی نہیں۔',
+          ),
+        ),
+        const SizedBox(height: LLSpacing.unit * 2),
+        Wrap(
+          spacing: LLSpacing.unit * 2,
+          runSpacing: LLSpacing.unit * 2,
+          children: [
+            for (final filter in filters)
+              FilterChip(
+                label: Text(filter),
+                selected: _campaignFilters.contains(filter),
+                onSelected: (selected) => setState(() {
+                  if (selected) {
+                    _campaignFilters.add(filter);
+                  } else {
+                    _campaignFilters.remove(filter);
+                  }
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: LLSpacing.cardGap),
+        if (visible.isEmpty)
+          _empty(
+            _c(
+              'No sample campaigns match these filters.',
+              'ان فلٹرز سے کوئی نمونہ مہم نہیں ملی۔',
+            ),
+          )
+        else
+          for (var index = 0; index < visible.length; index++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: LLSpacing.cardGap),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: .92, end: 1),
+                duration: LLMotionPreferences.shouldDisableAnimations(context)
+                    ? Duration.zero
+                    : LLMotion.fast,
+                curve: LLMotion.decelerate,
+                builder: (context, scale, child) => Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.topCenter,
+                  child: child,
+                ),
+                child: _campaignCard(
+                  visible[index],
+                  _campaignSamples.indexOf(visible[index]) ==
+                      _selectedCampaignIndex,
+                ),
+              ),
+            ),
+        LLButton(
+          label: _c('Nearby centres', 'قریبی مراکز'),
+          icon: Icons.location_on_outlined,
+          variant: LLButtonVariant.outline,
+          onPressed: () => _open('D-20'),
+        ),
+      ],
+    );
+  }
+
+  Widget _campaignCard(_DemoCampaign campaign, bool selected) => Semantics(
+    button: true,
+    label: _c(
+      'Demo sample campaign ${campaign.name}. '
+          '${campaign.slots} sample slots. Open details.',
+      'ڈیمو نمونہ مہم ${campaign.name}۔ '
+          '${campaign.slots} نمونہ سلاٹ۔ تفصیل کھولیں۔',
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(LLRadii.card),
+      onTap: () {
+        setState(
+          () => _selectedCampaignIndex = _campaignSamples.indexWhere(
+            (item) => item.id == campaign.id,
+          ),
+        );
+        _open('D-17');
+      },
+      child: LLGlassCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 68,
+              padding: const EdgeInsets.symmetric(vertical: LLSpacing.unit * 2),
+              decoration: BoxDecoration(
+                color: LLColors.lifeRed,
+                borderRadius: BorderRadius.circular(LLRadii.input),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    campaign.day,
+                    style: const TextStyle(color: LLColors.pureWhite),
+                  ),
+                  Text(
+                    campaign.date,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: LLColors.pureWhite,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: LLSpacing.cardGap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    campaign.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: LLSpacing.unit),
+                  Text('${campaign.time} · ${campaign.distance}'),
+                  const SizedBox(height: LLSpacing.unit),
+                  Text(
+                    _c(
+                      '${campaign.slots} sample slots · '
+                          'groups ${campaign.groups}',
+                      '${campaign.slots} نمونہ سلاٹ · '
+                          'گروپ ${campaign.groups}',
+                    ),
+                  ),
+                  const SizedBox(height: LLSpacing.unit),
+                  Chip(
+                    avatar: const Icon(Icons.science_outlined, size: 18),
+                    label: Text(
+                      selected
+                          ? _c('Selected · Demo sample', 'منتخب · ڈیمو نمونہ')
+                          : _c('Demo sample', 'ڈیمو نمونہ'),
+                    ),
+                  ),
+                  LLButton(
+                    label: _c('View campaign details', 'مہم کی تفصیل دیکھیں'),
+                    variant: LLButtonVariant.outline,
+                    onPressed: () {
+                      setState(
+                        () => _selectedCampaignIndex = _campaignSamples
+                            .indexWhere((item) => item.id == campaign.id),
+                      );
+                      _open('D-17');
+                    },
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
-    ],
+    ),
   );
 
   Widget _campaignDetail() => Column(
@@ -707,6 +946,30 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     ],
   );
 
+  String get _emptyMessage => switch (widget.screenId) {
+    'D-16' => _c(
+      'No sample campaigns are available right now.',
+      'اس وقت کوئی نمونہ مہم دستیاب نہیں۔',
+    ),
+    'D-17' => _c(
+      'Campaign details are unavailable. Return to the list and try again.',
+      'مہم کی تفصیل دستیاب نہیں۔ فہرست پر واپس جائیں اور دوبارہ کوشش کریں۔',
+    ),
+    'D-18' => _c(
+      'No badge information is configured for this demo.',
+      'اس ڈیمو کے لیے بیج کی معلومات ترتیب نہیں دی گئیں۔',
+    ),
+    'D-19' => _c(
+      'Availability settings could not be loaded.',
+      'دستیابی کی ترتیبات لوڈ نہیں ہو سکیں۔',
+    ),
+    'D-20' => _c(
+      'No sample centre locations are available.',
+      'نمونہ مراکز کے مقامات دستیاب نہیں۔',
+    ),
+    _ => _c('No configured data.', 'کوئی ترتیب شدہ ڈیٹا نہیں۔'),
+  };
+
   Widget _empty(String message) => LLEmptyState(
     title: _c('No configured data', 'کوئی ترتیب شدہ ڈیٹا نہیں'),
     message: message,
@@ -731,4 +994,122 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   );
 
   void _open(String id) => context.go(LLRoutePaths.donorJourney(id));
+}
+
+class _CampaignHeroPainter extends CustomPainter {
+  const _CampaignHeroPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.deepCrimson, LLColors.lifeRed],
+        ).createShader(bounds),
+    );
+    final glow = Paint()..color = LLColors.redTint50.withValues(alpha: .14);
+    canvas
+      ..drawCircle(
+        Offset(size.width * .82, size.height * .15),
+        size.height * (.28 + .03 * progress),
+        glow,
+      )
+      ..drawCircle(
+        Offset(size.width * .55, size.height * .72),
+        size.height * .42,
+        Paint()..color = LLColors.deepShadow.withValues(alpha: .2),
+      );
+    final line = Paint()
+      ..color = LLColors.pureWhite.withValues(alpha: .22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final canopy = Path()
+      ..moveTo(size.width * .58, size.height * .46)
+      ..lineTo(size.width * .78, size.height * .28)
+      ..lineTo(size.width * .98, size.height * .46)
+      ..lineTo(size.width * .94, size.height * .48)
+      ..lineTo(size.width * .94, size.height * .86)
+      ..lineTo(size.width * .62, size.height * .86)
+      ..lineTo(size.width * .62, size.height * .48)
+      ..close();
+    canvas
+      ..drawPath(
+        canopy,
+        Paint()..color = LLColors.pureWhite.withValues(alpha: .1),
+      )
+      ..drawPath(canopy, line);
+    for (var index = 0; index < 5; index++) {
+      final x = size.width * (.65 + index * .067);
+      final color = index.isEven ? LLColors.pureWhite : LLColors.redTint50;
+      final flag = Path()
+        ..moveTo(x, size.height * .3)
+        ..lineTo(x + size.width * .05, size.height * .33)
+        ..lineTo(x, size.height * .39)
+        ..close();
+      canvas.drawPath(flag, Paint()..color = color.withValues(alpha: .8));
+    }
+    final dropPath = Path()
+      ..moveTo(size.width * .78, size.height * .54)
+      ..cubicTo(
+        size.width * .75,
+        size.height * .59,
+        size.width * .72,
+        size.height * .63,
+        size.width * .72,
+        size.height * .67,
+      )
+      ..arcToPoint(
+        Offset(size.width * .84, size.height * .67),
+        radius: Radius.circular(size.height * .08),
+      )
+      ..cubicTo(
+        size.width * .84,
+        size.height * .63,
+        size.width * .81,
+        size.height * .59,
+        size.width * .78,
+        size.height * .54,
+      )
+      ..close();
+    canvas.drawPath(
+      dropPath,
+      Paint()..color = LLColors.redTint50.withValues(alpha: .82),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _CampaignHeroPainter oldDelegate) =>
+      progress != oldDelegate.progress;
+}
+
+class _DemoCampaign {
+  const _DemoCampaign({
+    required this.id,
+    required this.name,
+    required this.day,
+    required this.date,
+    required this.distance,
+    required this.time,
+    required this.slots,
+    required this.groups,
+    required this.thisWeek,
+    required this.groupMatch,
+  });
+
+  final String id;
+  final String name;
+  final String day;
+  final String date;
+  final String distance;
+  final String time;
+  final String slots;
+  final String groups;
+  final bool thisWeek;
+  final bool groupMatch;
 }
