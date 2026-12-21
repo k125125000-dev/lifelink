@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -30,6 +32,8 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   bool _preferencesHydrated = false;
   int _selectedCampaignIndex = 0;
   int? _selectedCampaignSlot;
+  bool _badgeAwardsHydrated = false;
+  final Set<String> _newlyUnlockedBadgeIds = <String>{};
   final Set<String> _campaignFilters = <String>{};
   String? _historyYear;
 
@@ -41,6 +45,23 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
       _available = store.boolValue('availability');
       _quietHours = store.boolValue('quietHours', fallback: true);
       _preferencesHydrated = true;
+    }
+    if (widget.screenId == 'D-18' && store.isLoaded && !_badgeAwardsHydrated) {
+      _badgeAwardsHydrated = true;
+      final earned = _verifiedBadgeIds(store);
+      final seen = store.mapValue('badgeCelebrationsSeen');
+      final unseen = earned.where((id) => seen[id] != true).toSet();
+      _newlyUnlockedBadgeIds.addAll(unseen);
+      if (unseen.isNotEmpty) {
+        final updated = {...seen, for (final id in unseen) id: true};
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            DemoStoreScope.of(
+              context,
+            ).setMapValue('badgeCelebrationsSeen', updated);
+          }
+        });
+      }
     }
   }
 
@@ -1076,29 +1097,154 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     }
   }
 
-  Widget _badges() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Recognition', 'اعزاز'),
-        style: Theme.of(context).textTheme.headlineSmall,
+  Set<String> _verifiedBadgeIds(DemoStore store) {
+    final ids = <String>{};
+    for (final entry in store.listValue('donorHistory')) {
+      if (entry['verified'] != true) continue;
+      final awards = entry['earnedBadges'];
+      if (awards is List) ids.addAll(awards.whereType<String>());
+    }
+    return ids;
+  }
+
+  Widget _badges() {
+    final earned = _verifiedBadgeIds(DemoStoreScope.of(context));
+    const badges = [
+      (id: 'first_drop', title: 'First Drop', icon: Icons.water_drop_rounded),
+      (
+        id: 'lifesaver',
+        title: 'Lifesaver',
+        icon: Icons.volunteer_activism_rounded,
       ),
-      const SizedBox(height: 12),
-      _empty(
-        _c(
-          'No badges are configured or earned in this demo.',
-          'اس ڈیمو میں کوئی بیج ترتیب یا حاصل نہیں کیا گیا۔',
+      (id: 'hero', title: 'Hero', icon: Icons.military_tech_rounded),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          image: true,
+          label: _c('Illustrated recognition path', 'اعزاز کے راستے کی تصویر'),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(LLRadii.card),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: LLMotionPreferences.shouldDisableAnimations(context)
+                  ? Duration.zero
+                  : LLMotion.hero,
+              curve: LLMotion.decelerate,
+              builder: (context, progress, _) => CustomPaint(
+                size: const Size(double.infinity, 170),
+                painter: _BadgePathPainter(
+                  progress: progress,
+                  unlockedIds: earned,
+                  celebratingIds: _newlyUnlockedBadgeIds,
+                ),
+                child: SizedBox(
+                  height: 170,
+                  child: Center(
+                    child: Text(
+                      _c('Recognition · Release 2', 'اعزاز · ریلیز 2'),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: LLColors.pureWhite,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      const SizedBox(height: 12),
-      Text(
-        _c(
-          'Badges are appreciation only and do not indicate medical '
-              'eligibility.',
-          'بیجز صرف قدردانی کے لیے ہیں اور طبی اہلیت ظاہر نہیں کرتے۔',
+        const SizedBox(height: LLSpacing.cardGap),
+        LLBanner(
+          kind: LLBannerKind.info,
+          message: _c(
+            'Release 2 recognition is based only on blood-bank '
+                'verified award records. Demo creates no awards.',
+            'ریلیز 2 کا اعزاز صرف بلڈ بینک کے تصدیق شدہ ریکارڈ پر ہے۔ '
+                'ڈیمو کوئی اعزاز نہیں بناتا۔',
+          ),
         ),
-      ),
-    ],
+        const SizedBox(height: LLSpacing.cardGap),
+        for (final badge in badges)
+          Padding(
+            padding: const EdgeInsets.only(bottom: LLSpacing.cardGap),
+            child: _badgeCard(
+              badge.title,
+              badge.icon,
+              earned.contains(badge.id),
+            ),
+          ),
+        LLGlassCard(
+          child: Text(
+            _c(
+              'Badges are optional appreciation only. They do not describe '
+                  'a medical result or rank donors.',
+              'بیجز صرف اختیاری قدردانی ہیں۔ یہ طبی نتیجہ یا '
+                  'عطیہ دہندگان کی درجہ بندی نہیں۔',
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _badgeCard(String title, IconData icon, bool unlocked) => LLGlassCard(
+    child: Row(
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: unlocked
+                ? LLColors.lifeRed.withValues(alpha: .12)
+                : Theme.of(context).colorScheme.surfaceContainerHighest,
+            shape: BoxShape.circle,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(LLSpacing.cardGap),
+            child: Icon(
+              icon,
+              size: LLSpacing.heroIcon / 2,
+              color: unlocked
+                  ? LLColors.lifeRed
+                  : Theme.of(context).disabledColor,
+              semanticLabel: _c(
+                unlocked ? 'Unlocked $title' : 'Locked $title',
+                unlocked ? '$title کھلا' : '$title مقفل',
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: LLSpacing.cardGap),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: LLSpacing.unit),
+              Text(
+                unlocked
+                    ? _c(
+                        'Recorded from a verified award.',
+                        'تصدیق شدہ اعزاز سے درج۔',
+                      )
+                    : _c(
+                        'Locked · award criteria not configured.',
+                        'مقفل · اعزاز کے معیار ترتیب نہیں دیے گئے۔',
+                      ),
+              ),
+            ],
+          ),
+        ),
+        Icon(
+          unlocked ? Icons.verified_rounded : Icons.lock_outline_rounded,
+          color: unlocked ? LLColors.lifeRed : Theme.of(context).disabledColor,
+          semanticLabel: unlocked
+              ? _c('Verified award', 'تصدیق شدہ اعزاز')
+              : _c('Locked', 'مقفل'),
+        ),
+      ],
+    ),
   );
 
   Widget _availability() => Column(
@@ -1228,6 +1374,108 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   );
 
   void _open(String id) => context.go(LLRoutePaths.donorJourney(id));
+}
+
+class _BadgePathPainter extends CustomPainter {
+  const _BadgePathPainter({
+    required this.progress,
+    required this.unlockedIds,
+    required this.celebratingIds,
+  });
+
+  final double progress;
+  final Set<String> unlockedIds;
+  final Set<String> celebratingIds;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.deepCrimson, LLColors.lifeRed],
+        ).createShader(bounds),
+    );
+    final points = [
+      Offset(size.width * .2, size.height * .7),
+      Offset(size.width * .5, size.height * .35),
+      Offset(size.width * .8, size.height * .7),
+    ];
+    final path = Path()
+      ..moveTo(points.first.dx, points.first.dy)
+      ..cubicTo(
+        size.width * .28,
+        size.height * .25,
+        size.width * .4,
+        size.height * .25,
+        points[1].dx,
+        points[1].dy,
+      )
+      ..cubicTo(
+        size.width * .6,
+        size.height * .25,
+        size.width * .72,
+        size.height * .3,
+        points.last.dx,
+        points.last.dy,
+      );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = LLColors.pureWhite.withValues(alpha: .38)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    const badgeIds = ['first_drop', 'lifesaver', 'hero'];
+    for (var index = 0; index < points.length; index++) {
+      final badgeId = badgeIds[index];
+      final isUnlocked = unlockedIds.contains(badgeId);
+      final point = points[index];
+      final radius = 16 + 9 * progress;
+      canvas
+        ..drawCircle(
+          point,
+          radius + 8,
+          Paint()..color = LLColors.pureWhite.withValues(alpha: .12),
+        )
+        ..drawCircle(
+          point,
+          radius,
+          Paint()
+            ..color = isUnlocked ? LLColors.redTint50 : LLColors.deepCrimson
+            ..style = PaintingStyle.fill,
+        )
+        ..drawCircle(
+          point,
+          radius,
+          Paint()
+            ..color = LLColors.pureWhite.withValues(alpha: .8)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      if (celebratingIds.contains(badgeId) && progress < .75) {
+        final sparkle = Paint()
+          ..color = LLColors.pureWhite.withValues(alpha: .9 * (1 - progress));
+        for (var ray = 0; ray < 4; ray++) {
+          final angle = math.pi / 2 * ray;
+          final tip = point.translate(
+            math.cos(angle) * (radius + 7 + progress * 12),
+            math.sin(angle) * (radius + 7 + progress * 12),
+          );
+          canvas.drawCircle(tip, 2.2, sparkle);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BadgePathPainter oldDelegate) =>
+      progress != oldDelegate.progress ||
+      unlockedIds != oldDelegate.unlockedIds ||
+      celebratingIds != oldDelegate.celebratingIds;
 }
 
 class _CampaignDetailPainter extends CustomPainter {

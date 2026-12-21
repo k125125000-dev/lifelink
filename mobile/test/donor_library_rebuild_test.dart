@@ -66,6 +66,67 @@ void main() {
     expect(find.byType(QrImageView), findsOneWidget);
   });
 
+  testWidgets('D-18 shows only verified award records without pressure copy', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-18'));
+    await pumpBounded(tester);
+    expect(find.text('First Drop'), findsOneWidget);
+    expect(find.text('Lifesaver'), findsOneWidget);
+    expect(find.text('Hero'), findsOneWidget);
+    expect(
+      find.textContaining('Locked · award criteria not configured.'),
+      findsNWidgets(3),
+    );
+    expect(find.textContaining('streak'), findsNothing);
+    expect(find.textContaining('must'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'D-18 unlocks only an explicitly verified award in Urdu at 200%',
+    (tester) async {
+      disableMotionForTest();
+      SharedPreferences.setMockInitialValues({
+        DemoStore.storageKey: jsonEncode({
+          'language': 'ur',
+          'theme': 'dark',
+          'donorHistory': [
+            {
+              'verified': true,
+              'earnedBadges': ['first_drop'],
+            },
+            {
+              'verified': false,
+              'earnedBadges': ['hero'],
+            },
+          ],
+        }),
+      });
+      tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(
+        tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+      );
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const LifeLinkApp(initialLocation: '/donor/D-18'),
+      );
+      await pumpBounded(tester);
+      expect(find.text('First Drop'), findsOneWidget);
+      expect(find.text('Recorded from a verified award.'), findsNothing);
+      expect(find.text('تصدیق شدہ اعزاز سے درج۔'), findsOneWidget);
+      expect(
+        find.text('مقفل · اعزاز کے معیار ترتیب نہیں دیے گئے۔'),
+        findsNWidgets(2),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('D-17 campaign detail supports Urdu RTL at 200% text', (
     tester,
   ) async {
@@ -138,7 +199,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final screenId in ['D-16', 'D-17']) {
+  for (final screenId in ['D-16', 'D-17', 'D-18']) {
     for (final state in ['loading', 'empty', 'error', 'offline', 'success']) {
       testWidgets('$screenId renders $state state', (tester) async {
         disableMotionForTest();
