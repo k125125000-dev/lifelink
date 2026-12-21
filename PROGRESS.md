@@ -11,6 +11,9 @@ NEXT STEP: Build R-02 from its Batch 2B reference, then R-03–R-05 from Batch 6
 - [ ] Not started · [w] wireframe/template requiring a design-faithful rebuild · [~] built from its design in this session · [x] only after CI GREEN <commit>.
 - Demo mode is a COMPLETE playable app with labelled sample data (Part 12.1); never leave screens empty or suppressed.
 
+## Demo persistence plumbing
+- [~] Local DemoStore persists preferences, profile, inbox, drafts, reports, requests, donor history, campaign bookings and outbox; UI wiring remains incomplete.
+
 ## Demo journey tasks (rebuild, lost with the previous workspace)
 - [ ] Persist donor availability locally.
 - [ ] Donor home has a clearly labelled sample alert and campaign; play D-06 → D-07 → D-08 → D-09 → D-10 → D-11.
