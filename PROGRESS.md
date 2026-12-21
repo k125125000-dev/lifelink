@@ -56,7 +56,7 @@ NEXT STEP: Continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 and G-
 
 ### Donor/mobile
 - [w] D-01 Donor basics — explicitly frames profile and availability as self-reported, not medical clearance; donation-centre staff determine eligibility during screening.
-- [w] D-02 Blood group
+- [w] D-02 Blood group — the eight selectable groups are saved as self-declared, confirmation-by-blood-bank values; an Urdu/200%-text test verifies RTL shell with LTR blood-group labels.
 - [w] D-03 Health questionnaire
 - [w] D-04 Location consent
 - [w] D-05 Registration complete

@@ -45,6 +45,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('D-02 blood groups remain LTR in Urdu at 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur'}),
+    });
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-02'));
+    await pumpBounded(tester);
+
+    expect(
+      Directionality.of(tester.element(find.byType(DonorRegistrationScreen))),
+      TextDirection.rtl,
+    );
+    await tester.scrollUntilVisible(
+      find.text('O-'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      tester.widget<Text>(find.text('O-')).textDirection,
+      TextDirection.ltr,
+    );
+    await tester.tap(find.text('O-'));
+    await pumpBounded(tester);
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(DonorRegistrationScreen)),
+    );
+    expect(store.mapValue('profile')['bloodGroup'], 'O-');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('D-01 and D-02 save sample profile edits locally', (
     tester,
   ) async {
