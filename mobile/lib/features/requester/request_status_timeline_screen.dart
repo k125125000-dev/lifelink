@@ -180,6 +180,39 @@ class _RequestStatusTimelineScreenState
                 message: l10n.text('statusFulfilled'),
                 kind: LLBannerKind.success,
               ),
+            if (const {
+              'accepted',
+              'on_the_way',
+              'arrived',
+            }.contains(activeState)) ...[
+              const SizedBox(height: LLSpacing.cardGap),
+              LLButton(
+                label: l10n.text('openSampleMap'),
+                icon: Icons.map_outlined,
+                onPressed: () => context.go(
+                  LLRoutePaths.mobileScreen('R-08?state=$activeState'),
+                ),
+              ),
+              const SizedBox(height: LLSpacing.unit),
+              OutlinedButton.icon(
+                onPressed: () => context.go(
+                  LLRoutePaths.mobileScreen('R-09?state=$activeState'),
+                ),
+                icon: const Icon(Icons.person_outline),
+                label: Text(l10n.text('openDonorContact')),
+              ),
+            ],
+            if (activeState == 'fulfilled') ...[
+              const SizedBox(height: LLSpacing.cardGap),
+              LLButton(
+                label: l10n.text('closeRequestFeedback'),
+                icon: Icons.task_alt,
+                variant: LLButtonVariant.emergency,
+                onPressed: () => context.go(
+                  LLRoutePaths.mobileScreen('R-10?state=fulfilled'),
+                ),
+              ),
+            ],
             const SizedBox(height: LLSpacing.cardGap),
             TextButton.icon(
               onPressed: () => context.go(LLRoutePaths.mobileScreen('R-06')),

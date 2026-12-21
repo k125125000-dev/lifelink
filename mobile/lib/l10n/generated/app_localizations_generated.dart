@@ -931,6 +931,222 @@ abstract class AppLocalizationsGenerated {
   /// In en, this message translates to:
   /// **'Contact from requester profile'**
   String get contactLabel;
+
+  /// No description provided for @liveMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live request map'**
+  String get liveMapTitle;
+
+  /// No description provided for @schematicMapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Schematic sample map · not to scale'**
+  String get schematicMapLabel;
+
+  /// No description provided for @hospitalMapMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample hospital'**
+  String get hospitalMapMarker;
+
+  /// No description provided for @samplePartnerBankA.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample partner bank A'**
+  String get samplePartnerBankA;
+
+  /// No description provided for @samplePartnerBankB.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample partner bank B'**
+  String get samplePartnerBankB;
+
+  /// No description provided for @sampleStockUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample stock · unverified'**
+  String get sampleStockUnverified;
+
+  /// No description provided for @sampleStockNoLive.
+  ///
+  /// In en, this message translates to:
+  /// **'No live stock data in Demo'**
+  String get sampleStockNoLive;
+
+  /// No description provided for @sampleAlertsSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Donor alerts are simulated; no real donors were contacted.'**
+  String get sampleAlertsSimulated;
+
+  /// No description provided for @sampleAlertsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample alerts: 3 · simulated'**
+  String get sampleAlertsCount;
+
+  /// No description provided for @acceptedSampleDonorCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted sample donors: 1'**
+  String get acceptedSampleDonorCount;
+
+  /// No description provided for @sampleEtaOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample ETA only · not live or guaranteed'**
+  String get sampleEtaOnly;
+
+  /// No description provided for @sampleLocationConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate sample donor\'s explicit live-location consent'**
+  String get sampleLocationConsent;
+
+  /// No description provided for @sampleLocationRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample marker is rounded to about 100 m; exact donor location is never shown.'**
+  String get sampleLocationRounded;
+
+  /// No description provided for @acceptedDonorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted sample donors'**
+  String get acceptedDonorsTitle;
+
+  /// No description provided for @sampleDonorProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample donor · Demo profile'**
+  String get sampleDonorProfile;
+
+  /// No description provided for @viewDonorContact.
+  ///
+  /// In en, this message translates to:
+  /// **'View sample donor contact'**
+  String get viewDonorContact;
+
+  /// No description provided for @openSampleMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sample live map'**
+  String get openSampleMap;
+
+  /// No description provided for @donorContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Donor contact'**
+  String get donorContactTitle;
+
+  /// No description provided for @donorContactUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details are available only for an accepted donor while the request is open.'**
+  String get donorContactUnavailable;
+
+  /// No description provided for @sampleVerifiedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample-verified blood group'**
+  String get sampleVerifiedGroup;
+
+  /// No description provided for @donorContactDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only: no call or message is sent and no real phone number is available.'**
+  String get donorContactDemo;
+
+  /// No description provided for @callSampleDonor.
+  ///
+  /// In en, this message translates to:
+  /// **'Call sample donor'**
+  String get callSampleDonor;
+
+  /// No description provided for @messageSampleDonor.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sample donor'**
+  String get messageSampleDonor;
+
+  /// No description provided for @closeRequestFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Close request and feedback'**
+  String get closeRequestFeedback;
+
+  /// No description provided for @closureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close request'**
+  String get closureTitle;
+
+  /// No description provided for @outcomeFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'All requested units received'**
+  String get outcomeFulfilled;
+
+  /// No description provided for @outcomePartiallyFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the request was fulfilled'**
+  String get outcomePartiallyFulfilled;
+
+  /// No description provided for @outcomeNotFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request was not fulfilled'**
+  String get outcomeNotFulfilled;
+
+  /// No description provided for @thankYouSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. This sample note stays on this device; no donor is contacted.'**
+  String get thankYouSample;
+
+  /// No description provided for @ratingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional private rating'**
+  String get ratingPrompt;
+
+  /// No description provided for @feedbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional feedback'**
+  String get feedbackHint;
+
+  /// No description provided for @feedbackPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating is private and is not shown publicly.'**
+  String get feedbackPrivate;
+
+  /// No description provided for @submitOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Save outcome'**
+  String get submitOutcome;
+
+  /// No description provided for @closureSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome saved in Demo'**
+  String get closureSaved;
+
+  /// No description provided for @chooseOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an outcome to continue.'**
+  String get chooseOutcome;
+
+  /// No description provided for @openDonorContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sample donor contact'**
+  String get openDonorContact;
 }
 
 class _AppLocalizationsGeneratedDelegate

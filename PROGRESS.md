@@ -1,4 +1,4 @@
-NEXT STEP: Build R-08–R-10 from available SRS and Design Bible sources; Batch 6B is unavailable.
+NEXT STEP: Continue the requester journey with R-11 My Requests; R-08–R-10 are implemented and locally validated. Batch 6B remains unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -83,9 +83,9 @@ NEXT STEP: Build R-08–R-10 from available SRS and Design Bible sources; Batch 
 - [~] R-05 Review and submit
 - [~] R-06 Waiting and verification
 - [~] R-07 Status timeline
-- [ ] R-08 Live map
-- [ ] R-09 Donor contact card
-- [ ] R-10 Closure and feedback
+- [~] R-08 Live map
+- [~] R-09 Donor contact card
+- [~] R-10 Closure and feedback
 - [ ] R-11 My requests (Activity hub)
 - [ ] R-12 Create series
 - [ ] R-13 Series detail
@@ -145,6 +145,7 @@ NEXT STEP: Build R-08–R-10 from available SRS and Design Bible sources; Batch 
 - R-05 is implemented from Batch 6A with local idempotent Demo submission, duplicate warning and offline outbox; its analysis and status-flow tests passed.
 - R-06 is implemented from Batch 6A with verification, more-info, rejection, cancellation and privacy-safe sample states; its analysis and status-flow tests passed.
 - R-07 is self-designed from SRS §7.3 because Batch 6B was absent; it implements the submitted→verified→searching→alerted→accepted→on-the-way→arrived→fulfilled Demo timeline. Analysis and status-flow tests passed.
+- R-08–R-10 are implemented from the Design Bible/SRS and routed from R-07. R-08 has a schematic sample map, clearly labelled sample partner-bank stock and simulated alert/donor counts, sample ETA, and a persisted consent toggle that gates a ~100 m rounded donor marker until acceptance plus consent. R-09 shows only a sample donor profile for accepted/on-the-way/arrived open requests, hides it after cancellation, and has no real calling/messaging. R-10 saves one local outcome once, with optional private 1–5 rating/feedback, and never queues feedback for public or backend delivery. No live location, stock, contact, or donor assertion is made. `flutter analyze` on changed journey files: no issues; five new R-08–R-10 widget tests and six R-05–R-07 regression tests passed.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.

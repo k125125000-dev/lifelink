@@ -453,4 +453,119 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
 
   @override
   String get contactLabel => 'درخواست گزار کے پروفائل کا رابطہ';
+
+  @override
+  String get liveMapTitle => 'درخواست کا لائیو نقشہ';
+
+  @override
+  String get schematicMapLabel => 'نمونہ خاکہ نقشہ · پیمانے کے مطابق نہیں';
+
+  @override
+  String get hospitalMapMarker => 'نمونہ ہسپتال';
+
+  @override
+  String get samplePartnerBankA => 'نمونہ پارٹنر بلڈ بینک الف';
+
+  @override
+  String get samplePartnerBankB => 'نمونہ پارٹنر بلڈ بینک ب';
+
+  @override
+  String get sampleStockUnverified => 'نمونہ اسٹاک · تصدیق نہیں ہوئی';
+
+  @override
+  String get sampleStockNoLive => 'ڈیمو میں لائیو اسٹاک کی معلومات نہیں';
+
+  @override
+  String get sampleAlertsSimulated =>
+      'عطیہ دہندگان کی اطلاع صرف نمونہ ہے؛ کسی حقیقی عطیہ دہندہ سے رابطہ نہیں ہوا۔';
+
+  @override
+  String get sampleAlertsCount => 'نمونہ اطلاعات: 3 · فرضی';
+
+  @override
+  String get acceptedSampleDonorCount => 'قبول شدہ نمونہ عطیہ دہندگان: 1';
+
+  @override
+  String get sampleEtaOnly => 'صرف نمونہ ETA · لائیو یا ضمانت شدہ نہیں';
+
+  @override
+  String get sampleLocationConsent =>
+      'نمونہ عطیہ دہندہ کی واضح لائیو مقام رضامندی کی نقل کریں';
+
+  @override
+  String get sampleLocationRounded =>
+      'نمونہ نشان تقریباً 100 میٹر تک گول ہے؛ عطیہ دہندہ کا درست مقام کبھی نہیں دکھایا جاتا۔';
+
+  @override
+  String get acceptedDonorsTitle => 'قبول کرنے والے نمونہ عطیہ دہندگان';
+
+  @override
+  String get sampleDonorProfile => 'نمونہ عطیہ دہندہ · ڈیمو پروفائل';
+
+  @override
+  String get viewDonorContact => 'نمونہ عطیہ دہندہ کا رابطہ دیکھیں';
+
+  @override
+  String get openSampleMap => 'نمونہ لائیو نقشہ کھولیں';
+
+  @override
+  String get donorContactTitle => 'عطیہ دہندہ سے رابطہ';
+
+  @override
+  String get donorContactUnavailable =>
+      'رابطہ صرف قبول کرنے والے عطیہ دہندہ کے لیے اور درخواست کھلی ہونے پر دستیاب ہے۔';
+
+  @override
+  String get sampleVerifiedGroup => 'نمونہ تصدیق شدہ بلڈ گروپ';
+
+  @override
+  String get donorContactDemo =>
+      'صرف ڈیمو: کوئی کال یا پیغام نہیں بھیجا جاتا اور اصل فون نمبر دستیاب نہیں۔';
+
+  @override
+  String get callSampleDonor => 'نمونہ عطیہ دہندہ کو کال کریں';
+
+  @override
+  String get messageSampleDonor => 'نمونہ عطیہ دہندہ کو پیغام دیں';
+
+  @override
+  String get closeRequestFeedback => 'درخواست بند کریں اور رائے دیں';
+
+  @override
+  String get closureTitle => 'درخواست بند کریں';
+
+  @override
+  String get outcomeFulfilled => 'درکار تمام یونٹ موصول ہوئے';
+
+  @override
+  String get outcomePartiallyFulfilled => 'درخواست کا کچھ حصہ پورا ہوا';
+
+  @override
+  String get outcomeNotFulfilled => 'درخواست پوری نہیں ہوئی';
+
+  @override
+  String get thankYouSample =>
+      'شکریہ۔ یہ نمونہ نوٹ اسی ڈیوائس پر رہے گا؛ کسی عطیہ دہندہ سے رابطہ نہیں ہوگا۔';
+
+  @override
+  String get ratingPrompt => 'اختیاری نجی درجہ بندی';
+
+  @override
+  String get feedbackHint => 'اختیاری رائے';
+
+  @override
+  String get feedbackPrivate =>
+      'آپ کی درجہ بندی نجی ہے اور عوامی طور پر نہیں دکھائی جاتی۔';
+
+  @override
+  String get submitOutcome => 'نتیجہ محفوظ کریں';
+
+  @override
+  String get closureSaved => 'نتیجہ ڈیمو میں محفوظ ہوگیا';
+
+  @override
+  String get chooseOutcome => 'جاری رکھنے کے لیے نتیجہ منتخب کریں۔';
+
+  @override
+  String get openDonorContact => 'نمونہ عطیہ دہندہ کا رابطہ کھولیں';
 }

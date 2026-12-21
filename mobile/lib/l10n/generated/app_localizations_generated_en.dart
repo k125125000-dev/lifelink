@@ -454,4 +454,119 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
 
   @override
   String get contactLabel => 'Contact from requester profile';
+
+  @override
+  String get liveMapTitle => 'Live request map';
+
+  @override
+  String get schematicMapLabel => 'Schematic sample map · not to scale';
+
+  @override
+  String get hospitalMapMarker => 'Sample hospital';
+
+  @override
+  String get samplePartnerBankA => 'Sample partner bank A';
+
+  @override
+  String get samplePartnerBankB => 'Sample partner bank B';
+
+  @override
+  String get sampleStockUnverified => 'Sample stock · unverified';
+
+  @override
+  String get sampleStockNoLive => 'No live stock data in Demo';
+
+  @override
+  String get sampleAlertsSimulated =>
+      'Donor alerts are simulated; no real donors were contacted.';
+
+  @override
+  String get sampleAlertsCount => 'Sample alerts: 3 · simulated';
+
+  @override
+  String get acceptedSampleDonorCount => 'Accepted sample donors: 1';
+
+  @override
+  String get sampleEtaOnly => 'Sample ETA only · not live or guaranteed';
+
+  @override
+  String get sampleLocationConsent =>
+      'Simulate sample donor\'s explicit live-location consent';
+
+  @override
+  String get sampleLocationRounded =>
+      'Sample marker is rounded to about 100 m; exact donor location is never shown.';
+
+  @override
+  String get acceptedDonorsTitle => 'Accepted sample donors';
+
+  @override
+  String get sampleDonorProfile => 'Sample donor · Demo profile';
+
+  @override
+  String get viewDonorContact => 'View sample donor contact';
+
+  @override
+  String get openSampleMap => 'Open sample live map';
+
+  @override
+  String get donorContactTitle => 'Donor contact';
+
+  @override
+  String get donorContactUnavailable =>
+      'Contact details are available only for an accepted donor while the request is open.';
+
+  @override
+  String get sampleVerifiedGroup => 'Sample-verified blood group';
+
+  @override
+  String get donorContactDemo =>
+      'Demo only: no call or message is sent and no real phone number is available.';
+
+  @override
+  String get callSampleDonor => 'Call sample donor';
+
+  @override
+  String get messageSampleDonor => 'Message sample donor';
+
+  @override
+  String get closeRequestFeedback => 'Close request and feedback';
+
+  @override
+  String get closureTitle => 'Close request';
+
+  @override
+  String get outcomeFulfilled => 'All requested units received';
+
+  @override
+  String get outcomePartiallyFulfilled => 'Part of the request was fulfilled';
+
+  @override
+  String get outcomeNotFulfilled => 'Request was not fulfilled';
+
+  @override
+  String get thankYouSample =>
+      'Thank you. This sample note stays on this device; no donor is contacted.';
+
+  @override
+  String get ratingPrompt => 'Optional private rating';
+
+  @override
+  String get feedbackHint => 'Optional feedback';
+
+  @override
+  String get feedbackPrivate =>
+      'Your rating is private and is not shown publicly.';
+
+  @override
+  String get submitOutcome => 'Save outcome';
+
+  @override
+  String get closureSaved => 'Outcome saved in Demo';
+
+  @override
+  String get chooseOutcome => 'Choose an outcome to continue.';
+
+  @override
+  String get openDonorContact => 'Open sample donor contact';
 }
