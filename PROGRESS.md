@@ -1,4 +1,4 @@
-NEXT STEP: Continue Batch 3A in order: G-02, G-04, G-05, G-06, G-07. R-02 is checked against Batch 2B; D-15 is rebuilt from the Batch 2B activity reference; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Obtain/open Batch 3A Part 2 references for G-02 and G-04 (not present in the extracted workspace; Drive filename searches returned no matches), then rebuild those in order. G-05–G-07 are now rebuilt from Part 1 and verified. After Part 2, continue 3B G-08–G-10, D-01, D-02. R-02 is checked against Batch 2B; D-15 is rebuilt from Batch 2B; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -35,9 +35,9 @@ NEXT STEP: Continue Batch 3A in order: G-02, G-04, G-05, G-06, G-07. R-02 is che
 - [w] G-02 Language
 - [~] G-03 Onboarding
 - [w] G-04 Welcome (guest)
-- [w] G-05 Phone entry
-- [w] G-06 OTP
-- [w] G-07 Role choice
+- [~] G-05 Phone entry — compared with Batch 3A Part 1 light/dark references; rebuilt as crimson progress hero with code-entry form, +92 prefix, privacy copy and explicit local Demo action. 200% type layout switches to a stacked phone field and compact action.
+- [~] G-06 OTP — compared with Batch 3A Part 1 light/dark references; rebuilt with the shared quarter-progress drop hero, six accessible digit boxes, exact local Demo code handling and explicit no-SMS disclosure. No unsupported expiry or resend timer is shown.
+- [~] G-07 Role choice — compared with Batch 3A Part 1 light/dark references; rebuilt with donor/requester illustrated choice cards, Both selection, persisted role behavior and pinned Continue. Large text reflows cards into scrollable full-width tiles.
 - [w] G-08 Terms and privacy consent
 - [w] G-09 Notification permission primer
 - [w] G-10 Location permission primer

@@ -792,96 +792,288 @@ class _GeneralScreenState extends State<GeneralScreen> {
   }
 
   Widget _roleChoiceScreen() => Scaffold(
-    appBar: LLAppBar(title: _title),
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
+      bottom: false,
+      child: Column(
         children: [
-          _demoNotice(),
-          const SizedBox(height: 20),
-          _heroMark(
-            Icons.volunteer_activism_outlined,
-            _copy(
-              'Choose your LifeLink role',
-              'لائف لنک میں اپنا کردار منتخب '
-                  'کریں',
+          _authHeader(
+            step: _copy('Step 3 of 4', 'مرحلہ 3 از 4'),
+            title: _copy(
+              'How do you want to help?',
+              'آپ کس طرح مدد کرنا چاہیں گے؟',
             ),
-            size: 164,
+            progress: .75,
+            backTo: 'G-06',
           ),
-          const SizedBox(height: 20),
-          Text(
-            _copy(
-              'How would you like to take part?',
-              'آپ کس طرح حصہ لینا چاہیں گے؟',
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final largeText =
+                    MediaQuery.textScalerOf(context).scale(1) > 1.5;
+                final horizontal = constraints.maxWidth >= 520 && !largeText;
+                final roles = Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _roleChoiceTile('donor')),
+                    const SizedBox(width: 12),
+                    Expanded(child: _roleChoiceTile('requester')),
+                  ],
+                );
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    LLSpacing.screen,
+                    22,
+                    LLSpacing.screen,
+                    14,
+                  ),
+                  children: [
+                    _demoNotice(),
+                    const SizedBox(height: 16),
+                    if (largeText) ...[
+                      SizedBox(height: 500, child: _roleChoiceTile('donor')),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 500,
+                        child: _roleChoiceTile('requester'),
+                      ),
+                    ] else if (horizontal)
+                      SizedBox(height: 390, child: roles)
+                    else
+                      SizedBox(height: 390, child: roles),
+                    const SizedBox(height: 12),
+                    Semantics(
+                      inMutuallyExclusiveGroup: true,
+                      button: true,
+                      selected: _selectedRole == 'both',
+                      label: _copy(
+                        'Both donor and requester',
+                        'عطیہ دہندہ اور درخواست گزار دونوں',
+                      ),
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() {
+                          _selectedRole = 'both';
+                          _saveRole('both');
+                        }),
+                        icon: const Icon(Icons.people_alt_outlined),
+                        label: Text(_copy('Both', 'دونوں')),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(54),
+                          backgroundColor: _selectedRole == 'both'
+                              ? LLColors.redTint25
+                              : Theme.of(context).colorScheme.surface,
+                          side: BorderSide(
+                            color: _selectedRole == 'both'
+                                ? LLColors.lifeRed
+                                : Theme.of(context).colorScheme.outline,
+                            width: _selectedRole == 'both' ? 2 : 1,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _copy(
+                        'You can change this later in your profile',
+                        'آپ اسے بعد میں اپنے پروفائل میں تبدیل کر سکتے ہیں',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                );
+              },
             ),
-            style: Theme.of(context).textTheme.titleLarge,
-            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 14),
-          _roleCard(
-            'donor',
-            Icons.bloodtype_outlined,
-            _copy('I want to donate', 'میں عطیہ دینا چاہتا ہوں'),
-            _copy(
-              'Receive relevant requests and '
-                  'decide freely.',
-              'متعلقہ درخواستیں دیکھیں اور '
-                  'اپنی مرضی سے '
-                  'فیصلہ کریں۔',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              LLSpacing.screen,
+              8,
+              LLSpacing.screen,
+              12,
             ),
-          ),
-          const SizedBox(height: 12),
-          _roleCard(
-            'requester',
-            Icons.volunteer_activism_outlined,
-            _copy('I need blood', 'مجھے خون درکار ہے'),
-            _copy(
-              'Coordinate a request with '
-                  'participating '
-                  'centres.',
-              'شریک مراکز کے ساتھ درخواست میں '
-                  'تعاون کریں۔',
+            child: LLButton(
+              label: _copy('Continue', 'جاری رکھیں'),
+              onPressed: _selectedRole == null
+                  ? null
+                  : () {
+                      _saveRole(_selectedRole!);
+                      context.go(LLRoutePaths.mobileScreen('G-08'));
+                    },
             ),
-          ),
-          const SizedBox(height: 12),
-          _roleCard(
-            'both',
-            Icons.swap_horiz,
-            _copy('Both', 'دونوں'),
-            _copy(
-              'Use both donor and requester '
-                  'features.',
-              'عطیہ دہندہ اور درخواست گزار، '
-                  'دونوں '
-                  'سہولتیں استعمال کریں۔',
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _copy(
-              'You can change roles later in '
-                  'your profile.',
-              'آپ بعد میں اپنے پروفائل میں '
-                  'کردار تبدیل '
-                  'کر سکتے ہیں۔',
-            ),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 20),
-          LLButton(
-            label: _copy('Continue', 'جاری رکھیں'),
-            onPressed: _selectedRole == null
-                ? null
-                : () {
-                    _saveRole(_selectedRole!);
-                    context.go(LLRoutePaths.mobileScreen('G-08'));
-                  },
           ),
         ],
       ),
     ),
   );
+
+  Widget _roleChoiceTile(String role) {
+    final donor = role == 'donor';
+    final selected = _selectedRole == role;
+    final title = donor
+        ? _copy('I want to donate', 'میں عطیہ دینا چاہتا ہوں')
+        : _copy('I need blood', 'مجھے خون درکار ہے');
+    final detail = donor
+        ? _copy(
+            'Get alerts when someone nearby needs your group.',
+            'جب قریب کسی کو آپ کے گروپ کی ضرورت ہو تو اطلاع پائیں۔',
+          )
+        : _copy(
+            'Ask nearby donors and participating centres for help.',
+            'قریبی عطیہ دہندگان اور شریک مراکز سے مدد مانگیں۔',
+          );
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      button: true,
+      selected: selected,
+      label: '$title. $detail',
+      child: Material(
+        color: selected
+            ? LLColors.deepCrimson
+            : Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(LLRadii.card),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(LLRadii.card),
+          onTap: () => setState(() {
+            _selectedRole = role;
+            _saveRole(role);
+          }),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(LLRadii.card),
+              border: Border.all(
+                color: selected
+                    ? LLColors.lifeRed
+                    : Theme.of(context).colorScheme.outline,
+                width: selected ? 2 : 1,
+              ),
+              gradient: selected
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [LLColors.lifeRed, LLColors.deepCrimson],
+                    )
+                  : null,
+              boxShadow: selected
+                  ? const [
+                      BoxShadow(
+                        color: LLColors.redGlowShadow,
+                        blurRadius: 18,
+                        offset: Offset(0, 8),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.topEnd,
+                  child: Icon(
+                    selected ? Icons.check_circle : Icons.circle_outlined,
+                    color: selected ? LLColors.pureWhite : LLColors.lifeRed,
+                  ),
+                ),
+                const Spacer(),
+                _personMedallion(donor: donor, selected: selected),
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: selected ? LLColors.pureWhite : null,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  detail,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: selected
+                        ? LLColors.pureWhite.withValues(alpha: .92)
+                        : null,
+                  ),
+                ),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _personMedallion({required bool donor, required bool selected}) =>
+      SizedBox(
+        width: 112,
+        height: 128,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              bottom: 8,
+              child: Container(
+                width: 92,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: (selected ? LLColors.pureWhite : LLColors.deepCrimson)
+                      .withValues(alpha: .18),
+                  borderRadius: BorderRadius.circular(LLRadii.pill),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 2,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      LLColors.pureWhite,
+                      if (selected) LLColors.redTint50 else LLColors.redTint25,
+                    ],
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: LLColors.redGlowShadow,
+                      blurRadius: 14,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 18,
+              child: Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(42),
+                    bottom: Radius.circular(20),
+                  ),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: selected
+                        ? [LLColors.redTint50, LLColors.deepCrimson]
+                        : [LLColors.lifeRed, LLColors.deepCrimson],
+                  ),
+                ),
+                child: Icon(
+                  donor ? Icons.water_drop_outlined : Icons.favorite,
+                  color: LLColors.pureWhite,
+                  size: 24,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 
   void _saveRole(String role) {
     final store = DemoStoreScope.of(context);
@@ -890,64 +1082,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
     store
       ..setValue('role', role)
       ..setMapValue('profile', profile);
-  }
-
-  Widget _roleCard(String role, IconData icon, String title, String detail) {
-    final selected = _selectedRole == role;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: '$title. $detail',
-      child: LLGlassCard(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(LLRadii.card),
-          onTap: () {
-            setState(() => _selectedRole = role);
-            _saveRole(role);
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: LLMotion.fast,
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: selected ? LLColors.lifeRed : LLColors.pearlMist,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: selected ? LLColors.lifeRed : LLColors.deepCrimson,
-                    ),
-                  ),
-                  child: Icon(
-                    selected ? Icons.check : icon,
-                    color: selected ? LLColors.pureWhite : LLColors.deepCrimson,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        detail,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _consentScreen() => Scaffold(
@@ -3045,101 +3179,129 @@ class _GeneralScreenState extends State<GeneralScreen> {
   );
 
   Widget _phoneScreen() => Scaffold(
-    appBar: LLAppBar(
-      title: _title,
-      leading: IconButton(
-        tooltip: _copy('Back', 'واپس'),
-        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-04')),
-        icon: const Icon(Icons.arrow_back),
-      ),
-    ),
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
+      bottom: false,
+      child: Column(
         children: [
-          _demoNotice(),
-          const SizedBox(height: 20),
-          _heroMark(
-            Icons.bloodtype_outlined,
-            _copy('Your number stays private', 'آپ کا نمبر نجی رہتا ہے'),
-            size: 150,
+          _authHeader(
+            step: _copy('Step 1 of 4', 'مرحلہ 1 از 4'),
+            title: _copy(
+              'Enter your mobile number',
+              'اپنا موبائل نمبر درج کریں',
+            ),
+            subtitle: _copy(
+              'We will send a 6-digit code',
+              'ہم 6 ہندسوں کا کوڈ بھیجیں گے',
+            ),
+            progress:
+                _phone.replaceAll(RegExp(r'\D'), '').length.clamp(0, 10) / 40,
+            backTo: 'G-04',
           ),
-          const SizedBox(height: 18),
-          Text(
-            _copy('Mobile number', 'موبائل نمبر'),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 16,
-                ),
-                decoration: BoxDecoration(
-                  color: LLColors.pearlMist,
-                  borderRadius: BorderRadius.circular(LLRadii.input),
-                  border: Border.all(color: LLColors.deepCrimson),
-                ),
-                child: const Text(
-                  '+92',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                LLSpacing.screen,
+                26,
+                LLSpacing.screen,
+                24,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('phone-input'),
-                  keyboardType: TextInputType.phone,
-                  autofillHints: const [AutofillHints.telephoneNumber],
-                  onChanged: (value) => setState(() {
-                    _phone = value;
-                    _phoneError = null;
-                  }),
-                  decoration: InputDecoration(
-                    labelText: _copy('Phone number', 'فون نمبر'),
-                    hintText: '3XX XXX XXXX',
-                    errorText: _phoneError,
+              children: [
+                _demoNotice(),
+                const SizedBox(height: 20),
+                _phoneNumberField(),
+                const SizedBox(height: 14),
+                Text(
+                  _copy(
+                    'We use your number only to verify you. '
+                        'It is shared with a requester only after you '
+                        'accept their request.',
+                    'آپ کا نمبر صرف تصدیق کے لیے استعمال ہوتا ہے۔ '
+                        'درخواست گزار سے یہ صرف آپ کی منظوری کے بعد '
+                        'شیئر ہوتا ہے۔',
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: _showDemoRetryNotice,
+                  icon: const Icon(Icons.help_outline),
+                  label: Text(_copy('Need help?', 'مدد چاہیے؟')),
+                  style: TextButton.styleFrom(
+                    alignment: AlignmentDirectional.centerStart,
                   ),
                 ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              LLSpacing.screen,
+              8,
+              LLSpacing.screen,
+              14,
+            ),
+            child: _continueButton(
+              label: _copy(
+                MediaQuery.textScalerOf(context).scale(1) > 1.5
+                    ? 'Demo'
+                    : 'Continue · Demo',
+                'ڈیمو پر جاری رکھیں',
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _copy(
-              'We use your number for '
-                  'sign-in and '
-                  'essential request updates. '
-                  'It is not shown '
-                  'to requesters before you '
-                  'accept.',
-              'آپ کا نمبر سائن اِن اور '
-                  'ضروری اپ ڈیٹس کے '
-                  'لیے استعمال ہوتا ہے۔ قبول '
-                  'کرنے سے پہلے یہ '
-                  'درخواست گزار کو نہیں '
-                  'دکھایا جاتا۔',
+              onPressed: _submitPhone,
             ),
-          ),
-          const SizedBox(height: 18),
-          _continueButton(
-            label: _copy('Continue', 'جاری رکھیں'),
-            onPressed: _submitPhone,
-          ),
-          const SizedBox(height: 10),
-          _textButton(
-            _copy(
-              'Continue with Demo OTP · no SMS',
-              'ڈیمو OTP کے ساتھ جاری رکھیں · SMS نہیں',
-            ),
-            () => context.go(LLRoutePaths.mobileScreen('G-06')),
           ),
         ],
       ),
     ),
   );
+
+  Widget _phoneNumberField() {
+    final prefix = Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(LLRadii.input),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+      ),
+      child: const Center(
+        child: Text('+92', style: TextStyle(fontWeight: FontWeight.w800)),
+      ),
+    );
+    final input = TextField(
+      key: const ValueKey('phone-input'),
+      keyboardType: TextInputType.phone,
+      autofillHints: const [AutofillHints.telephoneNumber],
+      textDirection: TextDirection.ltr,
+      onChanged: (value) => setState(() {
+        _phone = value;
+        _phoneError = null;
+      }),
+      decoration: InputDecoration(
+        labelText: _copy('Mobile number', 'موبائل نمبر'),
+        hintText: '3XX XXX XXXX',
+        errorText: _phoneError,
+      ),
+    );
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.5) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(alignment: AlignmentDirectional.centerStart, child: prefix),
+          const SizedBox(height: 8),
+          input,
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        prefix,
+        const SizedBox(width: 8),
+        Expanded(child: input),
+      ],
+    );
+  }
 
   void _submitPhone() {
     final digits = _phone.replaceAll(RegExp(r'\D'), '');
@@ -3159,141 +3321,176 @@ class _GeneralScreenState extends State<GeneralScreen> {
   }
 
   Widget _otpScreen() => Scaffold(
-    appBar: LLAppBar(
-      title: _title,
-      leading: IconButton(
-        tooltip: _copy('Back', 'واپس'),
-        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-05')),
-        icon: const Icon(Icons.arrow_back),
-      ),
-    ),
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
+      bottom: false,
+      child: Column(
         children: [
-          _demoNotice(),
-          const SizedBox(height: 18),
-          _heroMark(
-            Icons.sms_outlined,
-            _copy(
-              'A code will verify your '
-                  'number',
-              'ایک کوڈ آپ کے نمبر کی '
-                  'تصدیق کرے گا',
-            ),
-            size: 170,
+          _authHeader(
+            step: _copy('Step 2 of 4', 'مرحلہ 2 از 4'),
+            title: _copy('Enter the 6-digit code', '6 ہندسوں کا کوڈ درج کریں'),
+            progress: .25 + _otp.length.clamp(0, 6) / 24,
+            backTo: 'G-05',
           ),
-          const SizedBox(height: 18),
-          Text(
-            _copy('Enter the 6-digit code', '6 ہندسوں کا کوڈ درج کریں'),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          LLBanner(
-            message: _copy(
-              'Demo OTP: 246810 · sample code only; no SMS is sent.',
-              'ڈیمو OTP: 246810 · صرف نمونہ کوڈ؛ کوئی SMS نہیں بھیجا جاتا۔',
-            ),
-            kind: LLBannerKind.info,
-          ),
-          const SizedBox(height: 12),
-          Semantics(
-            label: _copy(
-              'Six-digit verification code',
-              'چھ ہندسوں کا تصدیقی کوڈ',
-            ),
-            textField: true,
-            child: SizedBox(
-              height: 58,
-              child: Stack(
-                children: [
-                  ExcludeSemantics(
-                    child: Row(
-                      children: List.generate(6, (index) {
-                        final digit = index < _otp.length ? _otp[index] : '';
-                        return Expanded(
-                          child: Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              end: index == 5 ? 0 : 6,
-                            ),
-                            child: AnimatedContainer(
-                              duration: LLMotion.fast,
-                              decoration: BoxDecoration(
-                                color: digit.isEmpty
-                                    ? Theme.of(context).colorScheme.surface
-                                    : LLColors.pearlMist,
-                                borderRadius: BorderRadius.circular(
-                                  LLRadii.input,
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                LLSpacing.screen,
+                24,
+                LLSpacing.screen,
+                20,
+              ),
+              children: [
+                Builder(
+                  builder: (context) {
+                    final destination = _phone.isEmpty
+                        ? _copy('Demo verification', 'ڈیمو تصدیق')
+                        : _copy(
+                            'Sent to +92 ${_phone.trim()}',
+                            '+92 ${_phone.trim()} پر بھیجا گیا',
+                          );
+                    final change = TextButton(
+                      onPressed: () =>
+                          context.go(LLRoutePaths.mobileScreen('G-05')),
+                      child: Text(_copy('Change number', 'نمبر تبدیل کریں')),
+                    );
+                    if (MediaQuery.textScalerOf(context).scale(1) > 1.5) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [Text(destination), change],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: Text(destination)),
+                        change,
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+                Semantics(
+                  label: _copy(
+                    'Six-digit verification code',
+                    'چھ ہندسوں کا تصدیقی کوڈ',
+                  ),
+                  textField: true,
+                  child: SizedBox(
+                    height: 62,
+                    child: Stack(
+                      children: [
+                        ExcludeSemantics(
+                          child: Row(
+                            children: List.generate(6, (index) {
+                              final digit = index < _otp.length
+                                  ? _otp[index]
+                                  : '';
+                              final active = index == _otp.length;
+                              return Expanded(
+                                child: Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    end: index == 5 ? 0 : 6,
+                                  ),
+                                  child: AnimatedContainer(
+                                    duration: LLMotion.fast,
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.surface,
+                                      borderRadius: BorderRadius.circular(
+                                        LLRadii.input,
+                                      ),
+                                      border: Border.all(
+                                        color: active
+                                            ? LLColors.lifeRed
+                                            : Theme.of(
+                                                context,
+                                              ).colorScheme.outline,
+                                        width: active ? 2 : 1,
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        digit,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleLarge,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                                border: Border.all(
-                                  color: digit.isEmpty
-                                      ? Theme.of(context).colorScheme.outline
-                                      : LLColors.lifeRed,
-                                  width: digit.isEmpty ? 1 : 2,
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  digit,
-                                  style: Theme.of(context).textTheme.titleLarge,
-                                ),
-                              ),
-                            ),
+                              );
+                            }),
                           ),
-                        );
-                      }),
+                        ),
+                        Positioned.fill(
+                          child: TextField(
+                            key: const ValueKey('otp-input'),
+                            keyboardType: TextInputType.number,
+                            maxLength: 6,
+                            showCursor: false,
+                            textDirection: TextDirection.ltr,
+                            style: TextStyle(
+                              color: LLColors.deepShadow.withValues(alpha: 0),
+                              fontSize: 1,
+                            ),
+                            decoration: const InputDecoration(
+                              border: InputBorder.none,
+                              counterText: '',
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            onChanged: (value) => setState(() {
+                              _otp = value;
+                              _otpError = null;
+                            }),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Positioned.fill(
-                    child: TextField(
-                      key: const ValueKey('otp-input'),
-                      keyboardType: TextInputType.number,
-                      maxLength: 6,
-                      showCursor: false,
-                      style: TextStyle(
-                        color: LLColors.deepShadow.withValues(alpha: 0),
-                        fontSize: 1,
-                      ),
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        counterText: '',
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                      onChanged: (value) => setState(() {
-                        _otp = value;
-                        _otpError = null;
-                      }),
-                    ),
+                ),
+                if (_otpError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _otpError!,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: LLColors.lifeRed),
+                    semanticsLabel: _otpError,
                   ),
                 ],
-              ),
+                const SizedBox(height: 18),
+                LLBanner(
+                  message: _copy(
+                    'Demo OTP: 246810 · sample code only; no SMS is sent.',
+                    'ڈیمو OTP: 246810 · صرف نمونہ کوڈ؛ '
+                        'کوئی SMS نہیں بھیجا جاتا۔',
+                  ),
+                  kind: LLBannerKind.info,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  _copy(
+                    'SMS delivery is not configured in this Demo build. '
+                        'No code was sent.',
+                    'اس ڈیمو میں SMS سروس ترتیب نہیں دی گئی۔ '
+                        'کوئی کوڈ نہیں بھیجا گیا۔',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
           ),
-
-          if (_otpError != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              _otpError!,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: LLColors.lifeRed),
-              semanticsLabel: _otpError,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              LLSpacing.screen,
+              8,
+              LLSpacing.screen,
+              14,
             ),
-          ],
-          const SizedBox(height: 16),
-          LLButton(label: _copy('Verify', 'تصدیق کریں'), onPressed: _verifyOtp),
-          const SizedBox(height: 14),
-          LLBanner(
-            message: _copy(
-              'SMS delivery is not '
-                  'configured in this '
-                  'Demo build. No code was '
-                  'sent.',
-              'اس ڈیمو میں SMS سروس ترتیب '
-                  'نہیں دی گئی۔ '
-                  'کوئی کوڈ نہیں بھیجا گیا۔',
+            child: LLButton(
+              label: _copy('Verify', 'تصدیق کریں'),
+              onPressed: _verifyOtp,
             ),
-            kind: LLBannerKind.info,
           ),
         ],
       ),
@@ -3314,6 +3511,136 @@ class _GeneralScreenState extends State<GeneralScreen> {
     }
     context.go(LLRoutePaths.mobileScreen('G-07'));
   }
+
+  Widget _authHeader({
+    required String step,
+    required String title,
+    required double progress,
+    required String backTo,
+    String? subtitle,
+  }) => Container(
+    width: double.infinity,
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [LLColors.deepCrimson, LLColors.deepShadow],
+      ),
+      borderRadius: BorderRadius.vertical(
+        bottom: Radius.circular(LLRadii.sheetTop),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: LLColors.redGlowShadow,
+          blurRadius: 22,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          LLSpacing.screen,
+          12,
+          LLSpacing.screen,
+          24,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                IconButton.filledTonal(
+                  tooltip: _copy('Back', 'واپس'),
+                  onPressed: () =>
+                      context.go(LLRoutePaths.mobileScreen(backTo)),
+                  icon: const Icon(Icons.arrow_back),
+                  style: IconButton.styleFrom(
+                    foregroundColor: LLColors.pureWhite,
+                    backgroundColor: LLColors.pureWhite.withValues(alpha: .12),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    step,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: LLColors.pureWhite,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Builder(
+              builder: (context) {
+                final largeText =
+                    MediaQuery.textScalerOf(context).scale(1) > 1.5;
+                final copy = _authHeaderCopy(title, subtitle);
+                if (largeText) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 76,
+                        height: 104,
+                        child: _continuityDrop(progress: progress),
+                      ),
+                      const SizedBox(height: 12),
+                      copy,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    SizedBox(
+                      width: 104,
+                      height: 140,
+                      child: _continuityDrop(progress: progress),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(child: copy),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _authHeaderCopy(String title, String? subtitle) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        title,
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+          color: LLColors.pureWhite,
+          fontWeight: FontWeight.w800,
+          height: 1.1,
+        ),
+      ),
+      if (subtitle != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          subtitle,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: LLColors.pureWhite.withValues(alpha: .9),
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _continuityDrop({required double progress}) => CustomPaint(
+    painter: _ContinuityDropPainter(progress),
+    child: const Center(
+      child: Icon(Icons.favorite, color: LLColors.pureWhite, size: 27),
+    ),
+  );
 
   Widget _heroMark(IconData icon, String label, {double size = 180}) => Center(
     child: Semantics(
@@ -3465,4 +3792,118 @@ class _GeneralScreenState extends State<GeneralScreen> {
       ),
     ),
   );
+}
+
+class _ContinuityDropPainter extends CustomPainter {
+  const _ContinuityDropPainter(this.progress);
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width * .5, 5)
+      ..cubicTo(
+        size.width * .36,
+        size.height * .25,
+        size.width * .08,
+        size.height * .48,
+        size.width * .08,
+        size.height * .65,
+      )
+      ..cubicTo(
+        size.width * .08,
+        size.height * .9,
+        size.width * .28,
+        size.height - 4,
+        size.width * .5,
+        size.height - 4,
+      )
+      ..cubicTo(
+        size.width * .72,
+        size.height - 4,
+        size.width * .92,
+        size.height * .9,
+        size.width * .92,
+        size.height * .65,
+      )
+      ..cubicTo(
+        size.width * .92,
+        size.height * .48,
+        size.width * .64,
+        size.height * .25,
+        size.width * .5,
+        5,
+      )
+      ..close();
+    canvas
+      ..drawShadow(path, LLColors.lifeRed.withValues(alpha: .55), 14, true)
+      ..save()
+      ..clipPath(path)
+      ..drawPath(
+        path,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              LLColors.redTint50,
+              LLColors.lifeRed,
+              LLColors.deepCrimson,
+            ],
+          ).createShader(Offset.zero & size),
+      );
+    final level = size.height * (1 - progress.clamp(0, 1));
+    final liquid = Path()
+      ..moveTo(0, level)
+      ..quadraticBezierTo(size.width * .5, level - 6, size.width, level)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas
+      ..drawPath(
+        liquid,
+        Paint()
+          ..shader = const LinearGradient(
+            colors: [LLColors.lifeRed, LLColors.deepCrimson],
+          ).createShader(Offset.zero & size),
+      )
+      ..restore()
+      ..drawPath(
+        path,
+        Paint()
+          ..color = LLColors.pureWhite.withValues(alpha: .9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    for (var tick = 1; tick <= 4; tick++) {
+      final y = size.height * (.2 + tick * .15);
+      canvas.drawLine(
+        Offset(size.width * .91, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = LLColors.pureWhite.withValues(alpha: .8)
+          ..strokeWidth = 1.5,
+      );
+    }
+    final shine = Path()
+      ..moveTo(size.width * .32, size.height * .35)
+      ..quadraticBezierTo(
+        size.width * .2,
+        size.height * .5,
+        size.width * .28,
+        size.height * .63,
+      );
+    canvas.drawPath(
+      shine,
+      Paint()
+        ..color = LLColors.pureWhite.withValues(alpha: .8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ContinuityDropPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }

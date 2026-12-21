@@ -240,7 +240,7 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester, '/screen/G-05');
-    await tester.tap(find.text('Continue').last);
+    await tester.tap(find.text('Continue · Demo'));
     await pumpBounded(tester);
     expect(
       find.text('Enter a 10-digit mobile number after +92.'),
@@ -250,7 +250,7 @@ void main() {
       find.byKey(const ValueKey('phone-input')),
       '3001234567',
     );
-    await tester.tap(find.text('Continue').last);
+    await tester.tap(find.text('Continue · Demo'));
     await pumpBounded(tester);
     expect(find.text('Enter the 6-digit code'), findsOneWidget);
   });
@@ -266,10 +266,39 @@ void main() {
     await pumpBounded(tester);
     expect(find.byType(GeneralScreen), findsOneWidget);
     expect(
-      find.text('Choose how to take part').evaluate().isNotEmpty ||
-          find.text('اپنا کردار منتخب کریں').evaluate().isNotEmpty,
+      find.text('How do you want to help?').evaluate().isNotEmpty ||
+          find.text('آپ کس طرح مدد کرنا چاہیں گے؟').evaluate().isNotEmpty,
       isTrue,
     );
+  });
+
+  testWidgets('G-05 to G-07 remain usable at 200% text scale', (tester) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+
+    await pumpScreen(tester, '/screen/G-05');
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+    final phoneLayoutException = tester.takeException();
+    expect(phoneLayoutException, isNull, reason: '$phoneLayoutException');
+
+    await pumpScreen(tester, '/screen/G-06');
+    await tester.enterText(find.byKey(const ValueKey('otp-input')), '246810');
+    await tester.tap(find.byType(LLButton).first);
+    await pumpBounded(tester);
+    expect(find.text('How do you want to help?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.text('I need blood'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    await tester.tap(find.text('I need blood'));
+    await pumpBounded(tester);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
