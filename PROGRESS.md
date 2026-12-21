@@ -1,4 +1,4 @@
-NEXT STEP: Finish R-04 from Batch 6A, then build R-05–R-07; keep requester screens in 3–4-screen batches.
+NEXT STEP: Build R-05–R-07 from Batch 6A; continue requester screens in 3–4-screen batches.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -79,7 +79,7 @@ NEXT STEP: Finish R-04 from Batch 6A, then build R-05–R-07; keep requester scr
 - [~] R-01 Requester home
 - [~] R-02 Need-blood form
 - [~] R-03 Hospital picker
-- [ ] R-04 Upload requisition
+- [~] R-04 Upload requisition
 - [ ] R-05 Review and submit
 - [ ] R-06 Waiting and verification
 - [ ] R-07 Status timeline
@@ -141,7 +141,7 @@ NEXT STEP: Finish R-04 from Batch 6A, then build R-05–R-07; keep requester scr
 ## Known issues
 - G-01–G-22 and D-01–D-20 code paths exist in the seed repository as WIP; no screen is design-reviewed or CI-green.
 - R-01 single-file `flutter analyze --no-pub` retry passed with no issues. After fixing the missing test import, the widget test timed out in `pumpAndSettle` while a perpetual animation was active; do not treat R-01 widget tests as verified or retry the timed-out test.
-- R-02 is implemented and routed from Batch 2B; R-03 is implemented and routed from Batch 6A. R-04 is in progress; its attachment remains a labelled local sample, not a real file upload.
+- R-02–R-04 are implemented and routed from Batch 2B/6A; R-02–R-04 analysis and requester-flow widget tests passed. R-04's attachment is a labelled local Demo sample; real file upload is not implemented.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
