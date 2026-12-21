@@ -7,6 +7,7 @@ import 'package:lifelink_mobile/data/demo_qr_token.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
 import 'package:lifelink_mobile/features/donor/donor_library_screen.dart';
+import 'package:lifelink_mobile/features/requester/request_activity_screen.dart';
 import 'package:lifelink_mobile/features/requester/request_closure_screen.dart';
 import 'package:lifelink_mobile/features/requester/request_status_timeline_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +50,50 @@ void main() {
     await tester.tap(find.text(outcome));
     await pumpBounded(tester);
   }
+
+  testWidgets('D-15 filters saved sample history and links to requests', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({
+        'donorHistory': [
+          {
+            'id': 'history-2025',
+            'donatedAt': '2025-04-12T12:00:00.000Z',
+            'bloodGroup': 'A+',
+            'hospital': 'Sample Centre 2025',
+            'sample': true,
+            'readOnly': true,
+          },
+          {
+            'id': 'history-2026',
+            'donatedAt': '2026-02-03T12:00:00.000Z',
+            'bloodGroup': 'O+',
+            'hospital': 'Sample Centre 2026',
+            'sample': true,
+            'readOnly': true,
+          },
+        ],
+      }),
+    });
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-15'));
+    await pumpBounded(tester);
+
+    expect(find.text('Activity'), findsNWidgets(2));
+    expect(find.text('Sample Centre 2025'), findsOneWidget);
+    expect(find.text('Sample Centre 2026'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, '2025'));
+    await pumpBounded(tester);
+    expect(find.text('Sample Centre 2025'), findsOneWidget);
+    expect(find.text('Sample Centre 2026'), findsNothing);
+
+    await tester.tap(find.text('Requests'));
+    await pumpBounded(tester);
+    expect(find.byType(RequestActivityScreen), findsOneWidget);
+  });
 
   testWidgets('Donated creates read-only history, cooldown and R-10 closure', (
     tester,

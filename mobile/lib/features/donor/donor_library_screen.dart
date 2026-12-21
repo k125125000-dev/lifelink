@@ -28,6 +28,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   bool _quietHours = true;
   bool _bookingPreview = false;
   bool _preferencesHydrated = false;
+  String? _historyYear;
 
   @override
   void didChangeDependencies() {
@@ -56,17 +57,22 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     };
     final noMotion = LLMotionPreferences.shouldDisableAnimations(context);
     return Scaffold(
-      appBar: LLAppBar(
-        title: title,
-        leading: IconButton(
-          tooltip: _c('Back', 'واپس'),
-          onPressed: () => context.go(LLRoutePaths.splash),
-          icon: const Icon(Icons.arrow_back),
-        ),
-        textScale: MediaQuery.textScalerOf(context).scale(1),
-      ),
+      appBar: widget.screenId == 'D-15'
+          ? null
+          : LLAppBar(
+              title: title,
+              leading: IconButton(
+                tooltip: _c('Back', 'واپس'),
+                onPressed: () => context.go(LLRoutePaths.splash),
+                icon: const Icon(Icons.arrow_back),
+              ),
+              textScale: MediaQuery.textScalerOf(context).scale(1),
+            ),
+      bottomNavigationBar: widget.screenId == 'D-15'
+          ? _activityNavigationBar()
+          : null,
       body: SafeArea(
-        top: false,
+        top: widget.screenId == 'D-15',
         child: AnimatedSwitcher(
           duration: noMotion ? Duration.zero : LLMotion.fast,
           child: _body(key: ValueKey('${widget.screenId}-$_state')),
@@ -98,7 +104,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         32,
       ),
       children: [
-        _demoBanner(),
+        if (widget.screenId == 'D-15') _activityHeader() else _demoBanner(),
         if (_state == DonorLibraryState.offline) ...[
           const SizedBox(height: 12),
           LLBanner(
@@ -165,25 +171,195 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     ),
   );
 
-  Widget _history() {
-    final history = DemoStoreScope.of(context).listValue('donorHistory');
-    return Column(
+  Widget _activityHeader() => Container(
+    padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(LLRadii.card + 8),
+      gradient: const RadialGradient(
+        center: Alignment(1, -.8),
+        radius: 1.4,
+        colors: [LLColors.deepCrimson, LLColors.deepShadow],
+      ),
+      boxShadow: const [
+        BoxShadow(
+          color: LLColors.redGlowShadow,
+          blurRadius: 22,
+          offset: Offset(0, 10),
+        ),
+      ],
+    ),
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          _c('Your donation history', 'آپ کے عطیات کی تاریخ'),
-          style: Theme.of(context).textTheme.headlineSmall,
+          _c('Activity', 'سرگرمی'),
+          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+            color: LLColors.pureWhite,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: LLColors.pureWhite.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(LLRadii.pill),
+            border: Border.all(
+              color: LLColors.pureWhite.withValues(alpha: .24),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: LLColors.pureWhite,
+                    borderRadius: BorderRadius.circular(LLRadii.pill),
+                  ),
+                  child: Text(
+                    _c('Donations', 'عطیات'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: LLColors.deepShadow,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: _c('Requests', 'درخواستیں'),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(LLRadii.pill),
+                    onTap: () => context.go(LLRoutePaths.mobileScreen('R-11')),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        _c('Requests', 'درخواستیں'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: LLColors.pureWhite,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          _c('Demo mode · sample records', 'ڈیمو موڈ · نمونہ ریکارڈ'),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: LLColors.pureWhite.withValues(alpha: .82),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _history() {
+    final history = DemoStoreScope.of(context).listValue('donorHistory');
+    final years =
+        history
+            .map(
+              (entry) => DateTime.tryParse(entry['donatedAt'] as String? ?? ''),
+            )
+            .whereType<DateTime>()
+            .map((date) => date.year.toString())
+            .toSet()
+            .toList()
+          ..sort((a, b) => b.compareTo(a));
+    final filtered =
+        history.where((entry) {
+          if (_historyYear == null) return true;
+          final date = DateTime.tryParse(entry['donatedAt'] as String? ?? '');
+          return date?.year.toString() == _historyYear;
+        }).toList()..sort((a, b) {
+          final first = DateTime.tryParse(a['donatedAt'] as String? ?? '');
+          final second = DateTime.tryParse(b['donatedAt'] as String? ?? '');
+          return (second ?? DateTime(0)).compareTo(first ?? DateTime(0));
+        });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LLGlassCard(
+          child: Row(
+            children: [
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: LLColors.redTint50, width: 6),
+                  color: LLColors.deepCrimson,
+                ),
+                child: const Icon(
+                  Icons.water_drop_rounded,
+                  color: LLColors.pureWhite,
+                  size: 42,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _c('Eligibility information', 'اہلیت کی معلومات'),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      _c(
+                        'This Demo shows saved sample history only. '
+                            'Eligibility is not assessed here.',
+                        'یہ ڈیمو صرف محفوظ نمونہ تاریخ دکھاتا ہے۔ '
+                            'یہاں اہلیت کا فیصلہ نہیں ہوتا۔',
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _open('D-14'),
+                      child: Text(
+                        _c('See eligibility details', 'اہلیت کی تفصیل دیکھیں'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _historyYearChip(null, _c('All', 'تمام')),
+            for (final year in years) _historyYearChip(year, year),
+          ],
         ),
         const SizedBox(height: 12),
-        if (history.isEmpty)
+        if (filtered.isEmpty)
           _empty(
             _c(
               'No confirmed donations are recorded in this demo.',
-              'اس ڈیمو میں کسی تصدیق شدہ عطیے کا ریکارڈ نہیں۔',
+              'اس ڈیمو میں تصدیق شدہ عطیات کا کوئی ریکارڈ نہیں۔',
             ),
           )
         else
-          for (final entry in history.reversed) _historyEntry(entry),
+          for (var index = 0; index < filtered.length; index++)
+            _historyEntry(
+              filtered[index],
+              isLast: index == filtered.length - 1,
+            ),
         const SizedBox(height: 12),
         LLButton(
           label: _c('View badges', 'بیجز دیکھیں'),
@@ -194,35 +370,136 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     );
   }
 
-  Widget _historyEntry(Map<String, Object?> entry) {
+  Widget _historyYearChip(String? year, String label) => ChoiceChip(
+    label: Text(label),
+    selected: _historyYear == year,
+    onSelected: (_) => setState(() => _historyYear = year),
+  );
+
+  Widget _historyEntry(Map<String, Object?> entry, {required bool isLast}) {
     final date = DateTime.tryParse(entry['donatedAt'] as String? ?? '');
     final dateLabel = date == null
         ? _c('Date unavailable', 'تاریخ دستیاب نہیں')
         : MaterialLocalizations.of(context).formatMediumDate(date.toLocal());
+    final groupLabel =
+        entry['bloodGroup'] as String? ??
+        _c('Blood group not set', 'بلڈ گروپ درج نہیں');
+    final recordLabel = _c(
+      'Sample donation · staff-recorded',
+      'اسٹاف ریکارڈ نمونہ عطیہ',
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: LLSpacing.unit),
-      child: LLCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _c(
-                'Sample donation · staff-recorded',
-                'نمونہ عطیہ · اسٹاف ریکارڈ',
+      padding: const EdgeInsets.only(bottom: LLSpacing.cardGap),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 32,
+            child: Column(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: const BoxDecoration(
+                    color: LLColors.lifeRed,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.water_drop_rounded,
+                    color: LLColors.pureWhite,
+                    size: 18,
+                  ),
+                ),
+                if (!isLast)
+                  Container(width: 2, height: 92, color: LLColors.redTint50),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: LLCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          dateLabel,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: LLColors.deepCrimson,
+                          borderRadius: BorderRadius.circular(LLRadii.pill),
+                        ),
+                        child: Text(
+                          _c('Sample record', 'نمونہ ریکارڈ'),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: LLColors.pureWhite,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    entry['hospital'] as String? ??
+                        _c('Centre unavailable', 'مرکز دستیاب نہیں'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text('$groupLabel · $recordLabel'),
+                  const SizedBox(height: 6),
+                  Text(
+                    _c(
+                      'Read-only sample history',
+                      'صرف مطالعے کے لیے نمونہ تاریخ',
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ),
-              style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 6),
-            Text(dateLabel),
-            Text('${entry['bloodGroup'] ?? ''} · ${entry['hospital'] ?? ''}'),
-            const SizedBox(height: 6),
-            Text(
-              _c('Read-only sample history', 'صرف مطالعے کے لیے نمونہ تاریخ'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _activityNavigationBar() {
+    final labels = [
+      _c('Home', 'گھر'),
+      _c('Activity', 'سرگرمی'),
+      _c('Need blood', 'خون چاہیے'),
+      _c('Inbox', 'ان باکس'),
+      _c('Profile', 'پروفائل'),
+    ];
+    final unread = DemoStoreScope.of(
+      context,
+    ).listValue('inbox').where((item) => item['read'] != true).length;
+    return LLBottomNav(
+      selectedIndex: 1,
+      labels: labels,
+      inboxBadge: unread,
+      onDestinationSelected: (index) {
+        final path = switch (index) {
+          0 => LLRoutePaths.donorJourney('D-06'),
+          1 => LLRoutePaths.donorJourney('D-15'),
+          2 => LLRoutePaths.mobileScreen('R-01'),
+          3 => LLRoutePaths.mobileScreen('G-11'),
+          _ => LLRoutePaths.mobileScreen('G-12'),
+        };
+        context.go(path);
+      },
     );
   }
 
