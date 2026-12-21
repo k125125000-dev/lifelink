@@ -1793,51 +1793,117 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     );
   }
 
-  Widget _deferral() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Not able to donate today', 'آج عطیہ ممکن نہیں'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Text(
-          _deferred
-              ? _c(
-                  'Your response was saved in this demo.',
-                  'آپ کا جواب اس ڈیمو میں محفوظ ہو گیا۔',
-                )
-              : _c(
-                  'No reason is needed. A re-eligibility date has not been '
-                      'configured for this sample.',
-                  'وجہ بتانا ضروری نہیں۔ اس نمونے کے لیے دوبارہ اہلیت کی '
-                      'تاریخ ترتیب نہیں دی گئی۔',
+  Widget _deferral() {
+    final store = DemoStoreScope.of(context);
+    final remindersEnabled = store.boolValue('notifyReeligible');
+    final reduceMotion = LLMotionPreferences.shouldDisableAnimations(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          image: true,
+          label: _c(
+            'Gentle water-drop illustration for a no-pressure deferral.',
+            'بغیر دباؤ کے التوا کے لیے نرم قطرے کی تصویر۔',
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(LLRadii.card),
+            child: Container(
+              height: 190,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [LLColors.deepCrimson, LLColors.lifeRed],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+              ),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: .75, end: 1),
+                duration: reduceMotion ? Duration.zero : LLMotion.hero,
+                curve: LLMotion.decelerate,
+                builder: (context, progress, _) => CustomPaint(
+                  painter: _DeferralPainter(progress: progress),
+                  child: Center(
+                    child: Icon(
+                      Icons.water_drop_rounded,
+                      size: LLSpacing.heroIcon * progress,
+                      color: LLColors.pureWhite.withValues(alpha: .92),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      const SizedBox(height: 16),
-      if (!_deferred)
-        LLButton(
-          label: _c('Confirm for this demo', 'اس ڈیمو کے لیے تصدیق کریں'),
-          onPressed: () {
-            setState(() => _deferred = true);
-            DemoStoreScope.of(context)
-              ..setValue('donorOutcome', 'deferred')
-              ..setValue('donorStage', 'deferred');
+        const SizedBox(height: LLSpacing.cardGap),
+        Text(
+          _c('Not able to donate today', 'آج عطیہ ممکن نہیں'),
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: LLSpacing.cardGap),
+        LLCard(
+          child: Text(
+            _deferred
+                ? _c(
+                    'Your response was saved in this demo. '
+                        'No reason is needed.',
+                    'آپ کا جواب اس ڈیمو میں محفوظ ہو گیا۔ '
+                        'وجہ بتانا ضروری نہیں۔',
+                  )
+                : _c(
+                    'No reason is needed. A re-eligibility date has not been '
+                        'configured for this sample.',
+                    'وجہ بتانا ضروری نہیں۔ اس نمونے کے لیے دوبارہ اہلیت کی '
+                        'تاریخ ترتیب نہیں دی گئی۔',
+                  ),
+          ),
+        ),
+        const SizedBox(height: LLSpacing.cardGap),
+        SwitchListTile.adaptive(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: LLSpacing.unit,
+          ),
+          value: remindersEnabled,
+          onChanged: (value) {
+            store.setValue('notifyReeligible', value);
+            setState(() {});
           },
+          title: Text(
+            _c(
+              'Remind me when I can check again',
+              'دوبارہ جانچ کے وقت یاد دہانی',
+            ),
+          ),
+          subtitle: Text(
+            _c(
+              'Demo preference only. No reminder is scheduled.',
+              'صرف ڈیمو ترجیح۔ کوئی یاد دہانی شیڈول نہیں کی گئی۔',
+            ),
+          ),
         ),
-      const SizedBox(height: 8),
-      LLButton(
-        label: _c(
-          'Back to eligibility information',
-          'اہلیت کی معلومات پر واپس جائیں',
+        const SizedBox(height: LLSpacing.cardGap),
+        if (!_deferred)
+          LLButton(
+            label: _c('Confirm for this demo', 'اس ڈیمو کے لیے تصدیق کریں'),
+            onPressed: () {
+              setState(() => _deferred = true);
+              store
+                ..setValue('donorOutcome', 'deferred')
+                ..setValue('donorStage', 'deferred');
+            },
+          ),
+        const SizedBox(height: LLSpacing.unit * 2),
+        LLButton(
+          label: _c(
+            'Back to eligibility information',
+            'اہلیت کی معلومات پر واپس جائیں',
+          ),
+          variant: LLButtonVariant.outline,
+          onPressed: () => _open('D-14'),
         ),
-        variant: LLButtonVariant.outline,
-        onPressed: () => _open('D-14'),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _eligibility(AppLocalizations l10n) {
     final store = DemoStoreScope.of(context);
@@ -1950,6 +2016,42 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
 
   void _open(String screenId) =>
       context.go(LLRoutePaths.donorJourney(screenId));
+}
+
+class _DeferralPainter extends CustomPainter {
+  const _DeferralPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = LLColors.pureWhite.withValues(alpha: .12)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final center = size.center(Offset.zero);
+    for (var ring = 1; ring <= 3; ring++) {
+      canvas.drawCircle(
+        center,
+        size.shortestSide * (.17 + ring * .11) * progress,
+        paint,
+      );
+    }
+    final dotPaint = Paint()..color = LLColors.pureWhite.withValues(alpha: .56);
+    for (var i = 0; i < 8; i++) {
+      final angle = math.pi * 2 * i / 8;
+      final radius = size.shortestSide * (.34 + .03 * math.sin(angle));
+      canvas.drawCircle(
+        center.translate(math.cos(angle) * radius, math.sin(angle) * radius),
+        3.5,
+        dotPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DeferralPainter oldDelegate) =>
+      progress != oldDelegate.progress;
 }
 
 class _CelebrationBurstPainter extends CustomPainter {
