@@ -1,4 +1,4 @@
-NEXT STEP: Compare R-02 against its Batch 2B reference, then continue Batch 3A in order. D-15 is now rebuilt from the Batch 2B activity reference; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Continue Batch 3A in order: G-02, G-04, G-05, G-06, G-07. R-02 is checked against Batch 2B; D-15 is rebuilt from the Batch 2B activity reference; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -78,7 +78,7 @@ NEXT STEP: Compare R-02 against its Batch 2B reference, then continue Batch 3A i
 
 ### Requester/mobile
 - [~] R-01 Requester home
-- [~] R-02 Need-blood form
+- [~] R-02 Need-blood form — checked against Batch 2B and rebuilt with crimson header, no-invented response-time notice, urgency chips, drop-shaped blood-group choices, bottom summary/action dock and shared nav; field-level errors and 200% dock are tested.
 - [~] R-03 Hospital picker
 - [~] R-04 Upload requisition
 - [~] R-05 Review and submit
@@ -168,6 +168,7 @@ NEXT STEP: Compare R-02 against its Batch 2B reference, then continue Batch 3A i
 - Visual proof goldens: `test/visual_proof_goldens_test.dart` loads bundled Plus Jakarta Sans, Noto Nastaliq Urdu and Material Icons so output reflects app fonts. Twelve PNGs (English/light/1x and Urdu/dark/2x for G-01, G-03, D-06, D-07, G-11, G-12) are under `mobile/test/goldens/`; each was generated individually with `--update-goldens`, then all 12 matched in a non-update verification run.
 - Demo persistence closure: R-04 now has a test that seeds the saved requester draft, routes into the screen and verifies its saved group/component/units/hospital summary. A restart-style widget test writes the notification preference, inbox read state and request/report drafts, rebuilds `LifeLinkApp`, and verifies persisted values plus restored report text and notification UI. Targeted analysis passed; R-04 flow and restart test passed.
 - Batch 2B D-15 visual rebuild: activity hero with Donations/Requests tabs, locally derived year filters, read-only sample donation timeline, sample data badges and explicit eligibility disclaimer. Requests opens R-11; D-18 badges and D-14 eligibility details remain routed. Filters only display years present in saved history; widget tests verify year filtering, Requests navigation, donation outcome history and requester closure. Targeted analysis and all three donor outcome tests passed.
+- Batch 2B R-02 visual check/rebuild: dark crimson header and urgency chips; response-time estimate explicitly says not configured; blood groups are custom clipped drop medallions; field-level validation remains attached to each section. Summary CTA remains pinned above five-tab navigation and switches to stacked mode at 200% text. Targeted analysis passed; all six R-02/R-04 requester request-flow tests pass, including the 200% dock/error case.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
 - Requested `PROGRESS (2).md` was absent from Drive; available `uploads/PROGRESS (1).md` matches the repo progress notes.

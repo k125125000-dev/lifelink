@@ -95,16 +95,8 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
     final motionOff = LLMotionPreferences.shouldDisableAnimations(context);
 
     return Scaffold(
-      appBar: LLAppBar(
-        title: l10n.text('needBloodTitle'),
-        leading: IconButton(
-          tooltip: l10n.text('requesterHomeTitle'),
-          onPressed: () => context.go(LLRoutePaths.mobileScreen('R-01')),
-          icon: const Icon(Icons.arrow_back),
-        ),
-      ),
       body: SafeArea(
-        top: false,
+        bottom: false,
         child: Column(
           children: [
             Expanded(
@@ -120,14 +112,15 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                     LLSpacing.screen,
                   ),
                   children: [
-                    LLBanner(
-                      message: _state == 'offline'
-                          ? l10n.text('requesterOffline')
-                          : l10n.text('requesterSampleLabel'),
-                      kind: _state == 'offline'
-                          ? LLBannerKind.offline
-                          : LLBannerKind.info,
-                    ),
+                    _requestHeader(l10n),
+                    if (_state == 'offline')
+                      Padding(
+                        padding: const EdgeInsets.only(top: LLSpacing.cardGap),
+                        child: LLBanner(
+                          message: l10n.text('requesterOffline'),
+                          kind: LLBannerKind.offline,
+                        ),
+                      ),
                     if (_state == 'error')
                       Padding(
                         padding: const EdgeInsets.only(top: LLSpacing.cardGap),
@@ -156,13 +149,6 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                         child: Text(l10n.text('requesterViewRequests')),
                       ),
                     ],
-                    const SizedBox(height: LLSpacing.cardGap),
-                    Text(
-                      l10n.text('needBloodInstruction'),
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: LLSpacing.cardGap),
-                    _urgencySelector(l10n),
                     const SizedBox(height: LLSpacing.cardGap),
                     _sectionHeading(l10n.text('bloodGroupLabel')),
                     const SizedBox(height: LLSpacing.cardGap),
@@ -254,7 +240,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
           ],
         ),
       ),
-      bottomNavigationBar: _summaryDock(
+      bottomNavigationBar: _requesterBottom(
         l10n,
         scale: MediaQuery.textScalerOf(context).scale(1),
       ),
@@ -279,39 +265,155 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
     ),
   );
 
-  Widget _urgencySelector(AppLocalizations l10n) => LLCard(
-    padding: const EdgeInsets.symmetric(
-      horizontal: LLSpacing.cardGap,
-      vertical: LLSpacing.unit,
+  Widget _requestHeader(AppLocalizations l10n) => Container(
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(LLRadii.card + 8),
+      gradient: const RadialGradient(
+        center: Alignment(1, -.8),
+        radius: 1.35,
+        colors: [LLColors.deepCrimson, LLColors.deepShadow],
+      ),
+      boxShadow: const [
+        BoxShadow(
+          color: LLColors.redGlowShadow,
+          blurRadius: 22,
+          offset: Offset(0, 10),
+        ),
+      ],
     ),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: Text(l10n.text('urgencyLabel'))),
-        DropdownButton<String>(
-          value: _urgency,
-          underline: const SizedBox.shrink(),
-          onChanged: (value) {
-            if (value == null) return;
-            _change(() => _urgency = value);
-          },
-          items: [
-            DropdownMenuItem(
-              value: 'EMERGENCY',
-              child: Text(l10n.text('urgencyEmergency')),
+        Row(
+          children: [
+            IconButton(
+              tooltip: l10n.text('requesterHomeTitle'),
+              onPressed: () => context.go(LLRoutePaths.mobileScreen('R-01')),
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                color: LLColors.pureWhite,
+              ),
             ),
-            DropdownMenuItem(
-              value: 'URGENT',
-              child: Text(l10n.text('urgencyUrgent')),
+            Expanded(
+              child: Text(
+                l10n.text('needBloodTitle'),
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                  color: LLColors.pureWhite,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
-            DropdownMenuItem(
-              value: 'SCHEDULED',
-              child: Text(l10n.text('urgencyScheduled')),
+            const Icon(
+              Icons.bloodtype_outlined,
+              color: LLColors.pureWhite,
+              size: 30,
             ),
           ],
+        ),
+        Text(
+          l10n.text('needBloodInstruction'),
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: LLColors.pureWhite.withValues(alpha: .84),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _urgencySelector(l10n),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.schedule_rounded,
+              color: LLColors.pureWhite.withValues(alpha: .92),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _c(
+                  'Response-time estimate is not configured',
+                  'جواب کے وقت کا اندازہ ترتیب نہیں دیا گیا',
+                ),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: LLColors.pureWhite.withValues(alpha: .9),
+                ),
+              ),
+            ),
+          ],
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: _showDisclaimer,
+            child: Text(
+              l10n.text('medicalDisclaimer'),
+              style: const TextStyle(
+                color: LLColors.pureWhite,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            l10n.text('requesterSampleLabel'),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: LLColors.pureWhite.withValues(alpha: .72),
+            ),
+          ),
         ),
       ],
     ),
   );
+
+  String _c(String en, String ur) =>
+      Localizations.localeOf(context).languageCode == 'ur' ? ur : en;
+
+  Widget _urgencySelector(AppLocalizations l10n) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      _urgencyChoice('EMERGENCY', l10n.text('urgencyEmergency')),
+      _urgencyChoice('URGENT', l10n.text('urgencyUrgent')),
+      _urgencyChoice('SCHEDULED', l10n.text('urgencyScheduled')),
+    ],
+  );
+
+  Widget _urgencyChoice(String value, String label) {
+    final selected = _urgency == value;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(LLRadii.pill),
+        onTap: () => _change(() => _urgency = value),
+        child: AnimatedContainer(
+          duration: LLMotionPreferences.shouldDisableAnimations(context)
+              ? Duration.zero
+              : LLMotion.fast,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            color: selected
+                ? LLColors.pureWhite
+                : LLColors.pureWhite.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(LLRadii.pill),
+            border: Border.all(
+              color: LLColors.pureWhite.withValues(alpha: .42),
+            ),
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: selected ? LLColors.deepShadow : LLColors.pureWhite,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _sectionHeading(String text) => Semantics(
     header: true,
@@ -445,6 +547,34 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
     },
   );
 
+  Widget _requesterBottom(AppLocalizations l10n, {required double scale}) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _summaryDock(l10n, scale: scale),
+          LLBottomNav(
+            selectedIndex: 2,
+            labels: [
+              l10n.text('home'),
+              l10n.text('activity'),
+              l10n.text('needBlood'),
+              l10n.text('inbox'),
+              l10n.text('profile'),
+            ],
+            onDestinationSelected: (index) {
+              final path = switch (index) {
+                0 => LLRoutePaths.mobileScreen('R-01'),
+                1 => LLRoutePaths.mobileScreen('R-11'),
+                2 => LLRoutePaths.mobileScreen('R-01'),
+                3 => LLRoutePaths.mobileScreen('G-11'),
+                _ => LLRoutePaths.mobileScreen('G-12'),
+              };
+              context.go(path);
+            },
+          ),
+        ],
+      );
+
   Widget _summaryDock(AppLocalizations l10n, {required double scale}) {
     final summary = _bloodGroup == null || _component == null
         ? l10n.text('summaryIncomplete')
@@ -487,6 +617,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
       color: Theme.of(context).colorScheme.surface,
       child: SafeArea(
         top: false,
+        bottom: false,
         child: Padding(
           padding: const EdgeInsets.all(LLSpacing.cardGap),
           child: scale >= 1.5
@@ -701,44 +832,63 @@ class _BloodGroupTile extends StatelessWidget {
     button: true,
     selected: selected,
     label: label,
-    child: SizedBox(
-      width: LLSpacing.heroLarge / 2,
-      height: LLSpacing.heroLarge / 2,
-      child: Material(
-        color: selected
-            ? LLColors.lifeRed
-            : Theme.of(context).colorScheme.surface,
-        elevation: selected ? LLSpacing.unit : 0,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected ? LLColors.pureWhite : LLColors.redTint25,
-                width: selected ? LLSpacing.unit / 2 : 1,
-              ),
-              gradient: selected
-                  ? const RadialGradient(
-                      colors: [
-                        LLColors.redTint25,
-                        LLColors.lifeRed,
-                        LLColors.deepCrimson,
-                      ],
-                    )
-                  : null,
-            ),
-            child: Center(
-              child: Text(
-                label,
-                textDirection: TextDirection.ltr,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: selected ? LLColors.pureWhite : null,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+    child: Container(
+      width: 72,
+      height: 94,
+      decoration: BoxDecoration(
+        boxShadow: selected
+            ? const [
+                BoxShadow(
+                  color: LLColors.redGlowShadow,
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
                 ),
+              ]
+            : const [],
+      ),
+      child: ClipPath(
+        clipper: const _BloodDropClipper(),
+        child: Material(
+          color: selected
+              ? LLColors.lifeRed
+              : Theme.of(context).colorScheme.surface,
+          child: InkWell(
+            onTap: onTap,
+            child: CustomPaint(
+              painter: _BloodDropBorder(selected: selected),
+              child: Stack(
+                children: [
+                  if (selected)
+                    Positioned(
+                      left: 22,
+                      top: 22,
+                      child: Container(
+                        width: 6,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: LLColors.pureWhite.withValues(alpha: .8),
+                          borderRadius: BorderRadius.circular(LLRadii.pill),
+                        ),
+                      ),
+                    ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: Text(
+                        label,
+                        textDirection: TextDirection.ltr,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: selected ? LLColors.pureWhite : null,
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -746,4 +896,73 @@ class _BloodGroupTile extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _BloodDropClipper extends CustomClipper<Path> {
+  const _BloodDropClipper();
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()
+      ..moveTo(size.width / 2, 1)
+      ..cubicTo(
+        size.width * .38,
+        size.height * .24,
+        size.width * .06,
+        size.height * .56,
+        size.width * .06,
+        size.height * .72,
+      )
+      ..cubicTo(
+        size.width * .06,
+        size.height * .9,
+        size.width * .25,
+        size.height - 2,
+        size.width / 2,
+        size.height - 2,
+      )
+      ..cubicTo(
+        size.width * .75,
+        size.height - 2,
+        size.width * .94,
+        size.height * .9,
+        size.width * .94,
+        size.height * .72,
+      )
+      ..cubicTo(
+        size.width * .94,
+        size.height * .56,
+        size.width * .62,
+        size.height * .24,
+        size.width / 2,
+        1,
+      )
+      ..close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant _BloodDropClipper oldClipper) => false;
+}
+
+class _BloodDropBorder extends CustomPainter {
+  const _BloodDropBorder({required this.selected});
+
+  final bool selected;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = const _BloodDropClipper().getClip(size);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = selected ? LLColors.pureWhite : LLColors.redTint50
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = selected ? 2 : 1.2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _BloodDropBorder oldDelegate) =>
+      oldDelegate.selected != selected;
 }

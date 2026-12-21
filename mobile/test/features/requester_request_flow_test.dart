@@ -27,7 +27,7 @@ void main() {
     await prepare(tester, '/screen/R-02');
 
     expect(find.byType(NeedBloodScreen), findsOneWidget);
-    expect(find.text('Need blood'), findsOneWidget);
+    expect(find.text('Need blood'), findsNWidgets(2));
     expect(find.text('Demo mode · Sample data'), findsOneWidget);
     for (final label in [
       'Blood group',
@@ -37,7 +37,11 @@ void main() {
       'Required by',
       'Medical disclaimer',
     ]) {
-      await tester.ensureVisible(find.text(label));
+      await tester.scrollUntilVisible(
+        find.text(label),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pump();
       expect(find.text(label), findsOneWidget);
     }
@@ -56,33 +60,70 @@ void main() {
       'Select a sample hospital.',
       'Choose a time in the future and within the allowed window.',
     ]) {
-      await tester.ensureVisible(find.text(error));
+      await tester.scrollUntilVisible(
+        find.text(error),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pump();
       expect(find.text(error), findsOneWidget);
     }
+  });
+
+  testWidgets('R-02 dock and field errors remain usable at 200 percent', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await prepare(tester, '/screen/R-02');
+    await tester.tap(find.text('Continue to requisition'));
+    await pumpBounded(tester);
+    await tester.scrollUntilVisible(
+      find.text('Select a blood group.'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    expect(find.text('Select a blood group.'), findsOneWidget);
+    expect(find.text('Continue to requisition'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
     'R-02 persists a request draft and R-03 confirms sample hospital',
     (tester) async {
       await prepare(tester, '/screen/R-02');
-      await tester.ensureVisible(find.text('A+'));
+      await tester.scrollUntilVisible(
+        find.text('A+'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('A+'));
-      await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-      await pumpBounded(tester);
-      await tester.ensureVisible(find.text('Platelets'));
+      await tester.scrollUntilVisible(
+        find.text('Platelets'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
       await pumpBounded(tester);
       await tester.tap(find.text('Platelets'));
       await pumpBounded(tester);
-      await tester.ensureVisible(
+      await tester.scrollUntilVisible(
         find.textContaining('Platelets and plasma requests'),
+        180,
+        scrollable: find.byType(Scrollable).first,
       );
       expect(
         find.textContaining('Platelets and plasma requests'),
         findsOneWidget,
       );
 
-      await tester.ensureVisible(find.text('Choose hospital'));
+      await tester.scrollUntilVisible(
+        find.text('Choose hospital'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Choose hospital'));
       await pumpBounded(tester);
       await tester.tap(find.text('Search on sample map'));
