@@ -5,9 +5,11 @@ import 'package:lifelink_mobile/app/app_routes.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/general/general_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../test_pump.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   Future<void> pumpScreen(WidgetTester tester, String route) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -121,21 +123,20 @@ void main() {
     expect(find.text('Enter the 6-digit code'), findsOneWidget);
   });
 
-  testWidgets('FR-AUTH-002/003 Demo never pretends to send or verify OTP', (
+  testWidgets('FR-AUTH-002/003 Demo OTP is labelled, local and never sent', (
     tester,
   ) async {
     await pumpScreen(tester, '/screen/G-06');
-    expect(find.textContaining('No code was sent.'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('otp-input')), '123');
-    await tester.tap(find.text('Verify'));
+    expect(find.textContaining('246810'), findsWidgets);
+    expect(find.textContaining('SMS'), findsWidgets);
+    await tester.enterText(find.byKey(const ValueKey('otp-input')), '246810');
+    await tester.tap(find.byType(LLButton).first);
     await pumpBounded(tester);
-    expect(find.text('Enter all 6 digits.'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('otp-input')), '123456');
-    await tester.tap(find.text('Verify'));
-    await pumpBounded(tester);
+    expect(find.byType(GeneralScreen), findsOneWidget);
     expect(
-      find.textContaining('OTP is not available in Demo mode.'),
-      findsOneWidget,
+      find.text('Choose how to take part').evaluate().isNotEmpty ||
+          find.text('اپنا کردار منتخب کریں').evaluate().isNotEmpty,
+      isTrue,
     );
   });
 

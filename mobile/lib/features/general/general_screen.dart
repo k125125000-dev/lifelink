@@ -2411,6 +2411,14 @@ class _GeneralScreenState extends State<GeneralScreen> {
             _copy('Enter the 6-digit code', '6 ہندسوں کا کوڈ درج کریں'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
+          const SizedBox(height: 8),
+          LLBanner(
+            message: _copy(
+              'Demo OTP: 246810 · sample code only; no SMS is sent.',
+              'ڈیمو OTP: 246810 · صرف نمونہ کوڈ؛ کوئی SMS نہیں بھیجا جاتا۔',
+            ),
+            kind: LLBannerKind.info,
+          ),
           const SizedBox(height: 12),
           Semantics(
             label: _copy(
@@ -2556,24 +2564,18 @@ class _GeneralScreenState extends State<GeneralScreen> {
   );
 
   void _verifyOtp() {
-    if (_otp.length != 6) {
+    if (_otp != '246810') {
       setState(
-        () =>
-            _otpError = _copy('Enter all 6 digits.', 'تمام 6 ہندسے درج کریں۔'),
+        () => _otpError = _otp.length != 6
+            ? _copy('Enter all 6 digits.', 'تمام 6 ہندسے درج کریں۔')
+            : _copy(
+                'That is not the Demo code. Enter 246810.',
+                'یہ ڈیمو کوڈ نہیں۔ 246810 درج کریں۔',
+              ),
       );
       return;
     }
-    setState(
-      () => _otpError = _copy(
-        'OTP is not available in '
-            'Demo mode. Use the '
-            'Demo account to continue.',
-        'ڈیمو موڈ میں OTP دستیاب '
-            'نہیں۔ جاری رکھنے '
-            'کے لیے ڈیمو اکاؤنٹ استعمال '
-            'کریں۔',
-      ),
-    );
+    context.go(LLRoutePaths.mobileScreen('G-07'));
   }
 
   Widget _heroMark(IconData icon, String label, {double size = 180}) => Center(
