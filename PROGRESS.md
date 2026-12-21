@@ -1,4 +1,4 @@
-NEXT STEP: Finish the self-designed G-04 welcome screen, then continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 is self-designed from the SRS and Design Bible after checking the supplied Batch 3A WIP HTML and final ZIP; neither contains G-02. G-05–G-07 are rebuilt from Batch 3A Part 1. R-02 and D-15 are rebuilt from Batch 2B; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 and G-04 are self-designed from the SRS and Design Bible after checking the supplied Batch 3A WIP HTML and final ZIP; neither contains these screens. G-05–G-07 are rebuilt from Batch 3A Part 1. R-02 and D-15 are rebuilt from Batch 2B; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -34,7 +34,7 @@ NEXT STEP: Finish the self-designed G-04 welcome screen, then continue Batch 3B 
 - [~] G-01 Splash
 - [~] G-02 Language — self-designed after checking the supplied Batch 3A WIP HTML and final ZIP (neither contains a language picker); English/Urdu cards persist and switch the app locale immediately, with an interactive LTR/RTL preview and route to Language and theme in G-15.
 - [~] G-03 Onboarding
-- [w] G-04 Welcome (guest)
+- [~] G-04 Welcome (guest) — self-designed after checking the supplied Batch 3A WIP HTML and final ZIP (neither contains a guest welcome screen); one-sentence value proposition, phone/guest actions, donor/requester Demo entries, guest help and eligibility disclosure, and no unlabelled aggregate counts.
 - [~] G-05 Phone entry — compared with Batch 3A Part 1 light/dark references; rebuilt as crimson progress hero with code-entry form, +92 prefix, privacy copy and explicit local Demo action. 200% type layout switches to a stacked phone field and compact action.
 - [~] G-06 OTP — compared with Batch 3A Part 1 light/dark references; rebuilt with the shared quarter-progress drop hero, six accessible digit boxes, exact local Demo code handling and explicit no-SMS disclosure. No unsupported expiry or resend timer is shown.
 - [~] G-07 Role choice — compared with Batch 3A Part 1 light/dark references; rebuilt with donor/requester illustrated choice cards, Both selection, persisted role behavior and pinned Continue. Large text reflows cards into scrollable full-width tiles.

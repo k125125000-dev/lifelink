@@ -758,107 +758,213 @@ class _GeneralScreenState extends State<GeneralScreen> {
 
   Widget _welcomeScreen() => Scaffold(
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
+      bottom: false,
+      child: Column(
         children: [
-          const SizedBox(height: 8),
-          _wordmark(),
-          const SizedBox(height: 18),
-          _heroMark(
-            Icons.public,
-            _copy(
-              'A verified process, built '
-                  'around people',
-              'لوگوں کے لیے ایک تصدیق شدہ '
-                  'عمل',
+          _welcomeHero(),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                LLSpacing.screen,
+                18,
+                LLSpacing.screen,
+                24,
+              ),
+              children: [
+                _demoNotice(),
+                const SizedBox(height: 16),
+                _continueButton(
+                  label: _copy(
+                    'Continue with phone number',
+                    'فون نمبر کے ساتھ جاری رکھیں',
+                  ),
+                  icon: Icons.phone_android,
+                  onPressed: () =>
+                      context.go(LLRoutePaths.mobileScreen('G-05')),
+                ),
+                const SizedBox(height: 10),
+                LLButton(
+                  label: _copy('Explore as guest', 'مہمان کے طور پر دیکھیں'),
+                  variant: LLButtonVariant.outline,
+                  icon: Icons.explore_outlined,
+                  onPressed: () =>
+                      context.go(LLRoutePaths.mobileScreen('G-17')),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  _copy(
+                    'Try a labelled Demo journey',
+                    'لیبل شدہ ڈیمو سفر آزمائیں',
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                LLButton(
+                  label: _copy(
+                    'Donor · Demo · sample data',
+                    'عطیہ دہندہ · ڈیمو · نمونہ ڈیٹا',
+                  ),
+                  variant: LLButtonVariant.outline,
+                  icon: Icons.bloodtype_outlined,
+                  onPressed: () => _enterDemoRole('donor'),
+                ),
+                const SizedBox(height: 8),
+                LLButton(
+                  label: _copy(
+                    'Requester · Demo · sample data',
+                    'درخواست گزار · ڈیمو · نمونہ ڈیٹا',
+                  ),
+                  variant: LLButtonVariant.outline,
+                  icon: Icons.volunteer_activism_outlined,
+                  onPressed: () => _enterDemoRole('requester'),
+                ),
+                const SizedBox(height: 14),
+                LLGlassCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _copy(
+                          'Explore without signing in',
+                          'سائن اِن کے بغیر دیکھیں',
+                        ),
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () =>
+                                context.go(LLRoutePaths.mobileScreen('G-17')),
+                            icon: const Icon(Icons.help_outline),
+                            label: Text(_copy('Read help', 'مدد پڑھیں')),
+                          ),
+                          TextButton.icon(
+                            onPressed: _showEligibilityOverview,
+                            icon: const Icon(Icons.fact_check_outlined),
+                            label: Text(
+                              _copy(
+                                'Eligibility information',
+                                'اہلیت کی معلومات',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                LLBanner(
+                  message: _copy(
+                    'Demo · Sample data. No aggregate counts are shown here; '
+                        'Live mode reads real public aggregate counts.',
+                    'ڈیمو · نمونہ ڈیٹا۔ یہاں مجموعی تعداد نہیں دکھائی جاتی؛ '
+                        'لائیو موڈ حقیقی عوامی مجموعی اعداد پڑھے گا۔',
+                  ),
+                  kind: LLBannerKind.info,
+                ),
+              ],
             ),
-            size: 248,
-          ),
-          const SizedBox(height: 18),
-          Text(
-            _copy(
-              'Connecting Humanity. '
-                  'Saving Lives.',
-              'انسانیت کو جوڑیں، زندگیاں '
-                  'بچائیں۔',
-            ),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            _copy(
-              'Coordinate blood requests '
-                  'with '
-                  'participating centres. '
-                  'LifeLink does not '
-                  'provide medical screening.',
-              'شریک مراکز کے ساتھ خون کی '
-                  'درخواستوں میں '
-                  'تعاون کریں۔ لائف لنک طبی '
-                  'اسکریننگ فراہم '
-                  'نہیں کرتا۔',
-            ),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 20),
-          _demoNotice(),
-          const SizedBox(height: 18),
-          _continueButton(
-            label: _copy('Sign in', 'سائن اِن کریں'),
-            icon: Icons.login,
-            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-05')),
-          ),
-          const SizedBox(height: 10),
-          LLButton(
-            label: _copy('Create account', 'اکاؤنٹ بنائیں'),
-            variant: LLButtonVariant.outline,
-            icon: Icons.person_add_alt_1,
-            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-05')),
-          ),
-          const SizedBox(height: 10),
-          _textButton(
-            _copy('Continue as guest', 'بطور مہمان جاری رکھیں'),
-            () => context.go(LLRoutePaths.mobileScreen('G-17')),
-          ),
-          const SizedBox(height: 12),
-          LLButton(
-            label: _copy('Try donor Demo journey', 'عطیہ دہندہ ڈیمو آزمائیں'),
-            variant: LLButtonVariant.outline,
-            icon: Icons.bloodtype_outlined,
-            onPressed: () => _enterDemoRole('donor'),
-          ),
-          const SizedBox(height: 8),
-          LLButton(
-            label: _copy(
-              'Try requester Demo journey',
-              'درخواست گزار ڈیمو آزمائیں',
-            ),
-            variant: LLButtonVariant.outline,
-            icon: Icons.volunteer_activism_outlined,
-            onPressed: () => _enterDemoRole('requester'),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            _copy(
-              'Sample counts are '
-                  'intentionally not shown. '
-                  'Live aggregate counts '
-                  'appear only when '
-                  'connected to verified '
-                  'data.',
-              'نمونہ اعداد نہیں دکھائے '
-                  'گئے۔ براہِ راست '
-                  'مجموعی اعداد صرف تصدیق شدہ '
-                  'ڈیٹا سے منسلک '
-                  'ہونے پر دکھائے جاتے ہیں۔',
-            ),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
+    ),
+  );
+
+  Widget _welcomeHero() {
+    final reducedMotion = LLMotionPreferences.shouldDisableAnimations(context);
+    final drop = reducedMotion
+        ? _continuityDrop(progress: .72)
+        : TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: .72),
+            duration: LLMotion.hero,
+            curve: LLMotion.decelerate,
+            builder: (context, value, child) =>
+                _continuityDrop(progress: value),
+          );
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.deepCrimson, LLColors.deepShadow],
+        ),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(LLRadii.sheetTop),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: LLColors.redGlowShadow,
+            blurRadius: 22,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          LLSpacing.screen,
+          18,
+          LLSpacing.screen,
+          22,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'LifeLink',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: LLColors.redTint50,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                SizedBox(width: 86, height: 116, child: drop),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _authHeaderCopy(
+                    _copy(
+                      'Connect people who need blood with donors and '
+                          'participating centres.',
+                      'خون کے ضرورت مند افراد کو عطیہ دہندگان اور '
+                          'شریک مراکز سے جوڑیں۔',
+                    ),
+                    null,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showEligibilityOverview() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(_copy('Eligibility information', 'اہلیت کی معلومات')),
+      content: Text(
+        _copy(
+          'LifeLink does not determine medical fitness. Final '
+              'screening takes place at the centre. Eligibility '
+              'thresholds are not configured in this Demo.',
+          'LifeLink طبی اہلیت کا فیصلہ نہیں کرتا۔ حتمی جانچ مرکز پر '
+              'ہوتی ہے۔ اس ڈیمو میں اہلیت کی حدیں ترتیب نہیں دی گئیں۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(_copy('Close', 'بند کریں')),
+        ),
+      ],
     ),
   );
 
@@ -3789,28 +3895,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
         ],
       ),
     ),
-  );
-
-  Widget _wordmark() => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const Icon(Icons.bloodtype, color: LLColors.lifeRed, size: 30),
-      const SizedBox(width: 6),
-      Text(
-        'Life',
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: LLColors.lifeRed,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      Text(
-        'Link',
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    ],
   );
 
   Widget _continueButton({

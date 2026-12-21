@@ -70,6 +70,98 @@ void main() {
     expect(find.text('ایک قطرہ۔\nدو زندگیاں۔'), findsOneWidget);
   });
 
+  testWidgets('G-02 language preview remains usable at 200% text scale', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await pumpScreen(tester, '/screen/G-02');
+    await tester.scrollUntilVisible(
+      find.text('اردو'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    await tester.tap(find.text('اردو'));
+    await pumpBounded(tester);
+    expect(
+      Directionality.of(tester.element(find.byType(GeneralScreen))),
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('G-04 guest welcome keeps help and Demo routes explicit', (
+    tester,
+  ) async {
+    await pumpScreen(tester, '/screen/G-04');
+    expect(
+      find.textContaining('Connect people who need blood'),
+      findsOneWidget,
+    );
+    expect(find.text('Continue with phone number'), findsOneWidget);
+    expect(find.text('Explore as guest'), findsOneWidget);
+    expect(find.textContaining('Donor · Demo · sample data'), findsOneWidget);
+    expect(
+      find.textContaining('Requester · Demo · sample data'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('real public aggregate counts'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    expect(find.textContaining('real public aggregate counts'), findsOneWidget);
+    await tester.tap(find.text('Eligibility information'));
+    await pumpBounded(tester);
+    expect(
+      find.textContaining('does not determine medical fitness'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Close'));
+    await pumpBounded(tester);
+    await tester.scrollUntilVisible(
+      find.text('Continue with phone number'),
+      -180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    await tester.tap(find.text('Continue with phone number'));
+    await pumpBounded(tester);
+    expect(
+      tester.widget<GeneralScreen>(find.byType(GeneralScreen)).screenId,
+      'G-05',
+    );
+  });
+
+  testWidgets('G-04 welcome remains readable at 200% text scale', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await pumpScreen(tester, '/screen/G-04');
+    expect(
+      find.textContaining('Connect people who need blood'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.text('Eligibility information'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    expect(find.text('Eligibility information'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('FR-GEN-002 onboarding has three slides and safety copy', (
     tester,
   ) async {
