@@ -1,4 +1,4 @@
-NEXT STEP: Build R-02 Need-blood form with the five-input emergency path, required-by field validation, and locally retained Demo draft.
+NEXT STEP: Build R-02 from its Batch 2B reference, then R-03–R-05 from Batch 6A; continue the requester batch sequence without skipping screens.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -7,52 +7,70 @@ NEXT STEP: Build R-02 Need-blood form with the five-input emergency path, requir
 - [ ] Stage D — Staff and Admin web portals
 - [ ] Stage E — Hardening and end-to-end verification
 
+## Mark key and Demo scope
+- [ ] Not started · [w] wireframe/template requiring a design-faithful rebuild · [~] built from its design in this session · [x] only after CI GREEN <commit>.
+- Demo mode is a COMPLETE playable app with labelled sample data (Part 12.1); never leave screens empty or suppressed.
+
+## Demo journey tasks (rebuild, lost with the previous workspace)
+- [ ] Persist donor availability locally.
+- [ ] Donor home has a clearly labelled sample alert and campaign; play D-06 → D-07 → D-08 → D-09 → D-10 → D-11.
+- [ ] Persist editable local profile fields: date, gender and blood group.
+- [ ] Label Demo OTP code 246810; send no real SMS.
+- [ ] Route location setup according to the saved role.
+- [ ] Provide direct Demo entry points for donor and requester journeys.
+- [ ] R-04 reads the saved requester draft.
+- [ ] Demo QR is a real locally signed, one-use token; 10-minute expiry, offline cache, refresh; labelled “simulate staff scan” leads to D-12 or D-13.
+- [ ] Persist language, theme, large-text mode, drafts and reports locally; session-only state is a defect.
+- [ ] Show labelled sample notifications and sample profile.
+- [ ] G-19 creates a local report visible in G-20.
+- [ ] G-22 shows actual offline state and outbox.
+
 ## Screens (80)
 ### General/mobile
-- [~] G-01 Splash
-- [~] G-02 Language
-- [~] G-03 Onboarding
-- [~] G-04 Welcome (guest)
-- [~] G-05 Phone entry
-- [~] G-06 OTP
-- [~] G-07 Role choice
-- [~] G-08 Terms and privacy consent
-- [~] G-09 Notification permission primer
-- [~] G-10 Location permission primer
-- [~] G-11 Inbox
-- [~] G-12 Profile hub
-- [~] G-13 Edit profile
-- [~] G-14 Settings
-- [~] G-15 Language and theme
-- [~] G-16 Privacy and data
-- [~] G-17 Help centre
-- [~] G-18 Guide detail
-- [~] G-19 Report a problem
-- [~] G-20 My reports
-- [~] G-21 Update required
-- [~] G-22 System states
+- [w] G-01 Splash
+- [w] G-02 Language
+- [w] G-03 Onboarding
+- [w] G-04 Welcome (guest)
+- [w] G-05 Phone entry
+- [w] G-06 OTP
+- [w] G-07 Role choice
+- [w] G-08 Terms and privacy consent
+- [w] G-09 Notification permission primer
+- [w] G-10 Location permission primer
+- [w] G-11 Inbox
+- [w] G-12 Profile hub
+- [w] G-13 Edit profile
+- [w] G-14 Settings
+- [w] G-15 Language and theme
+- [w] G-16 Privacy and data
+- [w] G-17 Help centre
+- [w] G-18 Guide detail
+- [w] G-19 Report a problem
+- [w] G-20 My reports
+- [w] G-21 Update required
+- [w] G-22 System states
 
 ### Donor/mobile
-- [~] D-01 Donor basics
-- [~] D-02 Blood group
-- [~] D-03 Health questionnaire
-- [~] D-04 Location consent
-- [~] D-05 Registration complete
-- [~] D-06 Donor home
-- [~] D-07 Alert detail
-- [~] D-08 Declaration and accept
-- [~] D-09 Accepted, route preview
-- [~] D-10 Live navigation
-- [~] D-11 Arrival QR
-- [~] D-12 Thank-you
-- [~] D-13 Deferral
-- [~] D-14 Eligibility and cooldown
-- [~] D-15 Donation history
-- [~] D-16 Campaigns
-- [~] D-17 Campaign detail and booking
-- [~] D-18 Badges (R2)
-- [~] D-19 Availability and quiet hours
-- [~] D-20 Nearby centres
+- [w] D-01 Donor basics
+- [w] D-02 Blood group
+- [w] D-03 Health questionnaire
+- [w] D-04 Location consent
+- [w] D-05 Registration complete
+- [w] D-06 Donor home
+- [w] D-07 Alert detail
+- [w] D-08 Declaration and accept
+- [w] D-09 Accepted, route preview
+- [w] D-10 Live navigation
+- [w] D-11 Arrival QR
+- [w] D-12 Thank-you
+- [w] D-13 Deferral
+- [w] D-14 Eligibility and cooldown
+- [w] D-15 Donation history
+- [w] D-16 Campaigns
+- [w] D-17 Campaign detail and booking
+- [w] D-18 Badges (R2)
+- [w] D-19 Availability and quiet hours
+- [w] D-20 Nearby centres
 
 ### Requester/mobile
 - [~] R-01 Requester home
