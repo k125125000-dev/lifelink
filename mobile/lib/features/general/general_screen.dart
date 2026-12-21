@@ -1325,11 +1325,17 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     _copy('Account and updates', 'اکاؤنٹ اور اپ ڈیٹس'),
                     _copy(
                       'Your phone number is used for '
-                          'sign-in and '
-                          'essential request updates.',
+                          'sign-in and essential request '
+                          'updates. Nearby matching uses '
+                          'only an approximate area when '
+                          'you opt in; live location is a '
+                          'separate choice.',
                       'آپ کا فون نمبر سائن اِن اور '
-                          'ضروری درخواست '
-                          'اپ ڈیٹس کے لیے استعمال ہوتا ہے۔',
+                          'ضروری درخواست اپ ڈیٹس کے لیے '
+                          'استعمال ہوتا ہے۔ قریبی تلاش میں '
+                          'صرف آپ کی اجازت سے اندازاً '
+                          'علاقہ استعمال ہوتا ہے؛ لائیو '
+                          'مقام الگ اختیار ہے۔',
                     ),
                   ),
                   const SizedBox(height: 10),

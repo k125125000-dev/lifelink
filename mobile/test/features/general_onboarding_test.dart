@@ -313,6 +313,32 @@ void main() {
     expect(tester.widget<LLButton>(accept).onPressed, isNotNull);
   });
 
+  testWidgets('G-08 privacy summary reflows at 200% text scale', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await pumpScreen(tester, '/screen/G-08');
+    final privacyCopy = find.textContaining(
+      'Nearby matching uses only an approximate area',
+    );
+    await tester.scrollUntilVisible(
+      privacyCopy,
+      140,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(privacyCopy, findsOneWidget);
+
+    final accept = find.widgetWithText(LLButton, 'Accept and continue · Demo');
+    await tester.drag(find.byType(ListView), const Offset(0, -5000));
+    await pumpBounded(tester);
+    expect(tester.widget<LLButton>(accept).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('FR-AUTH-005 requires an explicit role choice', (tester) async {
     await pumpScreen(tester, '/screen/G-07');
     expect(

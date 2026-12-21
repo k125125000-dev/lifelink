@@ -38,7 +38,7 @@ NEXT STEP: Continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 and G-
 - [~] G-05 Phone entry — compared with Batch 3A Part 1 light/dark references; rebuilt as crimson progress hero with code-entry form, +92 prefix, privacy copy and explicit local Demo action. 200% type layout switches to a stacked phone field and compact action.
 - [~] G-06 OTP — compared with Batch 3A Part 1 light/dark references; rebuilt with the shared quarter-progress drop hero, six accessible digit boxes, exact local Demo code handling and explicit no-SMS disclosure. No unsupported expiry or resend timer is shown.
 - [~] G-07 Role choice — compared with Batch 3A Part 1 light/dark references; rebuilt with donor/requester illustrated choice cards, Both selection, persisted role behavior and pinned Continue. Large text reflows cards into scrollable full-width tiles.
-- [w] G-08 Terms and privacy consent
+- [w] G-08 Terms and privacy consent — read-to-end unlock is covered; sample copy distinguishes opt-in approximate-area matching from separate live location and keeps donor contact private until acceptance. Legal text remains pending OQ-11.
 - [w] G-09 Notification permission primer — Demo has no notification-permission API: its permission action is disabled, and Continue/Not now only advance without writing `notificationsEnabled`; that flag must only reflect an authorized/provisional system result when integration is added.
 - [w] G-10 Location permission primer
 - [~] G-11 Inbox — rebuilt with crimson header, persistent All/Urgent/Updates filters, DemoStore-backed sample notifications/read state, and a constrained urgent empty state.

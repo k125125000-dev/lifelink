@@ -23,6 +23,28 @@ void main() {
     await pumpBounded(tester);
   }
 
+  testWidgets('D-01 self-reported profile stays clear at 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await pumpDonor(tester, 'D-01');
+    expect(
+      find.textContaining('self-reported, not medical clearance'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Continue'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('D-01 and D-02 save sample profile edits locally', (
     tester,
   ) async {
