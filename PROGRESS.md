@@ -16,12 +16,13 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 
 ## Demo journey tasks (rebuild, lost with the previous workspace)
 - [~] Persist donor availability locally. D-06 restores and updates the local availability switch.
-- [~] Donor home has a clearly labelled sample alert and campaign; play D-06 → D-07 → D-08 → D-09 → D-10 → D-11. D-06 now reads the baseline sample alert or latest active requester-submitted sample request, links to D-07, and exposes a sample campaign link; the end-to-end donor journey remains incomplete.
+- [~] Donor home has a clearly labelled sample alert and campaign; play D-06 → D-07 → D-08 → D-09 → D-10 → D-11. D-06 reads the baseline sample alert or latest active requester-submitted sample request, links to D-07, and exposes a sample campaign link. D-07/D-08 show that request's sample fields; accepting it updates both `requests` and `activeRequest` to `accepted`. Donor end-to-end journey remains incomplete.
 - [~] Persist editable local profile fields: date, gender and blood group. D-01 saves sample profile entries and D-02 saves the self-declared group to DemoStore.
 - [~] Label Demo OTP code 246810; accept it locally and send no real SMS. G-05 now routes to G-06, which shows the labelled code and advances only on an exact match; no bypass, resend claim, or unsupported expiry/rate numbers are presented.
 - [~] Route location setup according to the saved role. G-07 selection is stored and restored; G-10 saves separate coarse-area/live-location preferences and routes requester to R-01, donor/both to D-01, or an unset role back to G-07.
 - [~] Provide direct Demo entry points for donor and requester journeys. G-04 visibly labels Demo mode/sample data and offers separate donor D-06 and requester R-01 launches; selected Demo role is saved locally.
 - [ ] R-04 reads the saved requester draft.
+- [~] Request submissions are visible as D-06 sample alerts and donor acceptance updates the shared requester record; live requester timeline/map/contact integration tests remain pending.
 - [ ] Demo QR is a real locally signed, one-use token; 10-minute expiry, offline cache, refresh; labelled “simulate staff scan” leads to D-12 or D-13.
 - [ ] Persist language, theme, large-text mode, drafts and reports locally; session-only state is a defect.
 - [ ] Show labelled sample notifications and sample profile.
@@ -152,7 +153,7 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - R-14 is a self-designed, routed confirmation screen from FR-REQ-012/UX-011. It states the Live-mode 60-second accepted-donor notification consequence, clearly distinguishes Demo-only local cancellation with no message, provides Keep/Confirm actions, blocks cancellation after terminal states, and updates the requester record locally so R-08/R-09 read the cancelled state. Both R-14 widget tests pass; the R-05–R-07 regression suite passes; targeted analyzer reports no issues.
 - R-15 is a self-designed, routed stock-status screen from FR-INV-012 and the Design Bible. It displays sample-only OK/LOW/OUT group statuses, a sample session update age, an older-than-24-hours unverified sample bank, loading/empty/error/offline/content states, and a call affordance that sends nothing. R-08 links to it. English/Urdu strings and semantic status icons are included. Both R-15 tests pass and targeted analyzer reports no issues.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
-- Donor registration persistence tests and D-06 sample-alert tests pass. The broader existing `donor_journey_test.dart` currently fails FR-DON-007 because its acceptance test taps offscreen controls without scrolling; other tests in that suite pass. This regression remains to fix alongside donor journey integration.
+- Donor registration persistence, D-06 sample-alert, and D-07/D-08 acceptance tests pass. The broader existing `donor_journey_test.dart` currently fails FR-DON-007 because its acceptance test taps offscreen controls without scrolling; other tests in that suite pass. This regression remains to fix alongside donor journey integration. Targeted analysis found D-07/D-08 line-length infos; those strings were split after the analyzer retry limit, so a final analyzer rerun was not performed.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
 - Requested `PROGRESS (2).md` was absent from Drive; available `uploads/PROGRESS (1).md` matches the repo progress notes.

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
@@ -9,7 +10,8 @@ import '../../design_system/widgets/foundation_widgets.dart';
 import '../../l10n/app_localizations.dart';
 
 /// D-07..D-14: donor response through arrival, completion, and eligibility.
-/// Demo QR content is explicitly non-scannable; no medical decision is made here.
+/// Demo QR content is explicitly non-scannable; no medical decision is made.
+/// Journey data is local sample content.
 class DonorJourneyScreen extends StatefulWidget {
   const DonorJourneyScreen({super.key, required this.screenId, this.state});
 
@@ -27,6 +29,31 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   bool _cancelled = false;
   bool _deferred = false;
   bool _canTravel = false;
+  bool _requestHydrated = false;
+  Map<String, Object?> _request = <String, Object?>{};
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final store = DemoStoreScope.of(context);
+    if (_requestHydrated || !store.isLoaded) return;
+    final requestId = store.stringValue('activeDonorRequestId');
+    final requests = store.listValue('requests');
+    final matches = requests.where((request) => request['id'] == requestId);
+    _request = matches.isEmpty
+        ? <String, Object?>{
+            'id': 'sample-alert-01',
+            'bloodGroup': 'A+',
+            'component': 'Whole blood',
+            'units': '2 units',
+            'hospital': 'Sample Hospital 1',
+            'urgency': 'urgent',
+            'state': 'waiting',
+            'sample': true,
+          }
+        : matches.first;
+    _requestHydrated = true;
+  }
 
   bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
   String _c(String en, String ur) => _isUrdu ? ur : en;
@@ -125,8 +152,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           const SizedBox(height: 12),
           LLBanner(
             message: _c(
-              'Offline. Saved details are shown; updates will wait until you reconnect.',
-              'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
+              'Offline. Saved details are shown; updates will wait '
+                  'until you reconnect.',
+              'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ '
+                  'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
             ),
             kind: LLBannerKind.offline,
           ),
@@ -135,8 +164,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           const SizedBox(height: 12),
           LLBanner(
             message: _c(
-              'This information could not be refreshed. Try again when connected.',
-              'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ کوشش کریں۔',
+              'This information could not be refreshed. Try again '
+                  'when connected.',
+              'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ '
+                  'کوشش کریں۔',
             ),
             kind: LLBannerKind.error,
           ),
@@ -189,6 +220,18 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ),
   );
 
+  String _requestText(String key, String fallback) {
+    final value = _request[key];
+    if (value == null || value.toString().trim().isEmpty) return fallback;
+    return value.toString();
+  }
+
+  LLUrgency get _requestUrgency => switch (_request['urgency']) {
+    'emergency' => LLUrgency.emergency,
+    'scheduled' => LLUrgency.scheduled,
+    _ => LLUrgency.urgent,
+  };
+
   Widget _alert() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -216,16 +259,20 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             ),
             const SizedBox(height: 12),
             LLUrgencyPill(
-              urgency: LLUrgency.emergency,
-              label: _c('EMERGENCY · SAMPLE', 'ہنگامی · نمونہ'),
+              urgency: _requestUrgency,
+              label:
+                  '${_requestText('urgency', 'urgent').toUpperCase()} · SAMPLE',
             ),
             const SizedBox(height: 12),
             Text(_c('Blood group', 'بلڈ گروپ')),
             const SizedBox(height: 6),
-            const LLBloodGroupChip(group: 'O−', selected: true),
+            LLBloodGroupChip(
+              group: _requestText('bloodGroup', 'A+'),
+              selected: true,
+            ),
             const SizedBox(height: 12),
             Text(
-              _c('Sample Hospital', 'نمونہ ہسپتال'),
+              _requestText('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(
@@ -241,8 +288,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       LLCard(
         child: Text(
           _c(
-            'Sample alert. Distance and deadline are not available in this preview. No requester or patient contact details are shown.',
-            'نمونہ الرٹ۔ اس پیش نظارہ میں فاصلہ اور آخری وقت دستیاب نہیں۔ درخواست گزار یا مریض کی رابطہ معلومات نہیں دکھائی جاتیں۔',
+            'Sample alert. Distance and deadline are not available in '
+                'this preview. No requester or patient contact details are shown.',
+            'نمونہ الرٹ۔ اس پیش نظارہ میں فاصلہ اور آخری وقت دستیاب نہیں۔ '
+                'درخواست گزار یا مریض کی رابطہ معلومات نہیں دکھائی جاتیں۔',
           ),
         ),
       ),
@@ -271,12 +320,21 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
-            _detailRow(_c('Blood group', 'بلڈ گروپ'), 'O−'),
-            _detailRow(_c('Component', 'اجزا'), _c('Whole blood', 'مکمل خون')),
-            _detailRow(_c('Units', 'یونٹس'), '1 · ${_c('sample', 'نمونہ')}'),
+            _detailRow(
+              _c('Blood group', 'بلڈ گروپ'),
+              _requestText('bloodGroup', 'A+'),
+            ),
+            _detailRow(
+              _c('Component', 'اجزا'),
+              _requestText('component', _c('Whole blood', 'مکمل خون')),
+            ),
+            _detailRow(
+              _c('Units', 'یونٹس'),
+              '${_requestText('units', '2 units')} · ${_c('sample', 'نمونہ')}',
+            ),
             _detailRow(
               _c('Hospital', 'ہسپتال'),
-              _c('Sample Hospital', 'نمونہ ہسپتال'),
+              _requestText('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
             ),
             _detailRow(
               _c('Distance', 'فاصلہ'),
@@ -293,17 +351,19 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       LLCard(
         child: Text(
           _c(
-            'No patient name or requester phone is shown. Final screening takes place at the centre.',
-            'مریض کا نام یا درخواست گزار کا فون نہیں دکھایا جاتا۔ حتمی اسکریننگ مرکز پر ہوگی۔',
+            'No patient name or requester phone is shown. Final '
+                'screening takes place at the centre.',
+            'مریض کا نام یا درخواست گزار کا فون نہیں دکھایا جاتا۔ '
+                'حتمی اسکریننگ مرکز پر ہوگی۔',
           ),
         ),
       ),
       const SizedBox(height: 16),
-      _acceptRequest(),
+      _acceptConsentPanel(),
     ],
   );
 
-  Widget _acceptRequest() => Column(
+  Widget _acceptConsentPanel() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
@@ -316,7 +376,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _c('Sample Hospital', 'نمونہ ہسپتال'),
+              _requestText('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
@@ -329,8 +389,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             const SizedBox(height: 12),
             Text(
               _c(
-                'This preview does not contact a requester or confirm a donation. The blood bank performs final screening.',
-                'یہ پیش نظارہ درخواست گزار سے رابطہ یا عطیہ کی تصدیق نہیں کرتا۔ حتمی اسکریننگ بلڈ بینک کرے گا۔',
+                'This preview does not contact a requester or confirm a '
+                    'donation. The blood bank performs final screening.',
+                'یہ پیش نظارہ درخواست گزار سے رابطہ یا عطیہ کی تصدیق نہیں '
+                    'کرتا۔ حتمی اسکریننگ بلڈ بینک کرے گا۔',
               ),
             ),
           ],
@@ -353,7 +415,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         label: _c('Accept request · Demo only', 'درخواست قبول کریں · صرف ڈیمو'),
         icon: Icons.check,
         state: _canTravel ? LLButtonState.normal : LLButtonState.disabled,
-        onPressed: _canTravel ? () => _open('D-09') : null,
+        onPressed: _canTravel ? _acceptRequest : null,
       ),
       const SizedBox(height: 8),
       LLButton(
@@ -363,6 +425,29 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       ),
     ],
   );
+
+  void _acceptRequest() {
+    final store = DemoStoreScope.of(context);
+    final requestId = store.stringValue('activeDonorRequestId');
+    final savedRequests = store.listValue('requests');
+    final activeIndex = savedRequests.indexWhere(
+      (request) => request['id'] == requestId,
+    );
+    if (activeIndex >= 0) {
+      final accepted = {
+        ...savedRequests[activeIndex],
+        'state': 'accepted',
+        'acceptedByDemoDonor': true,
+        'acceptedAt': DateTime.now().toUtc().toIso8601String(),
+      };
+      savedRequests[activeIndex] = accepted;
+      store
+        ..setValue('requests', savedRequests)
+        ..setMapValue('activeRequest', accepted);
+    }
+    store.setValue('donorStage', 'accepted');
+    _open('D-09');
+  }
 
   Widget _detailRow(String label, String value) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 5),
@@ -409,8 +494,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             Text(_c('ETA · not configured', 'متوقع وقت · ترتیب نہیں دیا گیا')),
             Text(
               _c(
-                'This is an illustrative route preview. Live navigation begins on the next screen.',
-                'یہ راستے کا مثالی پیش نظارہ ہے۔ اگلی اسکرین پر لائیو نیویگیشن شروع ہوگی۔',
+                'This is an illustrative route preview. Live navigation '
+                    'begins on the next screen.',
+                'یہ راستے کا مثالی پیش نظارہ ہے۔ اگلی اسکرین پر لائیو '
+                    'نیویگیشن شروع ہوگی۔',
               ),
             ),
           ],
@@ -471,8 +558,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
               const SizedBox(height: 12),
               Text(
                 _c(
-                  'Your exact location is not displayed to the requester. Live location sharing is not active in this demo.',
-                  'درخواست گزار کو آپ کا درست مقام نہیں دکھایا جاتا۔ اس ڈیمو میں لائیو مقام شیئرنگ فعال نہیں ہے۔',
+                  'Your exact location is not displayed to the requester. '
+                      'Live location sharing is not active in this demo.',
+                  'درخواست گزار کو آپ کا درست مقام نہیں دکھایا جاتا۔ اس ڈیمو '
+                      'میں لائیو مقام شیئرنگ فعال نہیں ہے۔',
                 ),
               ),
             ],
@@ -581,8 +670,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             const SizedBox(height: 8),
             Text(
               _c(
-                'A real single-use QR code is issued and verified by the server. This demo does not create a check-in code.',
-                'اصل ایک بار استعمال ہونے والا کیو آر کوڈ سرور جاری اور تصدیق کرتا ہے۔ یہ ڈیمو چیک اِن کوڈ نہیں بناتا۔',
+                'A real single-use QR code is issued and verified by the '
+                    'server. This demo does not create a check-in code.',
+                'اصل ایک بار استعمال ہونے والا کیو آر کوڈ سرور جاری اور '
+                    'تصدیق کرتا ہے۔ یہ ڈیمو چیک اِن کوڈ نہیں بناتا۔',
               ),
               textAlign: TextAlign.center,
             ),
@@ -631,8 +722,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       LLCard(
         child: Text(
           _c(
-            'This is a sample completion screen. A donation is recorded only after authorized blood bank staff confirm it.',
-            'یہ نمونہ تکمیل اسکرین ہے۔ عطیہ صرف مجاز بلڈ بینک عملے کی تصدیق کے بعد ریکارڈ ہوتا ہے۔',
+            'This is a sample completion screen. A donation is recorded '
+                'only after authorized blood bank staff confirm it.',
+            'یہ نمونہ تکمیل اسکرین ہے۔ عطیہ صرف مجاز بلڈ بینک عملے کی '
+                'تصدیق کے بعد ریکارڈ ہوتا ہے۔',
           ),
           textAlign: TextAlign.center,
         ),
@@ -662,8 +755,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                   'آپ کا جواب اس ڈیمو میں محفوظ ہو گیا۔',
                 )
               : _c(
-                  'No reason is needed. A re-eligibility date has not been configured for this sample.',
-                  'وجہ بتانا ضروری نہیں۔ اس نمونے کے لیے دوبارہ اہلیت کی تاریخ ترتیب نہیں دی گئی۔',
+                  'No reason is needed. A re-eligibility date has not been '
+                      'configured for this sample.',
+                  'وجہ بتانا ضروری نہیں۔ اس نمونے کے لیے دوبارہ اہلیت کی '
+                      'تاریخ ترتیب نہیں دی گئی۔',
                 ),
         ),
       ),
@@ -698,7 +793,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${_c('Example wording: ', 'مثالی متن: ')}${l10n.text('appearsEligible')}',
+              '${_c('Example wording: ', 'مثالی متن: ')}'
+              '${l10n.text('appearsEligible')}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 10),
@@ -706,8 +802,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             const SizedBox(height: 12),
             Text(
               _c(
-                'Medical thresholds and any re-eligibility date come from partner-bank configuration; none is assumed in this sample.',
-                'طبی حدیں اور دوبارہ اہلیت کی تاریخ شراکت دار بینک کی ترتیب سے آتی ہے؛ اس نمونے میں کوئی فرضی قدر نہیں لی گئی۔',
+                'Medical thresholds and any re-eligibility date come from '
+                    'partner-bank configuration; none is assumed in this sample.',
+                'طبی حدیں اور دوبارہ اہلیت کی تاریخ شراکت دار بینک کی ترتیب '
+                    'سے آتی ہے؛ اس نمونے میں کوئی فرضی قدر نہیں لی گئی۔',
               ),
             ),
           ],
@@ -736,7 +834,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         title: Text(_c('Cancel this visit?', 'یہ وزٹ منسوخ کریں؟')),
         content: Text(
           _c(
-            'This only changes the sample journey. No contact details are shared.',
+            'This only changes the sample journey. No contact details '
+                'are shared.',
             'یہ صرف نمونہ سفر بدلتا ہے۔ رابطہ معلومات شیئر نہیں ہوتیں۔',
           ),
         ),

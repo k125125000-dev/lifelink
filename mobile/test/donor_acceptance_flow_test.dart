@@ -1,0 +1,73 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelink_mobile/app.dart';
+import 'package:lifelink_mobile/data/demo_store.dart';
+import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
+import 'package:lifelink_mobile/features/donor/donor_registration_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'test_pump.dart';
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets(
+    'requester sample alert details and acceptance update both sides',
+    (tester) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const LifeLinkApp(initialLocation: '/donor/D-06'),
+      );
+      await pumpBounded(tester);
+
+      final store =
+          DemoStoreScope.of(
+              tester.element(find.byType(DonorRegistrationScreen)),
+            )
+            ..setValue('activeDonorRequestId', 'request-cross-01')
+            ..setValue('requests', [
+              {
+                'id': 'request-cross-01',
+                'state': 'waiting',
+                'bloodGroup': 'B+',
+                'component': 'Sample component',
+                'units': '2 units',
+                'hospital': 'Sample Hospital',
+                'urgency': 'urgent',
+                'sample': true,
+              },
+            ]);
+      await pumpBounded(tester);
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+      await pumpBounded(tester);
+      expect(find.text('Requester-submitted sample request'), findsOneWidget);
+      await tester.tap(find.text('Review sample alert'));
+      await pumpBounded(tester);
+      expect(find.byType(DonorJourneyScreen), findsOneWidget);
+      expect(find.text('B+'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+      await pumpBounded(tester);
+      await tester.tap(find.text('Review request'));
+      await pumpBounded(tester);
+      expect(find.text('Sample component'), findsOneWidget);
+      expect(find.text('Sample Hospital'), findsWidgets);
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -1100));
+      await pumpBounded(tester);
+      await tester.tap(find.text('I can travel to the sample centre'));
+      await pumpBounded(tester);
+      await tester.tap(find.text('Accept request · Demo only'));
+      await pumpBounded(tester);
+
+      expect(find.text('Accepted route preview'), findsOneWidget);
+      await store.flush();
+      expect(store.mapValue('activeRequest')['state'], 'accepted');
+      expect(store.listValue('requests').single['state'], 'accepted');
+      expect(store.listValue('requests').single['acceptedByDemoDonor'], isTrue);
+    },
+  );
+}
