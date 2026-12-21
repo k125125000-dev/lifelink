@@ -12,7 +12,7 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - Demo mode is a COMPLETE playable app with labelled sample data (Part 12.1); never leave screens empty or suppressed.
 
 ## Demo persistence plumbing
-- [~] Local DemoStore persists preferences, profile, inbox, drafts, reports, requests, donor history, campaign bookings and outbox; UI wiring remains incomplete.
+- [~] Local DemoStore persists preferences, profile, inbox, drafts, reports, requests, donor history, campaign bookings and outbox; UI wiring remains incomplete. The app now restores and persists language, theme mode and large-text mode; widget verification passes.
 
 ## Demo journey tasks (rebuild, lost with the previous workspace)
 - [ ] Persist donor availability locally.

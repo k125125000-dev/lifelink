@@ -28,15 +28,18 @@ class _LifeLinkAppState extends State<LifeLinkApp> {
   late final GoRouter _router = createLifeLinkRouter(
     initialLocation: widget.initialLocation,
     onLocaleChanged: (languageCode) {
+      _demoStore.setValue('language', languageCode);
       if (!mounted) return;
       setState(() => _locale = Locale(languageCode));
     },
     onThemeChanged: (themeMode) {
+      _demoStore.setValue('theme', themeMode.name);
       if (!mounted) return;
       setState(() => _themeMode = themeMode);
     },
     themeMode: _themeMode,
     onLargeSimpleChanged: (enabled) {
+      _demoStore.setValue('largeText', enabled);
       if (!mounted) return;
       setState(() => _largeSimpleMode = enabled);
     },
@@ -46,7 +49,20 @@ class _LifeLinkAppState extends State<LifeLinkApp> {
   @override
   void initState() {
     super.initState();
-    unawaited(_demoStore.load());
+    unawaited(_restoreDemoPreferences());
+  }
+
+  Future<void> _restoreDemoPreferences() async {
+    await _demoStore.load();
+    if (!mounted) return;
+    final theme = ThemeMode.values.where(
+      (mode) => mode.name == _demoStore.stringValue('theme'),
+    );
+    setState(() {
+      _locale = Locale(_demoStore.stringValue('language', fallback: 'en'));
+      _themeMode = theme.isEmpty ? ThemeMode.system : theme.first;
+      _largeSimpleMode = _demoStore.boolValue('largeText');
+    });
   }
 
   @override
