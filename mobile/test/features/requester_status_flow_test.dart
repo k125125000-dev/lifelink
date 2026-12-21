@@ -34,6 +34,7 @@ void main() {
     required Map<String, Object?> draft,
     Map<String, Object?>? request,
   }) async {
+    disableMotionForTest();
     SharedPreferences.setMockInitialValues({
       DemoStore.storageKey: jsonEncode({
         'requestDraft': draft,

@@ -140,7 +140,7 @@ NEXT STEP: Continue with R-12 Create series. R-11 My Requests is implemented fro
 
 ## Known issues
 - G-01–G-22 and D-01–D-20 code paths exist in the seed repository as WIP; no screen is design-reviewed or CI-green.
-- R-01 single-file `flutter analyze --no-pub` retry passed with no issues. After fixing the missing test import, the widget test timed out in `pumpAndSettle` while a perpetual animation was active; do not treat R-01 widget tests as verified or retry the timed-out test.
+- R-01 home tests now use bounded pumps; shared test helpers disable perpetual R-01/R-06 motion before the app is pumped and reset the test override after each test. `requester_home_test.dart` passes all five tests, and R-02–R-04 plus R-05–R-07 regression suites pass. `pumpAndSettle` has been removed from all tests. Targeted analyzer first timed out; the single retry reported one unused import, which was removed, but analysis was not rerun after that fix under the one-retry limit.
 - R-02–R-04 are implemented and routed from Batch 2B/6A; their analysis and requester-flow widget tests passed. R-04's attachment is a labelled local Demo sample; real file upload is not implemented.
 - R-05 is implemented from Batch 6A with local idempotent Demo submission, duplicate warning and offline outbox; its analysis and status-flow tests passed.
 - R-06 is implemented from Batch 6A with verification, more-info, rejection, cancellation and privacy-safe sample states; its analysis and status-flow tests passed.

@@ -13,6 +13,7 @@ import '../test_pump.dart';
 void main() {
   Future<void> prepare(WidgetTester tester, String route) async {
     SharedPreferences.setMockInitialValues({});
+    disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(LifeLinkApp(initialLocation: route));
@@ -67,9 +68,9 @@ void main() {
       await tester.ensureVisible(find.text('A+'));
       await tester.tap(find.text('A+'));
       await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-      await tester.pumpAndSettle();
+      await pumpBounded(tester);
       await tester.ensureVisible(find.text('Platelets'));
-      await tester.pumpAndSettle();
+      await pumpBounded(tester);
       await tester.tap(find.text('Platelets'));
       await pumpBounded(tester);
       await tester.ensureVisible(
@@ -119,9 +120,9 @@ void main() {
 
       final attachSample = find.text('Attach labelled sample document');
       await tester.drag(find.byType(ListView).first, const Offset(0, -500));
-      await tester.pumpAndSettle();
+      await pumpBounded(tester);
       await tester.ensureVisible(attachSample);
-      await tester.pumpAndSettle();
+      await pumpBounded(tester);
       await tester.tap(attachSample);
       await pumpBounded(tester);
       expect(find.text('Sample document attached'), findsWidgets);

@@ -2,17 +2,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
-import 'package:lifelink_mobile/features/requester/requester_home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test_pump.dart';
 
 void main() {
   Future<void> pumpHome(WidgetTester tester, {String state = 'success'}) async {
+    disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      LifeLinkApp(initialLocation: '/screen/R-01?state=$state'),
+      LifeLinkApp(
+        key: ValueKey(state),
+        initialLocation: '/screen/R-01?state=$state',
+      ),
     );
     await pumpBounded(tester);
   }
@@ -26,6 +29,11 @@ void main() {
     expect(find.text('I need blood'), findsWidgets);
     expect(find.text('Sample Hospital 1'), findsOneWidget);
     expect(find.text('Sample Hospital 2'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Open help centre'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Open help centre'), findsOneWidget);
   });
 
@@ -47,11 +55,13 @@ void main() {
 
     expect(find.text('Sample request limit reached'), findsOneWidget);
     expect(find.text('View my requests'), findsOneWidget);
-    final action = find.ancestor(
-      of: find.byTooltip('I need blood'),
-      matching: find.byType(InkWell),
+    final disabledAction = find.byWidgetPredicate(
+      (widget) =>
+          widget is Semantics &&
+          widget.properties.label == 'I need blood' &&
+          widget.properties.enabled == false,
     );
-    expect(tester.widget<InkWell>(action).onTap, isNull);
+    expect(disabledAction, findsOneWidget);
   });
 
   testWidgets(
@@ -74,16 +84,21 @@ void main() {
   testWidgets('FR-REQ-003 R-01 supports 200 percent text scale', (
     tester,
   ) async {
+    disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-        child: const LifeLinkApp(initialLocation: '/screen/R-01'),
-      ),
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
     );
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/R-01'));
     await pumpBounded(tester);
 
+    await tester.scrollUntilVisible(
+      find.text('Sample Hospital 1'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(tester.takeException(), isNull);
     expect(find.text('Sample Hospital 1'), findsOneWidget);
   });
