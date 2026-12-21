@@ -12,14 +12,14 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - Demo mode is a COMPLETE playable app with labelled sample data (Part 12.1); never leave screens empty or suppressed.
 
 ## Demo persistence plumbing
-- [~] Local DemoStore persists preferences, profile, inbox, drafts, reports, requests, donor history, campaign bookings and outbox; UI wiring remains incomplete. The app now restores and persists language, theme mode and large-text mode; widget verification passes.
+- [~] Local DemoStore persists preferences, profile, inbox, drafts, reports, requests, donor history, campaign bookings and outbox; UI wiring remains incomplete. The app now restores and persists language, theme mode, large-text mode, role, terms acceptance, notification preference and separate location choices; targeted widget verification passes.
 
 ## Demo journey tasks (rebuild, lost with the previous workspace)
 - [ ] Persist donor availability locally.
 - [ ] Donor home has a clearly labelled sample alert and campaign; play D-06 → D-07 → D-08 → D-09 → D-10 → D-11.
 - [ ] Persist editable local profile fields: date, gender and blood group.
 - [~] Label Demo OTP code 246810; accept it locally and send no real SMS. G-06 now shows the labelled code and advances only on the exact Demo code; invalid entries remain in place.
-- [ ] Route location setup according to the saved role.
+- [~] Route location setup according to the saved role. G-07 selection is stored and restored; G-10 saves separate coarse-area/live-location preferences and routes requester to R-01, donor/both to D-01, or an unset role back to G-07.
 - [~] Provide direct Demo entry points for donor and requester journeys. G-04 visibly labels Demo mode/sample data and offers separate donor D-06 and requester R-01 launches; selected Demo role is saved locally.
 - [ ] R-04 reads the saved requester draft.
 - [ ] Demo QR is a real locally signed, one-use token; 10-minute expiry, offline cache, refresh; labelled “simulate staff scan” leads to D-12 or D-13.

@@ -14,6 +14,10 @@ class DemoStore extends ChangeNotifier {
     'language': 'en',
     'theme': 'system',
     'largeText': false,
+    'role': '',
+    'termsAccepted': false,
+    'approximateLocation': false,
+    'liveLocationConsent': false,
     'profile': {
       'name': 'Sample donor',
       'birthYear': '1990',
@@ -26,7 +30,7 @@ class DemoStore extends ChangeNotifier {
     },
     'availability': false,
     'quietHours': true,
-    'notificationsEnabled': true,
+    'notificationsEnabled': false,
     'inbox': [
       {
         'id': 'sample-alert-01',

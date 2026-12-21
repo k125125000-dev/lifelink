@@ -37,6 +37,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
   int _slide = 0;
   String _language = 'en';
   String? _selectedRole;
+  bool _didRestoreRole = false;
   String _phone = '';
   String _otp = '';
   String? _phoneError;
@@ -63,6 +64,21 @@ class _GeneralScreenState extends State<GeneralScreen> {
   bool _analyticsConsent = false;
   bool _doNotContact = false;
   bool _reportSubmitted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didRestoreRole) return;
+    _didRestoreRole = true;
+    final store = DemoStoreScope.of(context);
+    final savedRole = store.stringValue('role');
+    if (const {'donor', 'requester', 'both'}.contains(savedRole)) {
+      _selectedRole = savedRole;
+    }
+    _notificationsEnabled = store.boolValue('notificationsEnabled');
+    _areaLocationEnabled = store.boolValue('approximateLocation');
+    _liveLocationEnabled = store.boolValue('liveLocationConsent');
+  }
 
   @override
   void dispose() {
@@ -620,11 +636,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
   );
 
   void _enterDemoRole(String role) {
-    final store = DemoStoreScope.of(context);
-    final profile = store.mapValue('profile')..['donorRole'] = role == 'donor';
-    store
-      ..setValue('role', role)
-      ..setMapValue('profile', profile);
+    _saveRole(role);
     context.go(
       role == 'donor'
           ? LLRoutePaths.donorJourney('D-06')
@@ -714,12 +726,24 @@ class _GeneralScreenState extends State<GeneralScreen> {
             label: _copy('Continue', 'جاری رکھیں'),
             onPressed: _selectedRole == null
                 ? null
-                : () => context.go(LLRoutePaths.mobileScreen('G-08')),
+                : () {
+                    _saveRole(_selectedRole!);
+                    context.go(LLRoutePaths.mobileScreen('G-08'));
+                  },
           ),
         ],
       ),
     ),
   );
+
+  void _saveRole(String role) {
+    final store = DemoStoreScope.of(context);
+    final profile = store.mapValue('profile')
+      ..['donorRole'] = role != 'requester';
+    store
+      ..setValue('role', role)
+      ..setMapValue('profile', profile);
+  }
 
   Widget _roleCard(String role, IconData icon, String title, String detail) {
     final selected = _selectedRole == role;
@@ -730,7 +754,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
       child: LLGlassCard(
         child: InkWell(
           borderRadius: BorderRadius.circular(LLRadii.card),
-          onTap: () => setState(() => _selectedRole = role),
+          onTap: () {
+            setState(() => _selectedRole = role);
+            _saveRole(role);
+          },
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: Row(
@@ -934,7 +961,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     'قبول کریں اور جاری رکھیں · ڈیمو',
                   ),
                   onPressed: _consentAtEnd
-                      ? () => context.go(LLRoutePaths.mobileScreen('G-09'))
+                      ? () {
+                          DemoStoreScope.of(
+                            context,
+                          ).setValue('termsAccepted', true);
+                          context.go(LLRoutePaths.mobileScreen('G-09'));
+                        }
                       : null,
                 ),
                 TextButton(
@@ -1001,6 +1033,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
+  void _saveNotificationsAndContinue() {
+    DemoStoreScope.of(
+      context,
+    ).setValue('notificationsEnabled', _notificationsEnabled);
+    context.go(LLRoutePaths.mobileScreen('G-10'));
+  }
+
   Widget _notificationPrimerScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
     body: SafeArea(
@@ -1065,14 +1104,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
           Text(
             _notificationsEnabled
                 ? _copy(
-                    'Alert preference saved for '
-                        'this Demo '
-                        'session. System permission is '
-                        'not '
-                        'connected.',
-                    'اس ڈیمو سیشن کے لیے الرٹ کی '
-                        'ترجیح محفوظ '
-                        'ہے۔ سسٹم اجازت منسلک نہیں۔',
+                    'Sample alert preference is saved locally. '
+                        'System permission is not connected.',
+                    'نمونہ الرٹ کی ترجیح مقامی طور پر محفوظ ہے۔ '
+                        'سسٹم اجازت منسلک نہیں۔',
                   )
                 : _copy(
                     'System notification permission '
@@ -1090,21 +1125,37 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 ? _copy('Alerts enabled · Demo', 'الرٹس فعال · ڈیمو')
                 : _copy('Allow alerts · Demo', 'الرٹس کی اجازت دیں · ڈیمو'),
             icon: Icons.notifications_active_outlined,
-            onPressed: () => setState(() => _notificationsEnabled = true),
+            onPressed: () {
+              setState(() => _notificationsEnabled = true);
+              DemoStoreScope.of(context).setValue('notificationsEnabled', true);
+            },
           ),
           const SizedBox(height: 8),
           _continueButton(
             label: _copy('Continue', 'جاری رکھیں'),
-            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-10')),
+            onPressed: _saveNotificationsAndContinue,
           ),
           TextButton(
-            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-10')),
+            onPressed: _saveNotificationsAndContinue,
             child: Text(_copy('Not now', 'ابھی نہیں')),
           ),
         ],
       ),
     ),
   );
+
+  void _finishLocationSetup() {
+    final store = DemoStoreScope.of(context)
+      ..setValue('approximateLocation', _areaLocationEnabled)
+      ..setValue('liveLocationConsent', _liveLocationEnabled);
+    final role = store.stringValue('role');
+    final destination = switch (role) {
+      'requester' => LLRoutePaths.mobileScreen('R-01'),
+      'donor' || 'both' => LLRoutePaths.donorJourney('D-01'),
+      _ => LLRoutePaths.mobileScreen('G-07'),
+    };
+    context.go(destination);
+  }
 
   Widget _locationPrimerScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
@@ -1154,8 +1205,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   'نقاط استعمال نہیں ہوتے۔',
             ),
             value: _areaLocationEnabled,
-            onChanged: (value) =>
-                setState(() => _areaLocationEnabled = value ?? false),
+            onChanged: (value) {
+              final enabled = value ?? false;
+              setState(() => _areaLocationEnabled = enabled);
+              DemoStoreScope.of(
+                context,
+              ).setValue('approximateLocation', enabled);
+            },
           ),
           const SizedBox(height: 8),
           LLConsentTile(
@@ -1176,8 +1232,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   'سفر کے دوران لاگو ہوتا ہے۔',
             ),
             value: _liveLocationEnabled,
-            onChanged: (value) =>
-                setState(() => _liveLocationEnabled = value ?? false),
+            onChanged: (value) {
+              final enabled = value ?? false;
+              setState(() => _liveLocationEnabled = enabled);
+              DemoStoreScope.of(
+                context,
+              ).setValue('liveLocationConsent', enabled);
+            },
           ),
           const SizedBox(height: 12),
           Text(
@@ -1199,10 +1260,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
           const SizedBox(height: 16),
           LLButton(
             label: _copy('Continue · Demo', 'جاری رکھیں · ڈیمو'),
-            onPressed: () => context.go(LLRoutePaths.donorJourney('D-01')),
+            onPressed: _finishLocationSetup,
           ),
           TextButton(
-            onPressed: () => context.go(LLRoutePaths.donorJourney('D-01')),
+            onPressed: _finishLocationSetup,
             child: Text(_copy('Skip location setup', 'مقام کی ترتیب چھوڑیں')),
           ),
         ],
