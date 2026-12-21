@@ -289,7 +289,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         child: Text(
           _c(
             'Sample alert. Distance and deadline are not available in '
-                'this preview. No requester or patient contact details are shown.',
+                'this preview. No requester or patient contact details '
+                'are shown.',
             'نمونہ الرٹ۔ اس پیش نظارہ میں فاصلہ اور آخری وقت دستیاب نہیں۔ '
                 'درخواست گزار یا مریض کی رابطہ معلومات نہیں دکھائی جاتیں۔',
           ),
@@ -803,7 +804,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             Text(
               _c(
                 'Medical thresholds and any re-eligibility date come from '
-                    'partner-bank configuration; none is assumed in this sample.',
+                    'partner-bank configuration; none is assumed in this '
+                    'sample.',
                 'طبی حدیں اور دوبارہ اہلیت کی تاریخ شراکت دار بینک کی ترتیب '
                     'سے آتی ہے؛ اس نمونے میں کوئی فرضی قدر نہیں لی گئی۔',
               ),

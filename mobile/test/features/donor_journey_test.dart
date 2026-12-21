@@ -27,6 +27,8 @@ void main() {
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-07'));
     await pumpBounded(tester);
 
+    await tester.ensureVisible(find.text('Review request'));
+    await pumpBounded(tester);
     await tester.tap(find.text('Review request'));
     await pumpBounded(tester);
     expect(
@@ -44,7 +46,15 @@ void main() {
       isNull,
     );
 
+    await tester.scrollUntilVisible(
+      find.text('I can travel to the sample centre'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
     await tester.tap(find.text('I can travel to the sample centre'));
+    await pumpBounded(tester);
+    await tester.ensureVisible(find.text('Accept request · Demo only'));
     await pumpBounded(tester);
     await tester.tap(find.text('Accept request · Demo only'));
     await pumpBounded(tester);
