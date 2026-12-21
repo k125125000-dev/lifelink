@@ -303,4 +303,155 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
 
   @override
   String get manualHospitalEntry => 'Enter hospital name manually';
+
+  @override
+  String get requestReviewTitle => 'Check and send';
+
+  @override
+  String get holdToSend => 'Hold to send request';
+
+  @override
+  String get holdToSendHint =>
+      'Keep pressed until the progress completes. Assistive activation sends the sample request.';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get sending => 'Sending…';
+
+  @override
+  String get requestQueued =>
+      'Saved locally. It will be sent when the device is back online.';
+
+  @override
+  String get verificationSteps =>
+      'Sample flow: the blood bank checks the request, then donor search may begin, and status updates appear here.';
+
+  @override
+  String get editRequest => 'Edit';
+
+  @override
+  String get verificationStatusTitle => 'Your request';
+
+  @override
+  String get verificationWaiting =>
+      'The sample blood bank is reviewing your request.';
+
+  @override
+  String get verificationDocumentPending =>
+      'Add the requisition before the sample bank can verify this request.';
+
+  @override
+  String get verificationMoreInfo =>
+      'Sample note: staff asks for a clearer requisition image.';
+
+  @override
+  String get verificationVerified =>
+      'Sample verified. Donor search may now begin.';
+
+  @override
+  String get verificationRejected =>
+      'Sample review could not verify the document. Reason: it is unreadable.';
+
+  @override
+  String get verificationPaused =>
+      'Wider search is paused until sample verification is complete.';
+
+  @override
+  String get verificationOverdue =>
+      'This sample review is taking longer than expected. No action is needed to resend.';
+
+  @override
+  String get verificationSlow =>
+      'Sample verification is taking a little longer. Do not send the request again.';
+
+  @override
+  String get verificationCancelled => 'This sample request is cancelled.';
+
+  @override
+  String get sampleReviewWindow =>
+      'Sample configuration only · review-time estimate is not a guarantee.';
+
+  @override
+  String get waitingLabel => 'Waiting';
+
+  @override
+  String get contactSampleBank => 'Contact sample blood bank';
+
+  @override
+  String get demoContactNotice =>
+      'Demo only: no call is placed and no real contact details are available.';
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get cancelRequestQuestion =>
+      'Cancel this sample request? The sample donor search will stop.';
+
+  @override
+  String get keepRequest => 'Keep request';
+
+  @override
+  String get confirmCancelRequest => 'Yes, cancel';
+
+  @override
+  String get seeStatusTimeline => 'See status timeline';
+
+  @override
+  String get liveSearchPrivacy =>
+      'Privacy: requester views never show individual donor positions. Any sample map uses a coarse, rounded location.';
+
+  @override
+  String get statusTimelineTitle => 'Request status';
+
+  @override
+  String get statusSubmitted => 'Submitted';
+
+  @override
+  String get statusVerified => 'Verified by sample staff';
+
+  @override
+  String get statusSearching => 'Searching for donors';
+
+  @override
+  String get statusDonorsAlerted => 'Sample donors alerted';
+
+  @override
+  String get statusAccepted => 'Donor accepted';
+
+  @override
+  String get statusOnTheWay => 'On the way';
+
+  @override
+  String get statusArrived => 'Arrived at sample centre';
+
+  @override
+  String get statusFulfilled => 'Fulfilled';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get currentStatus => 'Current status';
+
+  @override
+  String get simulateNextUpdate => 'Simulate next sample update';
+
+  @override
+  String get noDonorLocation => 'Individual donor locations are not shown.';
+
+  @override
+  String get statusSampleLabel => 'Demo status · Sample data';
+
+  @override
+  String get duplicateRequestWarning =>
+      'A similar sample request for this group and hospital was created recently. Check before sending again.';
+
+  @override
+  String get sendAnyway => 'Send anyway';
+
+  @override
+  String get contactLabel => 'Contact from requester profile';
 }

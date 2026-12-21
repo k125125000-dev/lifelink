@@ -302,4 +302,155 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
 
   @override
   String get manualHospitalEntry => 'ہسپتال کا نام خود درج کریں';
+
+  @override
+  String get requestReviewTitle => 'دیکھیں اور بھیجیں';
+
+  @override
+  String get holdToSend => 'درخواست بھیجنے کے لیے دبائے رکھیں';
+
+  @override
+  String get holdToSendHint =>
+      'پیش رفت مکمل ہونے تک دبائے رکھیں۔ معاون ٹیکنالوجی سے فعال کرنے پر نمونہ درخواست بھیجی جائے گی۔';
+
+  @override
+  String get sendRequest => 'درخواست بھیجیں';
+
+  @override
+  String get sending => 'بھیجی جا رہی ہے…';
+
+  @override
+  String get requestQueued =>
+      'مقامی طور پر محفوظ۔ ڈیوائس آن لائن ہونے پر بھیجی جائے گی۔';
+
+  @override
+  String get verificationSteps =>
+      'نمونہ عمل: بلڈ بینک درخواست دیکھے گا، پھر عطیہ دہندگان کی تلاش شروع ہو سکتی ہے اور یہاں حالت کی تازہ کاری دکھائی جائے گی۔';
+
+  @override
+  String get editRequest => 'ترمیم';
+
+  @override
+  String get verificationStatusTitle => 'آپ کی درخواست';
+
+  @override
+  String get verificationWaiting => 'نمونہ بلڈ بینک آپ کی درخواست دیکھ رہا ہے۔';
+
+  @override
+  String get verificationDocumentPending =>
+      'نمونہ بینک کی تصدیق سے پہلے خون کی پرچی شامل کریں۔';
+
+  @override
+  String get verificationMoreInfo =>
+      'نمونہ نوٹ: عملہ پرچی کی زیادہ واضح تصویر مانگتا ہے۔';
+
+  @override
+  String get verificationVerified =>
+      'نمونہ تصدیق مکمل۔ اب عطیہ دہندگان کی تلاش شروع ہو سکتی ہے۔';
+
+  @override
+  String get verificationRejected =>
+      'نمونہ جائزے میں دستاویز کی تصدیق نہیں ہو سکی۔ وجہ: یہ پڑھی نہیں جا سکتی۔';
+
+  @override
+  String get verificationPaused =>
+      'نمونہ تصدیق مکمل ہونے تک وسیع تلاش رکی ہوئی ہے۔';
+
+  @override
+  String get verificationOverdue =>
+      'نمونہ جائزے میں توقع سے زیادہ وقت لگ رہا ہے۔ دوبارہ بھیجنے کی ضرورت نہیں۔';
+
+  @override
+  String get verificationSlow =>
+      'نمونہ تصدیق میں کچھ زیادہ وقت لگ رہا ہے۔ درخواست دوبارہ نہ بھیجیں۔';
+
+  @override
+  String get verificationCancelled => 'یہ نمونہ درخواست منسوخ ہے۔';
+
+  @override
+  String get sampleReviewWindow =>
+      'صرف نمونہ ترتیب · جائزے کا وقت ضمانت نہیں ہے۔';
+
+  @override
+  String get waitingLabel => 'انتظار';
+
+  @override
+  String get contactSampleBank => 'نمونہ بلڈ بینک سے رابطہ';
+
+  @override
+  String get demoContactNotice =>
+      'صرف ڈیمو: کوئی کال نہیں کی جاتی اور اصل رابطے کی تفصیل دستیاب نہیں۔';
+
+  @override
+  String get cancelRequest => 'درخواست منسوخ کریں';
+
+  @override
+  String get cancelRequestQuestion =>
+      'یہ نمونہ درخواست منسوخ کریں؟ نمونہ عطیہ دہندہ تلاش رک جائے گی۔';
+
+  @override
+  String get keepRequest => 'درخواست جاری رکھیں';
+
+  @override
+  String get confirmCancelRequest => 'ہاں، منسوخ کریں';
+
+  @override
+  String get seeStatusTimeline => 'حالت کی ٹائم لائن دیکھیں';
+
+  @override
+  String get liveSearchPrivacy =>
+      'رازداری: درخواست گزار کو کسی انفرادی عطیہ دہندہ کا مقام نہیں دکھایا جاتا۔ نمونہ نقشے میں صرف گول کیا ہوا عمومی مقام ہے۔';
+
+  @override
+  String get statusTimelineTitle => 'درخواست کی حالت';
+
+  @override
+  String get statusSubmitted => 'جمع کرائی گئی';
+
+  @override
+  String get statusVerified => 'نمونہ عملے سے تصدیق';
+
+  @override
+  String get statusSearching => 'عطیہ دہندگان کی تلاش';
+
+  @override
+  String get statusDonorsAlerted => 'نمونہ عطیہ دہندگان کو اطلاع';
+
+  @override
+  String get statusAccepted => 'عطیہ دہندہ نے قبول کیا';
+
+  @override
+  String get statusOnTheWay => 'راستے میں';
+
+  @override
+  String get statusArrived => 'نمونہ مرکز پہنچ گئے';
+
+  @override
+  String get statusFulfilled => 'مکمل';
+
+  @override
+  String get statusCancelled => 'منسوخ';
+
+  @override
+  String get currentStatus => 'موجودہ حالت';
+
+  @override
+  String get simulateNextUpdate => 'اگلی نمونہ تازہ کاری دکھائیں';
+
+  @override
+  String get noDonorLocation =>
+      'انفرادی عطیہ دہندگان کے مقامات نہیں دکھائے جاتے۔';
+
+  @override
+  String get statusSampleLabel => 'ڈیمو حالت · نمونہ معلومات';
+
+  @override
+  String get duplicateRequestWarning =>
+      'اسی گروپ اور ہسپتال کے لیے ایسی ہی نمونہ درخواست حال ہی میں بنی ہے۔ دوبارہ بھیجنے سے پہلے جانچ لیں۔';
+
+  @override
+  String get sendAnyway => 'پھر بھی بھیجیں';
+
+  @override
+  String get contactLabel => 'درخواست گزار کے پروفائل کا رابطہ';
 }

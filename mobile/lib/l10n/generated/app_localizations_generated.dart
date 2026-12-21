@@ -661,6 +661,276 @@ abstract class AppLocalizationsGenerated {
   /// In en, this message translates to:
   /// **'Enter hospital name manually'**
   String get manualHospitalEntry;
+
+  /// No description provided for @requestReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and send'**
+  String get requestReviewTitle;
+
+  /// No description provided for @holdToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to send request'**
+  String get holdToSend;
+
+  /// No description provided for @holdToSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep pressed until the progress completes. Assistive activation sends the sample request.'**
+  String get holdToSendHint;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sending;
+
+  /// No description provided for @requestQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved locally. It will be sent when the device is back online.'**
+  String get requestQueued;
+
+  /// No description provided for @verificationSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample flow: the blood bank checks the request, then donor search may begin, and status updates appear here.'**
+  String get verificationSteps;
+
+  /// No description provided for @editRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editRequest;
+
+  /// No description provided for @verificationStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request'**
+  String get verificationStatusTitle;
+
+  /// No description provided for @verificationWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample blood bank is reviewing your request.'**
+  String get verificationWaiting;
+
+  /// No description provided for @verificationDocumentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the requisition before the sample bank can verify this request.'**
+  String get verificationDocumentPending;
+
+  /// No description provided for @verificationMoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample note: staff asks for a clearer requisition image.'**
+  String get verificationMoreInfo;
+
+  /// No description provided for @verificationVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample verified. Donor search may now begin.'**
+  String get verificationVerified;
+
+  /// No description provided for @verificationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample review could not verify the document. Reason: it is unreadable.'**
+  String get verificationRejected;
+
+  /// No description provided for @verificationPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Wider search is paused until sample verification is complete.'**
+  String get verificationPaused;
+
+  /// No description provided for @verificationOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'This sample review is taking longer than expected. No action is needed to resend.'**
+  String get verificationOverdue;
+
+  /// No description provided for @verificationSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample verification is taking a little longer. Do not send the request again.'**
+  String get verificationSlow;
+
+  /// No description provided for @verificationCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This sample request is cancelled.'**
+  String get verificationCancelled;
+
+  /// No description provided for @sampleReviewWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample configuration only · review-time estimate is not a guarantee.'**
+  String get sampleReviewWindow;
+
+  /// No description provided for @waitingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get waitingLabel;
+
+  /// No description provided for @contactSampleBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact sample blood bank'**
+  String get contactSampleBank;
+
+  /// No description provided for @demoContactNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only: no call is placed and no real contact details are available.'**
+  String get demoContactNotice;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequest;
+
+  /// No description provided for @cancelRequestQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this sample request? The sample donor search will stop.'**
+  String get cancelRequestQuestion;
+
+  /// No description provided for @keepRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request'**
+  String get keepRequest;
+
+  /// No description provided for @confirmCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel'**
+  String get confirmCancelRequest;
+
+  /// No description provided for @seeStatusTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'See status timeline'**
+  String get seeStatusTimeline;
+
+  /// No description provided for @liveSearchPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy: requester views never show individual donor positions. Any sample map uses a coarse, rounded location.'**
+  String get liveSearchPrivacy;
+
+  /// No description provided for @statusTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request status'**
+  String get statusTimelineTitle;
+
+  /// No description provided for @statusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get statusSubmitted;
+
+  /// No description provided for @statusVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by sample staff'**
+  String get statusVerified;
+
+  /// No description provided for @statusSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for donors'**
+  String get statusSearching;
+
+  /// No description provided for @statusDonorsAlerted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample donors alerted'**
+  String get statusDonorsAlerted;
+
+  /// No description provided for @statusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Donor accepted'**
+  String get statusAccepted;
+
+  /// No description provided for @statusOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get statusOnTheWay;
+
+  /// No description provided for @statusArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at sample centre'**
+  String get statusArrived;
+
+  /// No description provided for @statusFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Fulfilled'**
+  String get statusFulfilled;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @currentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Current status'**
+  String get currentStatus;
+
+  /// No description provided for @simulateNextUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate next sample update'**
+  String get simulateNextUpdate;
+
+  /// No description provided for @noDonorLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual donor locations are not shown.'**
+  String get noDonorLocation;
+
+  /// No description provided for @statusSampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo status · Sample data'**
+  String get statusSampleLabel;
+
+  /// No description provided for @duplicateRequestWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar sample request for this group and hospital was created recently. Check before sending again.'**
+  String get duplicateRequestWarning;
+
+  /// No description provided for @sendAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get sendAnyway;
+
+  /// No description provided for @contactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact from requester profile'**
+  String get contactLabel;
 }
 
 class _AppLocalizationsGeneratedDelegate
