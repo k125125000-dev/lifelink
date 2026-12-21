@@ -458,6 +458,120 @@ abstract class AppLocalizationsGenerated {
   /// **'Try again'**
   String get activityTryAgain;
 
+  /// No description provided for @seriesCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a series'**
+  String get seriesCreateTitle;
+
+  /// No description provided for @seriesCreateIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a recurring request. Each occurrence remains separately tracked.'**
+  String get seriesCreateIntro;
+
+  /// No description provided for @seriesIntervalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every (days)'**
+  String get seriesIntervalDays;
+
+  /// No description provided for @seriesOccurrencesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of occurrences'**
+  String get seriesOccurrencesCount;
+
+  /// No description provided for @seriesFirstOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'First occurrence'**
+  String get seriesFirstOccurrence;
+
+  /// No description provided for @seriesChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future date'**
+  String get seriesChooseDate;
+
+  /// No description provided for @seriesSampleDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach labelled sample supporting document'**
+  String get seriesSampleDocument;
+
+  /// No description provided for @seriesDocumentPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only. No real file is uploaded or shared.'**
+  String get seriesDocumentPrivacy;
+
+  /// No description provided for @seriesApprovalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample staff approval is required once. If approved, it is valid for six months.'**
+  String get seriesApprovalNote;
+
+  /// No description provided for @seriesOfflineLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · this sample series is saved only on this device.'**
+  String get seriesOfflineLocal;
+
+  /// No description provided for @seriesErrorLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample series could not be prepared. Nothing was sent.'**
+  String get seriesErrorLocal;
+
+  /// No description provided for @seriesSavedPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample series saved locally; approval is pending.'**
+  String get seriesSavedPending;
+
+  /// No description provided for @seriesOpenDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'View series details'**
+  String get seriesOpenDetail;
+
+  /// No description provided for @seriesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save sample series'**
+  String get seriesSave;
+
+  /// No description provided for @seriesUnitsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 10 units.'**
+  String get seriesUnitsError;
+
+  /// No description provided for @seriesIntervalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an interval of at least one day.'**
+  String get seriesIntervalError;
+
+  /// No description provided for @seriesCountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose between 1 and 52 occurrences.'**
+  String get seriesCountError;
+
+  /// No description provided for @seriesDateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future first occurrence date.'**
+  String get seriesDateError;
+
+  /// No description provided for @seriesDocumentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the labelled sample supporting document first.'**
+  String get seriesDocumentError;
+
   /// No description provided for @needBloodTitle.
   ///
   /// In en, this message translates to:

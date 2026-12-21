@@ -13,7 +13,7 @@
 - Batch 9 is absent from the visible `selected final UI/` listing; self-design G-20, G-21, G-22 and push-notification cards from the Design Bible and document each implemented screen here.
 - Batch 6B is absent from the visible listing; use Part 8 and remaining available references, then design any uncovered screens in the Design Bible language. R-07 status timeline is self-designed from SRS §7.3; review against Batch 6B if it becomes available.
 - R-11 source check: `Batch 2B _ALL.zip` is present in Drive and includes the Activity hub spec, English/Urdu mockups, state strip and Active/Closed requester examples. R-11 is implemented against that reference, not self-designed; replace it only if a later uploaded design supersedes Batch 2B.
-- R-12 Create series: Batch 6B is unavailable. Use SRS FR-SCH-001/002 and the Design Bible to self-design the interval/count/document/approval experience; rebuild if Batch 6B is later uploaded.
+- R-12 Create series: Batch 6B remains unavailable; the screen is self-designed from SRS FR-SCH-001/002 and the Design Bible (interval, count cap 52, future first occurrence, local sample supporting-document label, pending one-time staff approval with six-month approval validity). Rebuild from the batch design if Batch 6B is later uploaded.
 - R-13 Series detail: Batch 9 is unavailable. Self-design from SRS FR-SCH requirements and the Design Bible; rebuild if Batch 9 is later uploaded.
 - R-14 Cancel confirmation: Batch 9 is unavailable. Self-design from SRS cancellation/state-transition requirements and the Design Bible; rebuild if Batch 9 is later uploaded.
 - R-15 Blood bank stock: Batch 9 is unavailable. Self-design from SRS inventory/privacy rules and the Design Bible; rebuild if Batch 9 is later uploaded.

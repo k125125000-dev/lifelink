@@ -1,4 +1,4 @@
-NEXT STEP: Continue with R-12 Create series. R-11 My Requests is implemented from the available Batch 2B Activity design; Batch 6B and Batch 9 are unavailable.
+NEXT STEP: Continue with R-13 Series detail. R-12 is self-designed from FR-SCH-001/002 and the Design Bible because Batch 6B is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -87,7 +87,7 @@ NEXT STEP: Continue with R-12 Create series. R-11 My Requests is implemented fro
 - [~] R-09 Donor contact card
 - [~] R-10 Closure and feedback
 - [~] R-11 My requests (Activity hub)
-- [ ] R-12 Create series
+- [~] R-12 Create series
 - [ ] R-13 Series detail
 - [ ] R-14 Cancel confirmation
 - [ ] R-15 Blood bank stock
@@ -147,6 +147,7 @@ NEXT STEP: Continue with R-12 Create series. R-11 My Requests is implemented fro
 - R-07 is self-designed from SRS §7.3 because Batch 6B was absent; it implements the submitted→verified→searching→alerted→accepted→on-the-way→arrived→fulfilled Demo timeline. Analysis and status-flow tests passed.
 - R-08–R-10 are implemented from the Design Bible/SRS and routed from R-07. R-08 has a schematic sample map, clearly labelled sample partner-bank stock and simulated alert/donor counts, sample ETA, and a persisted consent toggle that gates a ~100 m rounded donor marker until acceptance plus consent. R-09 shows only a sample donor profile for accepted/on-the-way/arrived open requests, hides it after cancellation, and has no real calling/messaging. R-10 saves one local outcome once, with optional private 1–5 rating/feedback, and never queues feedback for public or backend delivery. No live location, stock, contact, or donor assertion is made. Targeted analysis found no issues; five new R-08–R-10 widget tests and six R-05–R-07 regression tests passed.
 - R-11 follows the available Batch 2B Activity hub design: Donations/Requests primary segmented tabs, Active/Closed requester filters, status pills and unit progress, sample request cards, bottom navigation, and empty/loading/error/offline states. It reads saved local requests, links active cards to R-07, and offers request creation from the empty state. English/Urdu ARB strings, RTL flow, theme surfaces, responsive text, reduced-motion segment transitions and semantics are included. Three R-11 widget tests passed. Targeted analyzer was run with one retry; the retry reported a single line-length info, fixed immediately afterward; no third run was made per the one-retry limit (so final analyzer status is not confirmed).
+- R-12 is a locally persisted, Demo-labelled recurring-series form. It validates units and the SRS 1–52 occurrence cap, requires a future first date and a labelled local sample supporting-document flag, builds the dated occurrence list, and leaves one-time staff approval pending. English/Urdu strings, loading/error/offline/validation/saved states, accessible fields, responsive layout and design tokens are used. The two R-12 widget tests pass and targeted analyzer reports no issues.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.

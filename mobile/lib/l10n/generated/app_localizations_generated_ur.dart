@@ -196,6 +196,70 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
   String get activityTryAgain => 'دوبارہ کوشش کریں';
 
   @override
+  String get seriesCreateTitle => 'سلسلہ بنائیں';
+
+  @override
+  String get seriesCreateIntro =>
+      'بار بار آنے والی درخواست ترتیب دیں۔ ہر موقع کا الگ ریکارڈ ہوگا۔';
+
+  @override
+  String get seriesIntervalDays => 'ہر (دن)';
+
+  @override
+  String get seriesOccurrencesCount => 'مواقع کی تعداد';
+
+  @override
+  String get seriesFirstOccurrence => 'پہلا موقع';
+
+  @override
+  String get seriesChooseDate => 'مستقبل کی تاریخ منتخب کریں';
+
+  @override
+  String get seriesSampleDocument => 'لیبل شدہ نمونہ معاون دستاویز منسلک کریں';
+
+  @override
+  String get seriesDocumentPrivacy =>
+      'صرف ڈیمو۔ کوئی حقیقی فائل اپ لوڈ یا شیئر نہیں ہوتی۔';
+
+  @override
+  String get seriesApprovalNote =>
+      'نمونہ عملے کی منظوری ایک بار درکار ہے۔ منظوری ملنے پر چھ ماہ کے لیے مؤثر ہوگی۔';
+
+  @override
+  String get seriesOfflineLocal =>
+      'آف لائن · یہ نمونہ سلسلہ صرف اسی ڈیوائس پر محفوظ ہے۔';
+
+  @override
+  String get seriesErrorLocal =>
+      'نمونہ سلسلہ تیار نہیں ہو سکا۔ کچھ بھی نہیں بھیجا گیا۔';
+
+  @override
+  String get seriesSavedPending =>
+      'نمونہ سلسلہ مقامی طور پر محفوظ ہے؛ منظوری زیرِ انتظار ہے۔';
+
+  @override
+  String get seriesOpenDetail => 'سلسلے کی تفصیل دیکھیں';
+
+  @override
+  String get seriesSave => 'نمونہ سلسلہ محفوظ کریں';
+
+  @override
+  String get seriesUnitsError => '1 سے 10 یونٹ درج کریں۔';
+
+  @override
+  String get seriesIntervalError => 'کم از کم ایک دن کا وقفہ درج کریں۔';
+
+  @override
+  String get seriesCountError => '1 سے 52 مواقع منتخب کریں۔';
+
+  @override
+  String get seriesDateError => 'پہلے موقع کے لیے مستقبل کی تاریخ منتخب کریں۔';
+
+  @override
+  String get seriesDocumentError =>
+      'پہلے لیبل شدہ نمونہ معاون دستاویز منسلک کریں۔';
+
+  @override
   String get needBloodTitle => 'خون چاہیے';
 
   @override

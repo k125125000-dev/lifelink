@@ -198,6 +198,71 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
   String get activityTryAgain => 'Try again';
 
   @override
+  String get seriesCreateTitle => 'Create a series';
+
+  @override
+  String get seriesCreateIntro =>
+      'Set up a recurring request. Each occurrence remains separately tracked.';
+
+  @override
+  String get seriesIntervalDays => 'Every (days)';
+
+  @override
+  String get seriesOccurrencesCount => 'Number of occurrences';
+
+  @override
+  String get seriesFirstOccurrence => 'First occurrence';
+
+  @override
+  String get seriesChooseDate => 'Choose a future date';
+
+  @override
+  String get seriesSampleDocument =>
+      'Attach labelled sample supporting document';
+
+  @override
+  String get seriesDocumentPrivacy =>
+      'Demo only. No real file is uploaded or shared.';
+
+  @override
+  String get seriesApprovalNote =>
+      'Sample staff approval is required once. If approved, it is valid for six months.';
+
+  @override
+  String get seriesOfflineLocal =>
+      'Offline · this sample series is saved only on this device.';
+
+  @override
+  String get seriesErrorLocal =>
+      'The sample series could not be prepared. Nothing was sent.';
+
+  @override
+  String get seriesSavedPending =>
+      'Sample series saved locally; approval is pending.';
+
+  @override
+  String get seriesOpenDetail => 'View series details';
+
+  @override
+  String get seriesSave => 'Save sample series';
+
+  @override
+  String get seriesUnitsError => 'Enter 1 to 10 units.';
+
+  @override
+  String get seriesIntervalError => 'Enter an interval of at least one day.';
+
+  @override
+  String get seriesCountError => 'Choose between 1 and 52 occurrences.';
+
+  @override
+  String get seriesDateError => 'Choose a future first occurrence date.';
+
+  @override
+  String get seriesDocumentError =>
+      'Attach the labelled sample supporting document first.';
+
+  @override
   String get needBloodTitle => 'Need blood';
 
   @override
