@@ -1418,6 +1418,53 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
+  Widget _inboxFilterButton(
+    MapEntry<String, String> entry, {
+    required bool compact,
+  }) {
+    final selected = _inboxFilter == entry.key;
+    final reduceMotion = LLMotionPreferences.shouldDisableAnimations(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: entry.value,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(LLRadii.pill),
+        onTap: () => setState(() => _inboxFilter = entry.key),
+        child: AnimatedContainer(
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 12 : 6,
+            vertical: 9,
+          ),
+          decoration: BoxDecoration(
+            color: selected
+                ? LLColors.pureWhite
+                : compact
+                ? LLColors.pureWhite.withValues(alpha: .12)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(LLRadii.pill),
+            border: compact
+                ? Border.all(color: LLColors.pureWhite.withValues(alpha: .3))
+                : null,
+          ),
+          child: Text(
+            entry.value,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: selected ? LLColors.deepShadow : LLColors.pureWhite,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _markInboxRead({String? id}) {
     final store = DemoStoreScope.of(context);
     final inbox = store.listValue('inbox').map((item) {
@@ -1436,6 +1483,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
       return item['type'] == _inboxFilter;
     }).toList();
     final urgentMessages = _inboxFilter == 'urgent';
+    final filterLabels = <String, String>{
+      'all': _copy('All', 'تمام'),
+      'urgent': _copy('Urgent', 'فوری'),
+      'updates': _copy('Updates', 'اپ ڈیٹس'),
+    };
 
     return Scaffold(
       body: SafeArea(
@@ -1486,10 +1538,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       ),
                     ],
                   ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
+                  if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
                           liveRegion: true,
                           child: Text(
                             _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
@@ -1497,30 +1550,76 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                 ?.copyWith(color: LLColors.pureWhite),
                           ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: unread == 0 ? null : _markInboxRead,
-                        child: Text(
-                          _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
-                          style: const TextStyle(
-                            color: LLColors.pureWhite,
-                            decoration: TextDecoration.underline,
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            onPressed: unread == 0 ? null : _markInboxRead,
+                            child: Text(
+                              _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
+                              style: const TextStyle(
+                                color: LLColors.pureWhite,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: LLColors.pureWhite),
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: unread == 0 ? null : _markInboxRead,
+                          child: Text(
+                            _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
+                            style: const TextStyle(
+                              color: LLColors.pureWhite,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 12),
-                  LLSegmented(
-                    values: const ['All', 'Urgent', 'Updates'],
-                    selected: switch (_inboxFilter) {
-                      'all' => 'All',
-                      'updates' => 'Updates',
-                      _ => 'Urgent',
-                    },
-                    onChanged: (value) =>
-                        setState(() => _inboxFilter = value.toLowerCase()),
-                  ),
+                  if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final entry in filterLabels.entries)
+                          _inboxFilterButton(entry, compact: true),
+                      ],
+                    )
+                  else
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: LLColors.pureWhite.withValues(alpha: .12),
+                        borderRadius: BorderRadius.circular(LLRadii.pill),
+                        border: Border.all(
+                          color: LLColors.pureWhite.withValues(alpha: .24),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          for (final entry in filterLabels.entries)
+                            Expanded(
+                              child: _inboxFilterButton(entry, compact: false),
+                            ),
+                        ],
+                      ),
+                    ),
                   const SizedBox(height: 6),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -1628,6 +1727,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
         ) !=
         'requester';
     final historyCount = store.listValue('donorHistory').length;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final medallionSize = (142 + (textScale - 1).clamp(0, 1) * 70).toDouble();
     final initials = name
         .trim()
         .split(RegExp(r'\s+'))
@@ -1667,8 +1768,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       'نمونہ عطیہ دہندہ پروفائل',
                     ),
                     child: Container(
-                      width: 142,
-                      height: 142,
+                      width: medallionSize,
+                      height: medallionSize,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: const RadialGradient(
