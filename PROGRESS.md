@@ -1,4 +1,4 @@
-NEXT STEP: Continue the visual rebuild in Part 8 batch order from the Drive originals, starting with the next unfinished Batch 2A/2B units. LLBottomNav and D-06 have now been rebuilt against the Batch 2A reference; Demo journey logic stays wired. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Continue remaining visual rebuilds in Part 8 order after the R-04/restart persistence and visual-proof units: Batch 2B D-15, compare R-02 with Batch 2B, then Batch 3A. LLBottomNav and D-06 match Batch 2A; R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -21,10 +21,10 @@ NEXT STEP: Continue the visual rebuild in Part 8 batch order from the Drive orig
 - [~] Label Demo OTP code 246810; accept it locally and send no real SMS. G-05 now routes to G-06, which shows the labelled code and advances only on an exact match; no bypass, resend claim, or unsupported expiry/rate numbers are presented.
 - [~] Route location setup according to the saved role. G-07 selection is stored and restored; G-10 saves separate coarse-area/live-location preferences and routes requester to R-01, donor/both to D-01, or an unset role back to G-07.
 - [~] Provide direct Demo entry points for donor and requester journeys. G-04 visibly labels Demo mode/sample data and offers separate donor D-06 and requester R-01 launches; selected Demo role is saved locally.
-- [ ] R-04 reads the saved requester draft.
+- [~] R-04 reads the saved requester draft on entry; a widget test seeds a persisted requester draft, navigates into R-04, and verifies group/component/units/hospital summary.
 - [~] Request submissions are visible as D-06 sample alerts and donor acceptance updates the shared requester record; live requester timeline/map/contact integration tests remain pending.
 - [~] Demo QR is a locally HMAC-signed, one-use token with 10-minute expiry, local offline cache, refresh, expired state and a depleting final-minute border. The Demo-labelled simulated staff scan updates the shared request to arrived and presents Donated/Deferred choices.
-- [~] Persist language, theme, large-text mode, donor availability, quiet hours, report drafts/reports, and the locally wired request drafts/profile preferences through DemoStore. More form draft and notification-state coverage remains.
+- [~] Persist language, theme, large-text mode, donor availability, quiet hours, inbox read state, notification preference, report/request drafts and profile preferences through DemoStore. A restart-style widget test rebuilds LifeLinkApp and verifies notification preference, inbox read state, requester/report drafts and the restored report field; other form-specific draft variants remain to be covered.
 - [~] Inbox and profile show labelled sample content; verify remaining notification preference states and profile fields during the relevant rebuild batches.
 - [~] G-19 creates a local report visible in G-20; report submission is local-only and G-20 no longer invents review outcomes.
 - [~] G-22 probes network reachability and displays offline/online/checking plus persisted queued actions; Demo remains explicitly local and does not sync to a live backend.

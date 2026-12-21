@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
@@ -101,6 +102,30 @@ void main() {
       expect(store.mapValue('requestDraft')['hospital'], 'Sample Hospital 1');
     },
   );
+
+  testWidgets('R-04 reads the saved requester draft', (tester) async {
+    await prepare(tester, '/screen/R-02');
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(NeedBloodScreen)),
+    );
+    await (store..setMapValue('requestDraft', {
+          'bloodGroup': 'B+',
+          'component': 'whole_blood',
+          'units': 2,
+          'hospital': 'Sample Hospital 2',
+          'documentAttached': false,
+        }))
+        .flush();
+    GoRouter.of(
+      tester.element(find.byType(NeedBloodScreen)),
+    ).go('/screen/R-04');
+    await pumpBounded(tester);
+
+    expect(find.byType(RequisitionUploadScreen), findsOneWidget);
+    expect(find.textContaining('B+ · Whole blood · 2 Units'), findsOneWidget);
+    expect(find.text('Sample Hospital 2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'R-04 clearly labels local sample attachment and privacy boundary',
