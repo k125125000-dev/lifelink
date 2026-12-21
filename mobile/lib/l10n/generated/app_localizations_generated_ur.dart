@@ -260,6 +260,83 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
       'پہلے لیبل شدہ نمونہ معاون دستاویز منسلک کریں۔';
 
   @override
+  String get seriesDetailTitle => 'سلسلے کی تفصیل';
+
+  @override
+  String get seriesDetailError => 'نمونہ سلسلے کی تفصیل لوڈ نہیں ہو سکی۔';
+
+  @override
+  String get seriesNoSeriesTitle => 'کوئی سلسلہ منتخب نہیں';
+
+  @override
+  String get seriesNoSeriesBody =>
+      'بار بار آنے والی نمونہ درخواست بنائیں تاکہ مواقع یہاں دیکھ سکیں۔';
+
+  @override
+  String get seriesStarts7DayNote =>
+      'لائیو تلاش ہر موقع سے سات دن پہلے شروع ہونے کے لیے مقرر ہے۔ ڈیمو تلاش شروع نہیں کرتا۔';
+
+  @override
+  String get seriesOccurrencesHeading => 'مواقع';
+
+  @override
+  String get seriesEvery => 'ہر';
+
+  @override
+  String get seriesDays => 'دن';
+
+  @override
+  String get seriesOccurrencesShort => 'مواقع';
+
+  @override
+  String get seriesApprovalPending => 'نمونہ عملے کی منظوری زیرِ انتظار';
+
+  @override
+  String get seriesApprovalApproved => 'نمونہ عملے کی منظوری درج ہوئی';
+
+  @override
+  String get seriesApprovalValidUntil => 'نمونہ منظوری مؤثر ہے تا';
+
+  @override
+  String get seriesOccurrence => 'موقع';
+
+  @override
+  String get seriesOccurrenceScheduled => 'طے شدہ';
+
+  @override
+  String get seriesOccurrenceCancelled => 'منسوخ';
+
+  @override
+  String get seriesDonorCommitments => 'نمونہ عطیہ دہندگان کے وعدے';
+
+  @override
+  String get seriesSampleDonorNote =>
+      'صرف ڈیمو · کسی حقیقی عطیہ دہندہ سے رابطہ نہیں ہوتا۔';
+
+  @override
+  String get seriesOccurrenceActionNote =>
+      'صرف یہ موقع تبدیل ہوگا۔ سلسلے کی باقی تاریخیں برقرار رہیں گی۔';
+
+  @override
+  String get seriesRescheduleOccurrence => 'اس موقع کا وقت بدلیں';
+
+  @override
+  String get seriesCancelOccurrence => 'صرف اس موقع کو منسوخ کریں';
+
+  @override
+  String get seriesCancelConfirmTitle => 'یہ موقع منسوخ کریں؟';
+
+  @override
+  String get seriesCancelConfirmBody =>
+      'صرف یہ تاریخ منسوخ ہوگی؛ سلسلہ اور باقی مواقع برقرار رہیں گے۔';
+
+  @override
+  String get seriesKeepSeries => 'موقع برقرار رکھیں';
+
+  @override
+  String get seriesConfirmCancelOccurrence => 'موقع منسوخ کریں';
+
+  @override
   String get needBloodTitle => 'خون چاہیے';
 
   @override

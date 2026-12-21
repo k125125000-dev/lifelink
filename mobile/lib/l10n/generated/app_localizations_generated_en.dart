@@ -263,6 +263,83 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
       'Attach the labelled sample supporting document first.';
 
   @override
+  String get seriesDetailTitle => 'Series details';
+
+  @override
+  String get seriesDetailError => 'Sample series details could not be loaded.';
+
+  @override
+  String get seriesNoSeriesTitle => 'No series selected';
+
+  @override
+  String get seriesNoSeriesBody =>
+      'Create a recurring sample request to see its occurrences here.';
+
+  @override
+  String get seriesStarts7DayNote =>
+      'Live search is scheduled to start seven days before each occurrence. Demo does not start a search.';
+
+  @override
+  String get seriesOccurrencesHeading => 'Occurrences';
+
+  @override
+  String get seriesEvery => 'Every';
+
+  @override
+  String get seriesDays => 'days';
+
+  @override
+  String get seriesOccurrencesShort => 'occurrences';
+
+  @override
+  String get seriesApprovalPending => 'Pending sample staff approval';
+
+  @override
+  String get seriesApprovalApproved => 'Sample staff approval recorded';
+
+  @override
+  String get seriesApprovalValidUntil => 'Sample approval valid until';
+
+  @override
+  String get seriesOccurrence => 'Occurrence';
+
+  @override
+  String get seriesOccurrenceScheduled => 'Scheduled';
+
+  @override
+  String get seriesOccurrenceCancelled => 'Cancelled';
+
+  @override
+  String get seriesDonorCommitments => 'sample donor commitments';
+
+  @override
+  String get seriesSampleDonorNote =>
+      'Demo only · no real donors are contacted.';
+
+  @override
+  String get seriesOccurrenceActionNote =>
+      'Only this occurrence changes. The rest of the series stays as scheduled.';
+
+  @override
+  String get seriesRescheduleOccurrence => 'Reschedule this occurrence';
+
+  @override
+  String get seriesCancelOccurrence => 'Cancel only this occurrence';
+
+  @override
+  String get seriesCancelConfirmTitle => 'Cancel this occurrence?';
+
+  @override
+  String get seriesCancelConfirmBody =>
+      'Only this date will be cancelled; the series and its other occurrences remain.';
+
+  @override
+  String get seriesKeepSeries => 'Keep occurrence';
+
+  @override
+  String get seriesConfirmCancelOccurrence => 'Cancel occurrence';
+
+  @override
   String get needBloodTitle => 'Need blood';
 
   @override

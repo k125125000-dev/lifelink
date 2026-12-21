@@ -572,6 +572,150 @@ abstract class AppLocalizationsGenerated {
   /// **'Attach the labelled sample supporting document first.'**
   String get seriesDocumentError;
 
+  /// No description provided for @seriesDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Series details'**
+  String get seriesDetailTitle;
+
+  /// No description provided for @seriesDetailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample series details could not be loaded.'**
+  String get seriesDetailError;
+
+  /// No description provided for @seriesNoSeriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No series selected'**
+  String get seriesNoSeriesTitle;
+
+  /// No description provided for @seriesNoSeriesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a recurring sample request to see its occurrences here.'**
+  String get seriesNoSeriesBody;
+
+  /// No description provided for @seriesStarts7DayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Live search is scheduled to start seven days before each occurrence. Demo does not start a search.'**
+  String get seriesStarts7DayNote;
+
+  /// No description provided for @seriesOccurrencesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Occurrences'**
+  String get seriesOccurrencesHeading;
+
+  /// No description provided for @seriesEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get seriesEvery;
+
+  /// No description provided for @seriesDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get seriesDays;
+
+  /// No description provided for @seriesOccurrencesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'occurrences'**
+  String get seriesOccurrencesShort;
+
+  /// No description provided for @seriesApprovalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending sample staff approval'**
+  String get seriesApprovalPending;
+
+  /// No description provided for @seriesApprovalApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample staff approval recorded'**
+  String get seriesApprovalApproved;
+
+  /// No description provided for @seriesApprovalValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample approval valid until'**
+  String get seriesApprovalValidUntil;
+
+  /// No description provided for @seriesOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Occurrence'**
+  String get seriesOccurrence;
+
+  /// No description provided for @seriesOccurrenceScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get seriesOccurrenceScheduled;
+
+  /// No description provided for @seriesOccurrenceCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get seriesOccurrenceCancelled;
+
+  /// No description provided for @seriesDonorCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'sample donor commitments'**
+  String get seriesDonorCommitments;
+
+  /// No description provided for @seriesSampleDonorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only · no real donors are contacted.'**
+  String get seriesSampleDonorNote;
+
+  /// No description provided for @seriesOccurrenceActionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this occurrence changes. The rest of the series stays as scheduled.'**
+  String get seriesOccurrenceActionNote;
+
+  /// No description provided for @seriesRescheduleOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule this occurrence'**
+  String get seriesRescheduleOccurrence;
+
+  /// No description provided for @seriesCancelOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel only this occurrence'**
+  String get seriesCancelOccurrence;
+
+  /// No description provided for @seriesCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this occurrence?'**
+  String get seriesCancelConfirmTitle;
+
+  /// No description provided for @seriesCancelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this date will be cancelled; the series and its other occurrences remain.'**
+  String get seriesCancelConfirmBody;
+
+  /// No description provided for @seriesKeepSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep occurrence'**
+  String get seriesKeepSeries;
+
+  /// No description provided for @seriesConfirmCancelOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel occurrence'**
+  String get seriesConfirmCancelOccurrence;
+
   /// No description provided for @needBloodTitle.
   ///
   /// In en, this message translates to:

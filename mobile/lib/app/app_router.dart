@@ -15,6 +15,7 @@ import '../features/requester/request_closure_screen.dart';
 import '../features/requester/request_live_map_screen.dart';
 import '../features/requester/request_review_screen.dart';
 import '../features/requester/request_series_create_screen.dart';
+import '../features/requester/request_series_detail_screen.dart';
 import '../features/requester/request_status_timeline_screen.dart';
 import '../features/requester/requester_home_screen.dart';
 import '../features/requester/requisition_upload_screen.dart';
@@ -80,6 +81,12 @@ GoRouter createLifeLinkRouter({
         }
         if (screenId == 'R-12') {
           return RequestSeriesCreateScreen(state: screenState);
+        }
+        if (screenId == 'R-13') {
+          return RequestSeriesDetailScreen(
+            state: screenState,
+            id: state.uri.queryParameters['id'],
+          );
         }
         return GeneralScreen(
           screenId: screenId,
