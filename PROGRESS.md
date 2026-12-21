@@ -141,7 +141,7 @@ NEXT STEP: Build R-02 from its Batch 2B reference, then R-03–R-05 from Batch 6
 ## Known issues
 - G-01–G-22 and D-01–D-20 code paths exist in the seed repository as WIP; no screen is design-reviewed or CI-green.
 - R-01 is written and routed; its one widget-test run failed to compile from missing test imports. Imports were fixed afterward; the test remains unverified.
-- R-01 changed-file analysis timed out after 55 seconds with no findings output; analyzer status is unknown.
+- R-01 changed-file analysis timed out initially; mandated single-file `flutter analyze --no-pub` retry passed with no issues. Its one widget-test attempt failed on test imports; imports were fixed afterward but the test was not rerun.
 - R-02–R-15 have no dedicated requester implementations/routes in the seed repository.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
