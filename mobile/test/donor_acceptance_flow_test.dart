@@ -47,7 +47,7 @@ void main() {
       await tester.tap(find.text('Review sample alert'));
       await pumpBounded(tester);
       expect(find.byType(DonorJourneyScreen), findsOneWidget);
-      expect(find.text('B+'), findsOneWidget);
+      expect(find.text('B+'), findsNWidgets(2));
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -900));
       await pumpBounded(tester);

@@ -61,7 +61,7 @@ NEXT STEP: Continue the visual rebuild in Part 8 batch order from the Drive orig
 - [w] D-04 Location consent
 - [w] D-05 Registration complete
 - [~] D-06 Donor home — rebuilt from Batch 2A reference; preserves local availability, sample alert/campaign, Demo labels, and D-07 routing.
-- [w] D-07 Alert detail
+- [~] D-07 Alert detail — rebuilt with reference-style crimson need hero, blood group medallion, response-window panel and compact request facts; unavailable deadline/distance remain explicitly unconfigured.
 - [w] D-08 Declaration and accept
 - [w] D-09 Accepted, route preview
 - [w] D-10 Live navigation
@@ -161,6 +161,7 @@ NEXT STEP: Continue the visual rebuild in Part 8 batch order from the Drive orig
 - G-22 now checks actual network reachability using a bounded DNS probe, displays checking/online/offline state, and shows persisted queued outbox actions. It accurately warns that Demo does not send or sync actions to a live backend. `demo_offline_status_test.dart` uses an injected connectivity probe and verifies offline status plus a persisted request action; analysis and test pass.
 - Batch 1 visual rebuild: G-01 now uses the dark branded splash composition, raised heart/heartbeat mark, lower liquid-red wave, and explicit first-run/guest Demo actions. G-03 now has the deep-red donor route scene, light isometric map scene, and framed drop scene matching `drive_extracted/design_batch_1/LifeLink_Part1_board@2x.png`; the reading order and route logic are retained. English/Urdu RTL onboarding checks pass at 200% text, reduced-motion advances without animation, and the general onboarding regression suite passes.
 - Batch 2A visual rebuild: D-06 now follows the reference's deep crimson eligibility hero, sample donor identity, availability/quiet-hours row, three donor stats, nearby sample alert, campaigns and history/preferences entry points. It retains DemoStore-backed availability, latest requester-submitted or baseline sample alert data, D-07 routing and explicit sample-data/no-real-distance labels. LLBottomNav now has an animated selected-destination blob, with reduced-motion instant fallback, plus persistent five-destination routing from D-06. Targeted analysis reported no issues; all five donor persistence/navigation tests passed, including Urdu RTL at 200% text.
+- Batch 2B D-07 visual rebuild: reference-inspired dark crimson hero, blood-group medallion, urgency pill, dynamic need summary and hospital, response-window panel, three sample fact cards, and a clearly labelled Demo banner. Unconfigured distance and response deadline are not fabricated; the preserved action reviews through D-08. Targeted analysis reported no issues; donor acceptance integration test passed (D-07 request data remains shared through acceptance).
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
 - Requested `PROGRESS (2).md` was absent from Drive; available `uploads/PROGRESS (1).md` matches the repo progress notes.

@@ -279,76 +279,188 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     _ => LLUrgency.urgent,
   };
 
-  Widget _alert() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      LLCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.notifications_active_outlined,
-                  color: LLColors.lifeRed,
+  Widget _alert() {
+    final group = _requestText('bloodGroup', 'A+');
+    final units = _requestText('units', '2 units');
+    final component = _requestText('component', _c('Whole blood', 'مکمل خون'));
+    final hospital = _requestText(
+      'hospital',
+      _c('Sample Hospital', 'نمونہ ہسپتال'),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(LLRadii.card + 8),
+            gradient: const RadialGradient(
+              center: Alignment(-.15, -.6),
+              radius: 1.4,
+              colors: [LLColors.deepCrimson, LLColors.deepShadow],
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: LLColors.redGlowShadow,
+                blurRadius: 22,
+                offset: Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 112,
+                height: 112,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: LLColors.lifeRed.withValues(alpha: .2),
+                  border: Border.all(
+                    color: LLColors.pureWhite.withValues(alpha: .72),
+                    width: 2,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(color: LLColors.redGlowShadow, blurRadius: 24),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Expanded(
+                child: Center(
                   child: Text(
-                    _c(
-                      'A request may need your response',
-                      'ایک درخواست آپ کے جواب کی منتظر ہے',
+                    group,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: LLColors.pureWhite,
+                      fontWeight: FontWeight.w800,
                     ),
-                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            LLUrgencyPill(
-              urgency: _requestUrgency,
-              label:
-                  '${_requestText('urgency', 'urgent').toUpperCase()} · SAMPLE',
-            ),
-            const SizedBox(height: 12),
-            Text(_c('Blood group', 'بلڈ گروپ')),
-            const SizedBox(height: 6),
-            LLBloodGroupChip(
-              group: _requestText('bloodGroup', 'A+'),
-              selected: true,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              _requestText('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Text(
-              _c(
-                'Pilot location not configured',
-                'پائلٹ مقام ترتیب نہیں دیا گیا',
               ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Text(
-          _c(
-            'Sample alert. Distance and deadline are not available in '
-                'this preview. No requester or patient contact details '
-                'are shown.',
-            'نمونہ الرٹ۔ اس پیش نظارہ میں فاصلہ اور آخری وقت دستیاب نہیں۔ '
-                'درخواست گزار یا مریض کی رابطہ معلومات نہیں دکھائی جاتیں۔',
+              const SizedBox(height: 18),
+              LLUrgencyPill(
+                urgency: _requestUrgency,
+                label: _requestText('urgency', 'urgent').toUpperCase(),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                _c('$units of $component needed', '$component درکار · $units'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: LLColors.pureWhite,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                hospital,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: LLColors.pureWhite.withValues(alpha: .86),
+                ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 12),
+        LLGlassCard(
+          child: Row(
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: LLColors.redTint50, width: 6),
+                  color: LLColors.redTint25.withValues(alpha: .35),
+                ),
+                child: Icon(
+                  Icons.hourglass_top_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _c(
+                        'Response window not configured',
+                        'جواب کی مدت ترتیب نہیں دی گئی',
+                      ),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      _c(
+                        'No deadline is available in this sample.',
+                        'اس نمونے میں آخری وقت موجود نہیں۔',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            _alertFact(_c('Group', 'گروپ'), group),
+            const SizedBox(width: 8),
+            _alertFact(_c('Component', 'اجزا'), component),
+            const SizedBox(width: 8),
+            _alertFact(_c('Units', 'یونٹس'), units),
+          ],
+        ),
+        const SizedBox(height: 12),
+        LLCard(
+          child: Row(
+            children: [
+              const Icon(Icons.location_on_outlined, color: LLColors.lifeRed),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _c(
+                    'Pilot location not configured · no distance shown',
+                    'پائلٹ مقام ترتیب نہیں دیا گیا · فاصلہ نہیں دکھایا گیا',
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _sampleBanner(),
+        const SizedBox(height: 16),
+        LLButton(
+          label: _c('Review request', 'درخواست دیکھیں'),
+          icon: Icons.arrow_forward_rounded,
+          onPressed: () => _open('D-08'),
+        ),
+      ],
+    );
+  }
+
+  Widget _alertFact(String label, String value) => Expanded(
+    child: LLGlassCard(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 5),
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ],
       ),
-      const SizedBox(height: 16),
-      LLButton(
-        label: _c('Review request', 'درخواست دیکھیں'),
-        onPressed: () => _open('D-08'),
-      ),
-    ],
+    ),
   );
 
   Widget _requestDetails() => Column(
