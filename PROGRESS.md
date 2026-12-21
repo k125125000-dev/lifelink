@@ -1,4 +1,4 @@
-NEXT STEP: Obtain/open Batch 3A Part 2 references for G-02 and G-04 (not present in the extracted workspace; Drive filename searches returned no matches), then rebuild those in order. G-05–G-07 are now rebuilt from Part 1 and verified. After Part 2, continue 3B G-08–G-10, D-01, D-02. R-02 is checked against Batch 2B; D-15 is rebuilt from Batch 2B; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Finish the self-designed G-04 welcome screen, then continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 is self-designed from the SRS and Design Bible after checking the supplied Batch 3A WIP HTML and final ZIP; neither contains G-02. G-05–G-07 are rebuilt from Batch 3A Part 1. R-02 and D-15 are rebuilt from Batch 2B; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -32,7 +32,7 @@ NEXT STEP: Obtain/open Batch 3A Part 2 references for G-02 and G-04 (not present
 ## Screens (80)
 ### General/mobile
 - [~] G-01 Splash
-- [w] G-02 Language
+- [~] G-02 Language — self-designed after checking the supplied Batch 3A WIP HTML and final ZIP (neither contains a language picker); English/Urdu cards persist and switch the app locale immediately, with an interactive LTR/RTL preview and route to Language and theme in G-15.
 - [~] G-03 Onboarding
 - [w] G-04 Welcome (guest)
 - [~] G-05 Phone entry — compared with Batch 3A Part 1 light/dark references; rebuilt as crimson progress hero with code-entry form, +92 prefix, privacy copy and explicit local Demo action. 200% type layout switches to a stacked phone field and compact action.

@@ -7,7 +7,7 @@
 - OQ-05/OQ-06/OQ-07: Google Maps provider, SMS provider/sender ID, and Supabase hosting region.
 - OQ-09/OQ-11/OQ-12: approved emergency numbers, legal review of consent/provincial rules, and minor-account policy (18+ remains the current rule).
 - OQ-F0-05: bundled Noto Nastaliq Urdu and Plus Jakarta Sans are from Google Fonts under included SIL OFL 1.1 licenses.
-- G-02/G-04 have no design owner; build DRAFTs from the SRS and Design Bible as directed.
+- G-02 Language — self-designed from the SRS and Design Bible. Checked `/home/user/google_drive/Batch 3A_wip.html` (it is titled Batch 2 · Part B and contains no language picker) and `/home/user/google_drive/batch 3A final ubdated.zip` (only G-05–G-07 HTML, board, spec and assets; no G-02 screen). Implemented English/Urdu choice with immediate persisted locale switching and live RTL preview. G-04 likewise has no final design in either supplied file; its self-design follows.
 - R-02 urgency options (Emergency / Urgent / Scheduled) appear in Batch 2B but are not defined as an SRS field; retained as a labelled design assumption, not medical guidance.
 
 - Batch 9 is absent from the visible `selected final UI/` listing; self-design G-20, G-21, G-22 and push-notification cards from the Design Bible and document each implemented screen here.

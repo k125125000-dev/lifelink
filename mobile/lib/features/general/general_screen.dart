@@ -110,7 +110,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
   @override
   Widget build(BuildContext context) {
     final currentLocale = Localizations.localeOf(context).languageCode;
-    if (_language == 'en' && currentLocale == 'ur') _language = 'ur';
+    if (currentLocale == 'en' || currentLocale == 'ur') {
+      _language = currentLocale;
+    }
     if (widget.screenId == 'G-22') return _systemStatesScreen();
     if (widget.state != 'success') return _stateScaffold();
     return switch (widget.screenId) {
@@ -246,92 +248,167 @@ class _GeneralScreenState extends State<GeneralScreen> {
   };
 
   Widget _languageScreen() => Scaffold(
-    appBar: LLAppBar(title: _title),
     body: SafeArea(
-      child: Directionality(
-        textDirection: _isUrdu ? TextDirection.rtl : TextDirection.ltr,
-        child: ListView(
-          padding: const EdgeInsets.all(LLSpacing.screen),
-          children: [
-            _demoNotice(),
-            const SizedBox(height: 18),
-            _heroMark(
-              Icons.translate,
-              _copy(
-                'A language that feels like '
-                    'yours',
-                'اپنی پسند کی زبان',
+      bottom: false,
+      child: Column(
+        children: [
+          _languageHero(),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                LLSpacing.screen,
+                18,
+                LLSpacing.screen,
+                16,
               ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              _copy('Choose a language', 'زبان منتخب کریں'),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            _languageCard(
-              'en',
-              'English',
-              'LifeLink · Connecting '
-                  'Humanity. Saving '
-                  'Lives.',
-            ),
-            const SizedBox(height: 12),
-            _languageCard(
-              'ur',
-              'اردو',
-              'لائف لنک · انسانیت کو '
-                  'جوڑیں، زندگیاں '
-                  'بچائیں',
-            ),
-            const SizedBox(height: 18),
-            LLGlassCard(
-              child: Directionality(
-                textDirection: _isUrdu ? TextDirection.rtl : TextDirection.ltr,
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.visibility_outlined,
-                      color: LLColors.lifeRed,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _copy(
-                          'Preview: the layout '
-                              'mirrors when Urdu is '
-                              'selected.',
-                          'پیش نظارہ: اردو منتخب کرنے '
-                              'پر ترتیب دائیں '
-                              'سے بائیں ہو جاتی ہے۔',
-                        ),
-                      ),
-                    ),
-                  ],
+              children: [
+                Text(
+                  _copy('Choose a language', 'زبان منتخب کریں'),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-              ),
+                const SizedBox(height: 12),
+                _languageCard(
+                  'en',
+                  'English',
+                  'LifeLink · Connecting Humanity. Saving Lives.',
+                ),
+                const SizedBox(height: 12),
+                _languageCard(
+                  'ur',
+                  'اردو',
+                  'لائف لنک · انسانیت کو جوڑیں، زندگیاں بچائیں',
+                ),
+                const SizedBox(height: 16),
+                Directionality(
+                  textDirection: _isUrdu
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: LLGlassCard(
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.visibility_outlined,
+                          color: LLColors.lifeRed,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _copy(
+                              'Preview: the layout mirrors when Urdu is '
+                                  'selected.',
+                              'پیش نظارہ: اردو منتخب کرنے پر ترتیب دائیں سے '
+                                  'بائیں ہو جاتی ہے۔',
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          textDirection: _isUrdu
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
+                          color: LLColors.lifeRed,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  _copy(
+                    'You can change this later in Language and theme.',
+                    'آپ اسے بعد میں زبان اور تھیم میں تبدیل کر سکتے ہیں۔',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            _continueButton(
-              onPressed: () {
-                widget.onLocaleChanged(_language);
-                context.go(LLRoutePaths.mobileScreen('G-03'));
-              },
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              LLSpacing.screen,
+              8,
+              LLSpacing.screen,
+              12,
             ),
-            const SizedBox(height: 8),
-            _textButton(
-              _copy('Large and simple display', 'بڑا اور سادہ ڈسپلے'),
-              () => context.go(LLRoutePaths.mobileScreen('G-14')),
+            child: _continueButton(
+              onPressed: () => context.go(LLRoutePaths.mobileScreen('G-03')),
             ),
-            _textButton(
-              _copy('Skip for now', 'ابھی چھوڑیں'),
-              () => context.go(LLRoutePaths.mobileScreen('G-04')),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
+
+  Widget _languageHero() {
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.deepCrimson, LLColors.deepShadow],
+        ),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(LLRadii.sheetTop),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: LLColors.redGlowShadow,
+            blurRadius: 22,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          LLSpacing.screen,
+          16,
+          LLSpacing.screen,
+          24,
+        ),
+        child: largeText
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 72,
+                    height: 96,
+                    child: _continuityDrop(progress: _isUrdu ? .58 : .32),
+                  ),
+                  const SizedBox(height: 12),
+                  _authHeaderCopy(
+                    _copy('Choose your language', 'اپنی زبان منتخب کریں'),
+                    _copy(
+                      'English or Urdu. Change it any time.',
+                      'انگریزی یا اردو۔ اسے کسی بھی وقت تبدیل کریں۔',
+                    ),
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  SizedBox(
+                    width: 86,
+                    height: 116,
+                    child: _continuityDrop(progress: _isUrdu ? .58 : .32),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _authHeaderCopy(
+                      _copy('Choose your language', 'اپنی زبان منتخب کریں'),
+                      _copy(
+                        'English or Urdu. Change it any time.',
+                        'انگریزی یا اردو۔ اسے کسی بھی وقت تبدیل کریں۔',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
 
   Widget _languageCard(String code, String label, String preview) {
     final selected = _language == code;
@@ -342,7 +419,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
       child: LLGlassCard(
         child: InkWell(
           borderRadius: BorderRadius.circular(LLRadii.card),
-          onTap: () => setState(() => _language = code),
+          onTap: () {
+            setState(() => _language = code);
+            widget.onLocaleChanged(code);
+          },
           child: Row(
             children: [
               AnimatedContainer(
@@ -3744,9 +3824,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
         onPressed ??
         () => context.go(LLRoutePaths.mobileScreen(widget.screenId)),
   );
-
-  Widget _textButton(String label, VoidCallback onPressed) =>
-      TextButton(onPressed: onPressed, child: Text(label));
 
   Future<void> _showSafetyNote() => showDialog<void>(
     context: context,

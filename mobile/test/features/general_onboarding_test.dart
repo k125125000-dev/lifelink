@@ -51,6 +51,13 @@ void main() {
     await pumpScreen(tester, '/screen/G-02');
     await tester.tap(find.text('اردو'));
     await pumpBounded(tester);
+    final languageScreen = find.byType(GeneralScreen);
+    expect(
+      Directionality.of(tester.element(languageScreen)),
+      TextDirection.rtl,
+    );
+    final languageStore = DemoStoreScope.of(tester.element(languageScreen));
+    expect(languageStore.stringValue('language'), 'ur');
     expect(
       find.text(
         'پیش نظارہ: اردو منتخب کرنے پر ترتیب دائیں سے بائیں ہو جاتی ہے۔',
