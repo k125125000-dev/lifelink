@@ -1,4 +1,4 @@
-NEXT STEP: Batch 3B and D-03/D-04/D-05 implementations are in place with targeted analysis and regression tests passing; visual/design review is still limited: the available `LifeLink_Batch4A_wip.html` does not contain D-03/D-04/D-05 designs (it mentions them as future work), so those screens are grounded in the SRS and Design Bible instead. Continue Batch 4A D-08/D-09, then 4B D-10–D-14, Batch 5 D-16–D-20, Batch 7 G-13/G-14, Batch 8 G-15–G-19, and self-designed Batch 9 G-20–G-22 and push cards. Never mark [x] without the user message CI GREEN <commit>. G-02/G-04 are self-designed from the SRS/Design Bible; G-05–G-07 use Batch 3A Part 1; R-02/D-15 use Batch 2B; LLBottomNav/D-06 use Batch 2A; R-15 is self-designed from FR-INV-012/Design Bible.
+NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed through Batch 4B D-10–D-14, Batch 5 D-16–D-20, Batch 7 G-13/G-14, Batch 8 G-15–G-19, then self-designed Batch 9 G-20–G-22 and push cards. Visual review for D-03/D-04/D-05 remains limited: the available `LifeLink_Batch4A_wip.html` omits their designs, so those screens follow the SRS and Design Bible. Never mark [x] without the user message CI GREEN <commit>. G-02/G-04 are self-designed from the SRS/Design Bible; G-05–G-07 use Batch 3A Part 1; R-02/D-15 use Batch 2B; LLBottomNav/D-06 use Batch 2A; R-15 is self-designed from FR-INV-012/Design Bible.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -11,7 +11,8 @@ NEXT STEP: Batch 3B and D-03/D-04/D-05 implementations are in place with targete
 - Targeted analyzer: clean for `donor_registration_screen.dart`, `permission_primers_test.dart`, and `donor_persistence_test.dart`.
 - Targeted regression tests: 26 passed across permission primers, donor persistence, and donor journey suites.
 - Not a CI-green declaration; no screen is marked [x]. Android APK build remains blocked by missing Android SDK.
-- D-08 draft adds three donor affirmations and an accessible slide-to-accept control, with DemoStore acceptance behavior retained. Targeted analysis is clean; the test compiler exited unexpectedly on both the test run and its single retry. D-08 remains [w] pending a passing test run and visual review.
+- D-08 declaration and accept: three confirmations, requester privacy/final-screening disclosure, and accessible slide-to-accept control retain DemoStore acceptance behavior. Targeted analysis clean; donor journey regression suite passes. D-08 is [~], pending CI and visual review.
+- D-09 route preview: full-screen custom isometric route illustration with animated route reveal, mapped donor/destination markers, glass destination card, configured ETA fallback, and Demo-labelled navigation action. Tested five screen states, Urdu at 200% text in dark theme, and acceptance navigation; targeted analysis clean. Drive folder 2 `selected final UI/` was not returned by Drive search, so implemented against the D-09 reference in `/home/user/google_drive/LifeLink_Batch4A_wip.html`.
 
 ## Mark key and Demo scope
 - [ ] Not started · [w] wireframe/template requiring a design-faithful rebuild · [~] built from its design in this session · [x] only after CI GREEN <commit>.
@@ -68,8 +69,8 @@ NEXT STEP: Batch 3B and D-03/D-04/D-05 implementations are in place with targete
 - [~] D-05 Registration complete — uses the configured Batch 3B hero, provides next-step copy, and labels badges/levels as Release 2 rather than implying a verified donation. Based on FR-DON-016 and the Design Bible; the available Batch 4A WIP HTML has no D-05 screen design.
 - [~] D-06 Donor home — rebuilt from Batch 2A reference; preserves local availability, sample alert/campaign, Demo labels, and D-07 routing.
 - [~] D-07 Alert detail — rebuilt with reference-style crimson need hero, blood group medallion, response-window panel and compact request facts; unavailable deadline/distance remain explicitly unconfigured.
-- [w] D-08 Declaration and accept
-- [w] D-09 Accepted, route preview
+- [~] D-08 Declaration and accept — three affirmations and an accessible Demo slide-to-accept control; behavior is local-only. Targeted analysis and donor-journey regression pass; requester privacy and medical disclaimer are retained.
+- [~] D-09 Accepted, route preview — D-08 WIP HTML isometric map reference: full-screen map illustration, eased route reveal, source/destination markers, glass destination card, configured ETA or explicit unconfigured state, and Demo-only navigation; tested five states and Urdu at 200% text/dark mode.
 - [w] D-10 Live navigation
 - [w] D-11 Arrival QR
 - [w] D-12 Thank-you

@@ -124,15 +124,17 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     };
     final disableMotion = LLMotionPreferences.shouldDisableAnimations(context);
     return Scaffold(
-      appBar: LLAppBar(
-        title: title,
-        leading: IconButton(
-          tooltip: _c('Back', 'واپس'),
-          onPressed: () => context.go(LLRoutePaths.splash),
-          icon: const Icon(Icons.arrow_back),
-        ),
-        textScale: MediaQuery.textScalerOf(context).scale(1),
-      ),
+      appBar: widget.screenId == 'D-09'
+          ? null
+          : LLAppBar(
+              title: title,
+              leading: IconButton(
+                tooltip: _c('Back', 'واپس'),
+                onPressed: () => context.go(LLRoutePaths.splash),
+                icon: const Icon(Icons.arrow_back),
+              ),
+              textScale: MediaQuery.textScalerOf(context).scale(1),
+            ),
       body: SafeArea(
         top: false,
         child: AnimatedSwitcher(
@@ -186,6 +188,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           ),
         ],
       );
+    }
+
+    if (widget.screenId == 'D-09' && _pageState == DonorPageState.success) {
+      return _routePreviewPage(key: key);
     }
 
     return ListView(
@@ -617,6 +623,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     enabled: _readyToAccept,
     label: _c('Slide to accept · Demo', 'سلائیڈ کر کے قبول کریں · ڈیمو'),
     value: '${(_acceptProgress * 100).round()}%',
+    increasedValue:
+        '${((_acceptProgress + .1).clamp(0.0, 1.0) * 100).round()}%',
+    decreasedValue:
+        '${((_acceptProgress - .1).clamp(0.0, 1.0) * 100).round()}%',
     onIncrease: _readyToAccept
         ? () => _changeAcceptProgress((_acceptProgress + .1).clamp(0.0, 1.0))
         : null,
@@ -854,6 +864,178 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       ..setValue('requests', requests)
       ..setMapValue('activeRequest', updated);
   }
+
+  Widget _routePreviewPage({required Key key}) => LayoutBuilder(
+    key: key,
+    builder: (context, constraints) => Stack(
+      children: [
+        Positioned.fill(
+          child: Semantics(
+            image: true,
+            label: _c(
+              'Illustrative route preview to the sample blood bank. '
+                  'No live location is used.',
+              'نمونہ بلڈ بینک تک راستے کا خاکہ۔ لائیو مقام استعمال نہیں ہوتا۔',
+            ),
+            child: ExcludeSemantics(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: LLMotionPreferences.shouldDisableAnimations(context)
+                    ? Duration.zero
+                    : LLMotion.slow,
+                curve: LLMotion.standard,
+                builder: (context, progress, _) => CustomPaint(
+                  painter: _IsometricRoutePainter(
+                    foreground: Theme.of(context).colorScheme.onSurface,
+                    route: LLColors.lifeRed,
+                    accent: LLColors.redTint50,
+                    background: Theme.of(context).colorScheme.surface,
+                    progress: progress,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          top: LLSpacing.unit * 3,
+          start: LLSpacing.screen,
+          end: LLSpacing.screen,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: LLSpacing.cardGap,
+            runSpacing: LLSpacing.unit * 2,
+            children: [
+              Material(
+                color: Theme.of(
+                  context,
+                ).colorScheme.surface.withValues(alpha: .94),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: _c('Back to alert', 'الرٹ پر واپس جائیں'),
+                  onPressed: () => _open('D-08'),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                ),
+              ),
+              Chip(
+                avatar: const Icon(Icons.check_circle, color: LLColors.lifeRed),
+                label: Text(_c('Accepted · Demo', 'قبول · ڈیمو')),
+              ),
+            ],
+          ),
+        ),
+        PositionedDirectional(
+          start: LLSpacing.screen,
+          end: LLSpacing.screen,
+          bottom: LLSpacing.screen,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight * .58),
+            child: SingleChildScrollView(
+              child: LLGlassCard(
+                padding: const EdgeInsets.all(LLSpacing.screen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.local_hospital_outlined,
+                          color: LLColors.lifeRed,
+                        ),
+                        const SizedBox(width: LLSpacing.unit * 2),
+                        Expanded(
+                          child: Text(
+                            _c('Destination', 'منزل'),
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: LLSpacing.cardGap),
+                    Text(
+                      _requestText(
+                        'hospital',
+                        _c(
+                          'Sample partner blood bank',
+                          'نمونہ شراکت دار بلڈ بینک',
+                        ),
+                      ),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: LLSpacing.cardGap),
+                    if (MediaQuery.textScalerOf(context).scale(1) > 1.15) ...[
+                      _routeFact(
+                        _c('Distance', 'فاصلہ'),
+                        _c('Not configured', 'ترتیب نہیں دیا گیا'),
+                      ),
+                      const SizedBox(height: LLSpacing.cardGap),
+                      _routeFact(
+                        _c('Estimated arrival', 'متوقع آمد'),
+                        _etaSummary,
+                      ),
+                    ] else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _routeFact(
+                              _c('Distance', 'فاصلہ'),
+                              _c('Not configured', 'ترتیب نہیں دیا گیا'),
+                            ),
+                          ),
+                          const SizedBox(width: LLSpacing.cardGap),
+                          Expanded(
+                            child: _routeFact(
+                              _c('Estimated arrival', 'متوقع آمد'),
+                              _etaSummary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: LLSpacing.cardGap),
+                    Text(
+                      _c(
+                        'Illustrative route preview · not live navigation',
+                        'مثالی راستہ · لائیو نیویگیشن نہیں',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: LLSpacing.cardGap),
+                    LLButton(
+                      label: _c(
+                        'Start navigation · Demo',
+                        'نیویگیشن شروع کریں · ڈیمو',
+                      ),
+                      icon: Icons.directions_rounded,
+                      onPressed: () => _open('D-10'),
+                    ),
+                    const SizedBox(height: LLSpacing.unit * 2),
+                    LLButton(
+                      label: _c('Cancel visit', 'وزٹ منسوخ کریں'),
+                      variant: LLButtonVariant.outline,
+                      onPressed: _confirmCancel,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _routeFact(String title, String value) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: Theme.of(context).textTheme.labelMedium),
+      const SizedBox(height: LLSpacing.unit),
+      Text(value, style: Theme.of(context).textTheme.titleSmall),
+    ],
+  );
 
   Widget _acceptedRoutePreview() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1599,6 +1781,186 @@ class _QrExpiryBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _QrExpiryBorderPainter oldDelegate) =>
       oldDelegate.progress != progress;
+}
+
+class _IsometricRoutePainter extends CustomPainter {
+  const _IsometricRoutePainter({
+    required this.foreground,
+    required this.route,
+    required this.accent,
+    required this.background,
+    required this.progress,
+  });
+
+  final Color foreground;
+  final Color route;
+  final Color accent;
+  final Color background;
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [background, LLColors.pearlMist.withValues(alpha: .72)],
+        ).createShader(bounds),
+    );
+
+    final grid = Paint()
+      ..color = foreground.withValues(alpha: .055)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final cell = size.width / 5.2;
+    for (var row = -2; row < 9; row++) {
+      final y = size.height * .48 + row * cell * .48;
+      final line = Path()
+        ..moveTo(-size.width * .25, y)
+        ..lineTo(size.width * 1.25, y - size.width * .72);
+      canvas.drawPath(line, grid);
+      final cross = Path()
+        ..moveTo(-size.width * .25, y)
+        ..lineTo(size.width * 1.25, y + size.width * .72);
+      canvas.drawPath(cross, grid);
+    }
+
+    final blockPaint = Paint()..style = PaintingStyle.fill;
+    final blocks = <Rect>[
+      Rect.fromLTWH(size.width * .1, size.height * .16, cell * .9, cell * .5),
+      Rect.fromLTWH(size.width * .62, size.height * .22, cell * .8, cell * .42),
+      Rect.fromLTWH(size.width * .22, size.height * .43, cell * .7, cell * .42),
+      Rect.fromLTWH(size.width * .68, size.height * .46, cell * .75, cell * .4),
+    ];
+    for (var i = 0; i < blocks.length; i++) {
+      final rect = blocks[i];
+      final shade = accent.withValues(alpha: i.isEven ? .16 : .1);
+      blockPaint.color = shade;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(LLRadii.input)),
+        blockPaint,
+      );
+      final roof = Path()
+        ..moveTo(rect.left, rect.top)
+        ..lineTo(rect.left + rect.width * .2, rect.top - 9)
+        ..lineTo(rect.right + 8, rect.top - 9)
+        ..lineTo(rect.right, rect.top)
+        ..close();
+      canvas.drawPath(roof, Paint()..color = foreground.withValues(alpha: .06));
+    }
+
+    final start = Offset(size.width * .13, size.height * .69);
+    final end = Offset(size.width * .82, size.height * .35);
+    final path = Path()
+      ..moveTo(start.dx, start.dy)
+      ..cubicTo(
+        size.width * .24,
+        size.height * .83,
+        size.width * .34,
+        size.height * .5,
+        size.width * .49,
+        size.height * .56,
+      )
+      ..cubicTo(
+        size.width * .64,
+        size.height * .62,
+        size.width * .65,
+        size.height * .28,
+        end.dx,
+        end.dy,
+      );
+    final metric = path.computeMetrics().first;
+    final routePath = metric.extractPath(
+      0,
+      metric.length * progress.clamp(0.0, 1.0),
+    );
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..color = route.withValues(alpha: .13)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12
+          ..strokeCap = StrokeCap.round,
+      )
+      ..drawPath(
+        routePath,
+        Paint()
+          ..color = route
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+
+    final sourcePaint = Paint()..color = route.withValues(alpha: .18);
+    canvas
+      ..drawCircle(start, 19, sourcePaint)
+      ..drawCircle(start, 8, Paint()..color = LLColors.pureWhite)
+      ..drawCircle(
+        start,
+        8,
+        Paint()
+          ..color = route
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+
+    final markerTangent = metric.getTangentForOffset(
+      metric.length * progress.clamp(0.0, 1.0),
+    );
+    final marker = markerTangent?.position ?? start;
+    canvas.drawCircle(
+      marker.translate(0, 8),
+      16,
+      Paint()..color = route.withValues(alpha: .13),
+    );
+    final pin = Path()
+      ..moveTo(marker.dx, marker.dy + 18)
+      ..cubicTo(
+        marker.dx - 2,
+        marker.dy + 12,
+        marker.dx - 13,
+        marker.dy + 1,
+        marker.dx - 13,
+        marker.dy - 7,
+      )
+      ..arcToPoint(
+        Offset(marker.dx + 13, marker.dy - 7),
+        radius: const Radius.circular(13),
+        clockwise: false,
+      )
+      ..cubicTo(
+        marker.dx + 13,
+        marker.dy + 1,
+        marker.dx + 2,
+        marker.dy + 12,
+        marker.dx,
+        marker.dy + 18,
+      )
+      ..close();
+    canvas
+      ..drawShadow(pin, LLColors.deepShadow.withValues(alpha: .24), 5, true)
+      ..drawPath(pin, Paint()..color = route);
+    final crossPaint = Paint()
+      ..color = LLColors.pureWhite
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(marker.translate(-4, -7), marker.translate(4, -7), crossPaint)
+      ..drawLine(marker.translate(0, -11), marker.translate(0, -3), crossPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _IsometricRoutePainter oldDelegate) =>
+      progress != oldDelegate.progress ||
+      foreground != oldDelegate.foreground ||
+      route != oldDelegate.route ||
+      accent != oldDelegate.accent ||
+      background != oldDelegate.background;
 }
 
 class _SampleRoadPainter extends CustomPainter {

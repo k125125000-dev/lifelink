@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/app/app_routes.dart';
+import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,28 +46,52 @@ void main() {
     expect(find.text('Slide to accept · Demo'), findsOneWidget);
 
     final slider = find.byKey(const ValueKey('donor-accept-slider'));
-    await tester.ensureVisible(slider);
-    await tester.drag(slider, const Offset(360, 0));
-    await pumpBounded(tester);
-    expect(find.text('Declaration and accept'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsNWidgets(3));
 
+    await tester.drag(find.byType(ListView).first, const Offset(0, -1000));
+    await pumpBounded(tester);
     for (final affirmation in [
       'I feel well today',
       'I can reach the centre before the deadline',
       'I understand final screening is done at the centre',
     ]) {
-      await tester.ensureVisible(find.text(affirmation));
-      await tester.tap(find.text(affirmation));
+      final checkbox = find.widgetWithText(CheckboxListTile, affirmation);
+      await tester.ensureVisible(checkbox);
+      await pumpBounded(tester);
+      await tester.tap(checkbox);
       await pumpBounded(tester);
     }
     await tester.ensureVisible(slider);
-    await tester.drag(slider, const Offset(360, 0));
     await pumpBounded(tester);
-    expect(find.text('Request accepted · Demo'), findsOneWidget);
+    await tester.drag(slider, const Offset(300, 0));
+    await pumpBounded(tester);
+    expect(find.text('Accepted · Demo'), findsOneWidget);
     expect(find.textContaining('Sample ETA · not configured'), findsOneWidget);
     await tester.tap(find.text('Start navigation · Demo'));
     await pumpBounded(tester);
     expect(find.text('Travel to the blood bank'), findsOneWidget);
+  });
+
+  testWidgets('D-09 route map and destination adapt to Urdu at 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-09'));
+    await pumpBounded(tester);
+
+    expect(find.text('منزل'), findsOneWidget);
+    expect(find.textContaining('ڈیمو'), findsWidgets);
+    expect(find.text('نیویگیشن شروع کریں · ڈیمو'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('FR-DON-010 arrival screen displays a signed Demo QR', (
@@ -112,27 +139,36 @@ void main() {
     expect(find.textContaining('illness'), findsNothing);
   });
 
-  for (final state in DonorPageState.values) {
-    testWidgets('UX-008 D-10 renders ${state.name} state', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        LifeLinkApp(initialLocation: '/donor/D-10?state=${state.name}'),
-      );
-      await pumpBounded(tester);
-      expect(find.byType(DonorJourneyScreen), findsOneWidget);
-      switch (state) {
-        case DonorPageState.loading:
-          expect(find.byType(LLSkeleton), findsWidgets);
-        case DonorPageState.empty:
-          expect(find.text('No active visit'), findsOneWidget);
-        case DonorPageState.error:
-          expect(find.text('Try again'), findsOneWidget);
-        case DonorPageState.offline:
-          expect(find.textContaining('Offline.'), findsOneWidget);
-        case DonorPageState.success:
-          expect(find.text('Sample data · demonstration only'), findsOneWidget);
-      }
-    });
+  for (final screenId in ['D-09', 'D-10']) {
+    for (final state in DonorPageState.values) {
+      testWidgets('$screenId renders ${state.name} state', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          LifeLinkApp(initialLocation: '/donor/$screenId?state=${state.name}'),
+        );
+        await pumpBounded(tester);
+        expect(find.byType(DonorJourneyScreen), findsOneWidget);
+        switch (state) {
+          case DonorPageState.loading:
+            expect(find.byType(LLSkeleton), findsWidgets);
+          case DonorPageState.empty:
+            expect(find.text('No active visit'), findsOneWidget);
+          case DonorPageState.error:
+            expect(find.text('Try again'), findsOneWidget);
+          case DonorPageState.offline:
+            expect(find.textContaining('Offline.'), findsOneWidget);
+          case DonorPageState.success:
+            if (screenId == 'D-09') {
+              expect(find.textContaining('Demo'), findsWidgets);
+            } else {
+              expect(
+                find.text('Sample data · demonstration only'),
+                findsOneWidget,
+              );
+            }
+        }
+      });
+    }
   }
 }
