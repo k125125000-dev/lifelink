@@ -8,7 +8,7 @@ NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed throu
 - [ ] Stage E — Hardening and end-to-end verification
 
 ## Latest validation (donor journey continuation)
-- Targeted analysis clean for D-08 through D-13; donor journey and location service regression suites pass (36 donor journey checks plus the location-service injection test).
+- Targeted analysis clean for D-08 through D-14; donor journey and location service regression suites pass (42 donor journey checks plus the location-service injection test).
 - Not a CI-green declaration; no screen is marked [x]. Android APK build remains blocked by missing Android SDK.
 - D-08 declaration and accept: three confirmations, requester privacy/final-screening disclosure, and accessible slide-to-accept control retain DemoStore acceptance behavior. Targeted analysis clean; donor journey regression suite passes. D-08 is [~], pending CI and visual review.
 - D-09 route preview: full-screen custom isometric route illustration with animated route reveal, mapped donor/destination markers, glass destination card, configured ETA fallback, and Demo-labelled navigation action. Tested five screen states, Urdu at 200% text in dark theme, and acceptance navigation; targeted analysis clean. Drive folder 2 `selected final UI/` was not returned by Drive search, so implemented against the D-09 reference in `/home/user/google_drive/LifeLink_Batch4A_wip.html`.
@@ -16,6 +16,7 @@ NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed throu
 - D-11 arrival QR: themed crimson glass check-in ticket displays a Demo-only signed local token, countdown/expiry border, refresh, and simulated scan outcome; Urdu 200%/dark and five page states pass.
 - D-12 thank-you: custom-painted burst hero, reduced-motion handling, sample-only status and explicit no-record state; does not claim donation completion without simulated staff outcome. Urdu 200%/dark and five page states covered.
 - D-13 deferral: gentle illustrated hero, neutral no-reason-required copy, locally persisted optional reminder preference clearly marked unscheduled in Demo, and repeatable confirmation. Urdu 200%/dark and five page states tested.
+- D-14 eligibility: sample-only halo hero, configured cooldown/date display with medical-review disclaimer, responsive hero height at 200% text, and no eligibility decision beyond supplied sample configuration; Urdu/dark/200% and five states tested.
 
 ## Mark key and Demo scope
 - [ ] Not started · [w] wireframe/template requiring a design-faithful rebuild · [~] built from its design in this session · [x] only after CI GREEN <commit>.
@@ -78,7 +79,7 @@ NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed throu
 - [~] D-11 Arrival QR — signed local Demo token inside an animated expiry ticket with sample blood-group/unit header, used/expired states, refresh, simulated staff scan, and Urdu/200% dark-mode regression coverage; all five page states tested.
 - [~] D-12 Thank-you — illustrated reduced-motion burst hero with explicit Demo-only sample outcome vs preview-only no-record state; five states, Urdu/200% dark accessibility coverage.
 - [~] D-13 Deferral — no-pressure custom illustration, reason-free response, persisted optional reminder preference with no false scheduling claim, and Urdu/200% dark tests.
-- [w] D-14 Eligibility and cooldown
+- [~] D-14 Eligibility and cooldown — sample-only halo hero, configured sample date/cooldown and pending-review disclaimer, responsive at Urdu/200% dark text; five states covered.
 - [~] D-15 Donation history — Batch 2B activity composition, Requests route, year filters derived from saved sample history, timeline cards, and eligibility disclaimer without invented claims.
 - [w] D-16 Campaigns
 - [w] D-17 Campaign detail and booking

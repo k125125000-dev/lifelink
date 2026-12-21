@@ -119,6 +119,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('D-14 eligibility remains a sample in Urdu at 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-14'));
+    await pumpBounded(tester);
+    expect(find.text('اہلیت اور وقفہ'), findsOneWidget);
+    expect(find.textContaining('طبی فیصلہ نہیں'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('D-13 deferral stores optional reminder preference locally', (
     tester,
   ) async {
@@ -235,7 +255,7 @@ void main() {
     expect(find.textContaining('illness'), findsNothing);
   });
 
-  for (final screenId in ['D-09', 'D-10', 'D-11', 'D-12', 'D-13']) {
+  for (final screenId in ['D-09', 'D-10', 'D-11', 'D-12', 'D-13', 'D-14']) {
     for (final state in DonorPageState.values) {
       testWidgets('$screenId renders ${state.name} state', (tester) async {
         await tester.binding.setSurfaceSize(const Size(390, 844));

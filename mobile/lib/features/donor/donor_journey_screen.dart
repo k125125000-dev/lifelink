@@ -1929,9 +1929,70 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           )
         : '${_c('Next eligible date · ', 'اگلی اہلیت کی تاریخ · ')}'
               '$formattedDate';
+    final heroHeight = MediaQuery.textScalerOf(context).scale(1) > 1.4
+        ? 360.0
+        : 190.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Semantics(
+          image: true,
+          label: _c(
+            'Illustrative sample eligibility status; not a medical decision.',
+            'اہلیت کی مثالی حالت؛ طبی فیصلہ نہیں۔',
+          ),
+          child: Container(
+            height: heroHeight,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [LLColors.deepCrimson, LLColors.lifeRed],
+              ),
+              borderRadius: BorderRadius.circular(LLRadii.card),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: Size(double.infinity, heroHeight),
+                  painter: _EligibilityHaloPainter(
+                    progress: remainingDays > 0 ? .38 : 1,
+                  ),
+                ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      remainingDays > 0
+                          ? Icons.hourglass_bottom_rounded
+                          : Icons.favorite_rounded,
+                      size: LLSpacing.heroIcon,
+                      color: LLColors.pureWhite,
+                    ),
+                    const SizedBox(height: LLSpacing.unit * 2),
+                    Text(
+                      remainingDays > 0
+                          ? _c('Sample cooldown', 'نمونہ وقفہ')
+                          : _c('Sample eligibility', 'نمونہ اہلیت'),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: LLColors.pureWhite,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      _c('Demonstration only', 'صرف مظاہرے کے لیے'),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: LLColors.pureWhite,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: LLSpacing.cardGap),
         Text(
           _c('Eligibility and cooldown', 'اہلیت اور وقفہ'),
           style: Theme.of(context).textTheme.headlineSmall,
@@ -2016,6 +2077,40 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
 
   void _open(String screenId) =>
       context.go(LLRoutePaths.donorJourney(screenId));
+}
+
+class _EligibilityHaloPainter extends CustomPainter {
+  const _EligibilityHaloPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final haloPaint = Paint()
+      ..color = LLColors.pureWhite.withValues(alpha: .11)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (var index = 1; index <= 3; index++) {
+      canvas.drawCircle(center, 28 + index * 24 * progress, haloPaint);
+    }
+    final orbit = Paint()
+      ..color = LLColors.pureWhite.withValues(alpha: .65)
+      ..style = PaintingStyle.fill;
+    for (var index = 0; index < 6; index++) {
+      final angle = math.pi * 2 * index / 6;
+      final radius = 96 * progress;
+      canvas.drawCircle(
+        center.translate(math.cos(angle) * radius, math.sin(angle) * radius),
+        3,
+        orbit,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _EligibilityHaloPainter oldDelegate) =>
+      progress != oldDelegate.progress;
 }
 
 class _DeferralPainter extends CustomPainter {
