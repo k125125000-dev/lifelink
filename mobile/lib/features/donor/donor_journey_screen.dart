@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/location/location_service.dart';
 import '../../data/demo_qr_token.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
@@ -42,6 +43,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   Timer? _navigationTimer;
   bool _navigationStarted = false;
   bool _navigationStartQueued = false;
+  bool _locationTrackingActive = false;
+  LocationService? _activeLocationService;
+  StreamSubscription<LocationFix>? _locationSubscription;
+  LocationFix? _lastLiveFix;
   int? _initialEtaSeconds;
   int? _remainingEtaSeconds;
   double _routeProgress = 0;
@@ -85,6 +90,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       _navigationTimer?.cancel();
       _navigationTimer = null;
       _navigationStarted = false;
+      _stopForegroundLocation();
     }
     if (oldWidget.screenId != 'D-10' && widget.screenId == 'D-10') {
       _queueNavigationStart();
@@ -101,6 +107,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   @override
   void dispose() {
     _navigationTimer?.cancel();
+    unawaited(_locationSubscription?.cancel());
+    if (_locationTrackingActive) {
+      unawaited(_activeLocationService?.stopForegroundTracking());
+    }
     _qrTimer?.cancel();
     super.dispose();
   }
@@ -825,6 +835,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     final store = DemoStoreScope.of(context)
       ..setValue('donorStage', 'on_the_way');
     _updateSharedRequest('on_the_way');
+    unawaited(_startForegroundLocationIfConsented(store));
     _navigationTimer = Timer.periodic(const Duration(seconds: 15), (timer) {
       if (!mounted || widget.screenId != 'D-10') {
         timer.cancel();
@@ -847,6 +858,41 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       });
       if (_routeProgress >= 1) timer.cancel();
     });
+  }
+
+  Future<void> _startForegroundLocationIfConsented(DemoStore store) async {
+    // The Demo flow never starts device tracking. Live mode must explicitly
+    // opt in and a native LocationService adapter must be injected.
+    if (!store.boolValue('liveMode') ||
+        !store.boolValue('liveLocationConsent')) {
+      return;
+    }
+    final service = LocationServiceScope.of(context);
+    final started = await service.startForegroundTracking();
+    if (!started) return;
+    if (!mounted || widget.screenId != 'D-10') {
+      await service.stopForegroundTracking();
+      return;
+    }
+    _activeLocationService = service;
+    _locationTrackingActive = true;
+    _locationSubscription = service.fixes.listen((fix) {
+      if (!mounted || widget.screenId != 'D-10') return;
+      if (!fix.latitude.isFinite || !fix.longitude.isFinite) return;
+      setState(() => _lastLiveFix = fix);
+    });
+  }
+
+  void _stopForegroundLocation() {
+    unawaited(_locationSubscription?.cancel());
+    _locationSubscription = null;
+    final service = _activeLocationService;
+    _activeLocationService = null;
+    if (_locationTrackingActive && service != null) {
+      unawaited(service.stopForegroundTracking());
+    }
+    _locationTrackingActive = false;
+    _lastLiveFix = null;
   }
 
   void _updateSharedRequest(
@@ -1138,12 +1184,21 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                _c(
-                  'Your exact location is not displayed to the requester. '
-                      'Live location sharing is not active in this demo.',
-                  'درخواست گزار کو آپ کا درست مقام نہیں دکھایا جاتا۔ اس ڈیمو '
-                      'میں لائیو مقام شیئرنگ فعال نہیں ہے۔',
-                ),
+                _locationTrackingActive
+                    ? _c(
+                        'Foreground sharing is active with your consent; '
+                            'the map remains illustrative. '
+                            'Exact coordinates are not displayed.',
+                        'آپ کی رضامندی سے پیش منظر شیئرنگ فعال ہے؛ '
+                            'نقشہ خاکہ ہے۔ درست نقاط نہیں دکھائے جاتے۔',
+                      )
+                    : _c(
+                        'Your exact location is not displayed '
+                            'to the requester. Live location sharing '
+                            'is not active in this demo.',
+                        'درخواست گزار کو آپ کا درست مقام نہیں دکھایا جاتا۔ '
+                            'اس ڈیمو میں لائیو مقام شیئرنگ فعال نہیں ہے۔',
+                      ),
               ),
             ],
           ),
@@ -1200,7 +1255,22 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                 children: [
                   Text(_c('Estimated arrival', 'متوقع آمد')),
                   AnimatedSwitcher(
-                    duration: LLMotion.fast,
+                    duration:
+                        LLMotionPreferences.shouldDisableAnimations(context)
+                        ? Duration.zero
+                        : LLMotion.fast,
+                    transitionBuilder: (child, animation) => ClipRect(
+                      child: SlideTransition(
+                        position:
+                            Tween<Offset>(
+                                  begin: const Offset(0, .65),
+                                  end: Offset.zero,
+                                )
+                                .chain(CurveTween(curve: LLMotion.standard))
+                                .animate(animation),
+                        child: FadeTransition(opacity: animation, child: child),
+                      ),
+                    ),
                     child: Text(
                       summary,
                       key: ValueKey(summary),
@@ -1220,12 +1290,30 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     image: true,
     liveRegion: live,
     label: live
-        ? _c(
-            'Demo route progress ${(_routeProgress * 100).round()} percent; '
-                'sample marker only, no live location.',
-            'ڈیمو راستے کی پیش رفت ${(_routeProgress * 100).round()} فیصد؛ '
-                'صرف نمونہ نشان، لائیو مقام نہیں۔',
-          )
+        ? _locationTrackingActive
+              ? _lastLiveFix == null
+                    ? _c(
+                        'Schematic route; foreground location service is '
+                            'active with consent. Exact coordinates are '
+                            'not shown.',
+                        'خاکہ راستہ؛ رضامندی کے ساتھ پیش منظر مقام سروس '
+                            'فعال ہے۔ درست نقاط نہیں دکھائے جاتے۔',
+                      )
+                    : _c(
+                        'Schematic route; a foreground location update '
+                            'was received with consent. Exact '
+                            'coordinates are not shown.',
+                        'خاکہ راستہ؛ رضامندی سے پیش منظر مقام اپ ڈیٹ ملا۔ '
+                            'درست نقاط نہیں دکھائے جاتے۔',
+                      )
+              : _c(
+                  'Demo route progress '
+                      '${(_routeProgress * 100).round()} percent; '
+                      'schematic marker only, no device location.',
+                  'ڈیمو راستے کی پیش رفت '
+                      '${(_routeProgress * 100).round()} فیصد؛ '
+                      'صرف خاکہ نشان، ڈیوائس مقام نہیں۔',
+                )
         : _c(
             'Illustrative map preview, not a live route',
             'مثالی نقشہ، لائیو راستہ نہیں',
@@ -1236,62 +1324,56 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(LLRadii.card),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [LLColors.pureWhite, LLColors.pearlMist],
-        ),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => ExcludeSemantics(
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              const Positioned.fill(
-                child: CustomPaint(painter: _SampleRoadPainter()),
-              ),
-              AnimatedPositioned(
+      clipBehavior: Clip.antiAlias,
+      child: ExcludeSemantics(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: _routeProgress),
                 duration: LLMotionPreferences.shouldDisableAnimations(context)
                     ? Duration.zero
                     : LLMotion.slow,
                 curve: LLMotion.standard,
-                left: live
-                    ? 18 + (constraints.maxWidth - 74) * _routeProgress
-                    : 18,
-                bottom: live
-                    ? 22 + (constraints.maxHeight - 72) * _routeProgress
-                    : 22,
-                child: LLMapPin(label: live ? 'Moving sample donor' : 'You'),
-              ),
-              const Positioned(
-                right: 22,
-                top: 24,
-                child: LLMapPin(label: 'Sample destination', accepted: true),
-              ),
-              Positioned(
-                bottom: 10,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: LLColors.pureWhite.withValues(alpha: .94),
-                    borderRadius: BorderRadius.circular(LLRadii.pill),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    child: Text(
-                      _c(
-                        'Sample route · no live location',
-                        'نمونہ راستہ · لائیو مقام نہیں',
-                      ),
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
+                builder: (context, progress, _) => CustomPaint(
+                  painter: _IsometricRoutePainter(
+                    foreground: Theme.of(context).colorScheme.onSurface,
+                    route: LLColors.lifeRed,
+                    accent: LLColors.redTint50,
+                    background: Theme.of(context).colorScheme.surface,
+                    progress: live ? progress : 1,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+            PositionedDirectional(
+              top: LLSpacing.unit * 2,
+              end: LLSpacing.unit * 2,
+              child: Chip(
+                avatar: const Icon(
+                  Icons.local_hospital_outlined,
+                  color: LLColors.lifeRed,
+                ),
+                label: Text(_c('Sample destination', 'نمونہ منزل')),
+              ),
+            ),
+            PositionedDirectional(
+              start: LLSpacing.unit * 2,
+              bottom: LLSpacing.unit * 2,
+              child: Chip(
+                avatar: Icon(
+                  live ? Icons.navigation_rounded : Icons.my_location_rounded,
+                  color: LLColors.lifeRed,
+                ),
+                label: Text(
+                  live
+                      ? _c('Moving sample marker', 'حرکت کرتا نمونہ نشان')
+                      : _c('You · sample', 'آپ · نمونہ'),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -1961,48 +2043,4 @@ class _IsometricRoutePainter extends CustomPainter {
       route != oldDelegate.route ||
       accent != oldDelegate.accent ||
       background != oldDelegate.background;
-}
-
-class _SampleRoadPainter extends CustomPainter {
-  const _SampleRoadPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final roadPaint = Paint()
-      ..color = LLColors.deepCrimson.withValues(alpha: .11)
-      ..strokeWidth = 18
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    final paths = [
-      Path()
-        ..moveTo(0, size.height * .28)
-        ..cubicTo(
-          size.width * .22,
-          size.height * .2,
-          size.width * .35,
-          size.height * .75,
-          size.width,
-          size.height * .56,
-        ),
-      Path()
-        ..moveTo(size.width * .2, 0)
-        ..cubicTo(
-          size.width * .34,
-          size.height * .35,
-          size.width * .58,
-          size.height * .44,
-          size.width * .65,
-          size.height,
-        ),
-      Path()
-        ..moveTo(0, size.height * .78)
-        ..lineTo(size.width, size.height * .14),
-    ];
-    for (final path in paths) {
-      canvas.drawPath(path, roadPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SampleRoadPainter oldDelegate) => false;
 }

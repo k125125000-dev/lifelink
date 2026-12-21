@@ -13,6 +13,7 @@ NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed throu
 - Not a CI-green declaration; no screen is marked [x]. Android APK build remains blocked by missing Android SDK.
 - D-08 declaration and accept: three confirmations, requester privacy/final-screening disclosure, and accessible slide-to-accept control retain DemoStore acceptance behavior. Targeted analysis clean; donor journey regression suite passes. D-08 is [~], pending CI and visual review.
 - D-09 route preview: full-screen custom isometric route illustration with animated route reveal, mapped donor/destination markers, glass destination card, configured ETA fallback, and Demo-labelled navigation action. Tested five screen states, Urdu at 200% text in dark theme, and acceptance navigation; targeted analysis clean. Drive folder 2 `selected final UI/` was not returned by Drive search, so implemented against the D-09 reference in `/home/user/google_drive/LifeLink_Batch4A_wip.html`.
+- D-10 live navigation: eased schematic marker follows the drawn route, ETA ring updates with vertically rolling digits, and a foreground `LocationService` interface is injected with a fake for tests. Demo never starts device tracking; only explicit `liveMode` plus `liveLocationConsent` starts the hook. Live fixes remain in memory, are not shown as exact coordinates, and tracking stops when leaving D-10. Five-state, 15-second ETA/marker progression, consent gate, and stop-on-arrival tests pass; targeted analysis clean. Batch 4B HTML reference checked; not using its unsupported distance/precision/ETA numerics.
 
 ## Mark key and Demo scope
 - [ ] Not started · [w] wireframe/template requiring a design-faithful rebuild · [~] built from its design in this session · [x] only after CI GREEN <commit>.
@@ -71,7 +72,7 @@ NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed throu
 - [~] D-07 Alert detail — rebuilt with reference-style crimson need hero, blood group medallion, response-window panel and compact request facts; unavailable deadline/distance remain explicitly unconfigured.
 - [~] D-08 Declaration and accept — three affirmations and an accessible Demo slide-to-accept control; behavior is local-only. Targeted analysis and donor-journey regression pass; requester privacy and medical disclaimer are retained.
 - [~] D-09 Accepted, route preview — D-08 WIP HTML isometric map reference: full-screen map illustration, eased route reveal, source/destination markers, glass destination card, configured ETA or explicit unconfigured state, and Demo-only navigation; tested five states and Urdu at 200% text/dark mode.
-- [w] D-10 Live navigation
+- [~] D-10 Live navigation — moving route marker/easing and rolling ETA ring, schematic map with no invented distance/ETA; foreground service interface, consent/live-mode gate, fake service test, stops on leaving screen.
 - [w] D-11 Arrival QR
 - [w] D-12 Thank-you
 - [w] D-13 Deferral

@@ -72,6 +72,31 @@ void main() {
     expect(find.text('Travel to the blood bank'), findsOneWidget);
   });
 
+  testWidgets('D-10 marker and ETA progress advance together', (tester) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({
+        'activeDonorRequestId': 'eta-test',
+        'requests': [
+          {'id': 'eta-test', 'state': 'accepted', 'etaSeconds': 60},
+        ],
+      }),
+    });
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-10'));
+    await pumpBounded(tester);
+    expect(find.textContaining('Sample ETA · 01:00'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pump();
+    expect(find.textContaining('Sample ETA · 00:45'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Demo route progress 25 percent')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('D-09 route map and destination adapt to Urdu at 200% text', (
     tester,
   ) async {
