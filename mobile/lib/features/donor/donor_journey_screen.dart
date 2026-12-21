@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +34,12 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   bool _canTravel = false;
   bool _requestHydrated = false;
   Map<String, Object?> _request = <String, Object?>{};
+  Timer? _navigationTimer;
+  bool _navigationStarted = false;
+  bool _navigationStartQueued = false;
+  int? _initialEtaSeconds;
+  int? _remainingEtaSeconds;
+  double _routeProgress = 0;
 
   @override
   void didChangeDependencies() {
@@ -53,6 +62,26 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           }
         : matches.first;
     _requestHydrated = true;
+    if (widget.screenId == 'D-10') _queueNavigationStart();
+  }
+
+  @override
+  void didUpdateWidget(covariant DonorJourneyScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.screenId == 'D-10' && widget.screenId != 'D-10') {
+      _navigationTimer?.cancel();
+      _navigationTimer = null;
+      _navigationStarted = false;
+    }
+    if (oldWidget.screenId != 'D-10' && widget.screenId == 'D-10') {
+      _queueNavigationStart();
+    }
+  }
+
+  @override
+  void dispose() {
+    _navigationTimer?.cancel();
+    super.dispose();
   }
 
   bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
@@ -471,6 +500,88 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ),
   );
 
+  int? get _configuredEtaSeconds {
+    final value = _request['etaSeconds'];
+    if (value is int && value > 0) return value;
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null && parsed > 0) return parsed;
+    }
+    return null;
+  }
+
+  String _formatEta(int seconds) {
+    final minutes = seconds ~/ 60;
+    final remainder = seconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:'
+        '${remainder.toString().padLeft(2, '0')}';
+  }
+
+  String get _etaSummary {
+    final seconds = _remainingEtaSeconds ?? _configuredEtaSeconds;
+    if (seconds == null) {
+      return _c(
+        'Sample ETA · not configured',
+        'نمونہ متوقع وقت · ترتیب نہیں دیا گیا',
+      );
+    }
+    return '${_c('Sample ETA · ', 'نمونہ متوقع وقت · ')}${_formatEta(seconds)}';
+  }
+
+  void _queueNavigationStart() {
+    if (_navigationStarted || _navigationStartQueued) return;
+    _navigationStartQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigationStartQueued = false;
+      if (mounted && widget.screenId == 'D-10') _startNavigation();
+    });
+  }
+
+  void _startNavigation() {
+    if (_navigationStarted) return;
+    _navigationStarted = true;
+    _initialEtaSeconds = _configuredEtaSeconds;
+    _remainingEtaSeconds = _initialEtaSeconds;
+    final store = DemoStoreScope.of(context)
+      ..setValue('donorStage', 'on_the_way');
+    _updateSharedRequest('on_the_way');
+    _navigationTimer = Timer.periodic(const Duration(seconds: 15), (timer) {
+      if (!mounted || widget.screenId != 'D-10') {
+        timer.cancel();
+        return;
+      }
+      final remaining = _remainingEtaSeconds;
+      final initial = _initialEtaSeconds;
+      setState(() {
+        if (remaining != null && initial != null) {
+          _remainingEtaSeconds = math.max(0, remaining - 15);
+          _routeProgress = 1 - (_remainingEtaSeconds! / initial);
+        } else {
+          _routeProgress = math.min(1, _routeProgress + 0.125);
+        }
+      });
+      store.setMapValue('donorNavigation', {
+        'progress': _routeProgress,
+        'remainingEtaSeconds': _remainingEtaSeconds,
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      if (_routeProgress >= 1) timer.cancel();
+    });
+  }
+
+  void _updateSharedRequest(String state) {
+    final store = DemoStoreScope.of(context);
+    final requestId = store.stringValue('activeDonorRequestId');
+    final requests = store.listValue('requests');
+    final index = requests.indexWhere((request) => request['id'] == requestId);
+    if (index < 0) return;
+    final updated = {...requests[index], 'state': state};
+    requests[index] = updated;
+    store
+      ..setValue('requests', requests)
+      ..setMapValue('activeRequest', updated);
+  }
+
   Widget _acceptedRoutePreview() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -490,9 +601,18 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
-            Text(_c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک')),
+            Text(
+              _requestText(
+                'hospital',
+                _c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک'),
+              ),
+            ),
             const SizedBox(height: 10),
-            Text(_c('ETA · not configured', 'متوقع وقت · ترتیب نہیں دیا گیا')),
+            Semantics(
+              liveRegion: true,
+              label: _etaSummary,
+              child: Text(_etaSummary),
+            ),
             Text(
               _c(
                 'This is an illustrative route preview. Live navigation '
@@ -539,14 +659,19 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           icon: Icons.check_circle_outline,
         )
       else ...[
-        _builtInMap(),
+        _builtInMap(live: true),
+        const SizedBox(height: 12),
+        _etaRing(),
         const SizedBox(height: 12),
         LLCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک'),
+                _requestText(
+                  'hospital',
+                  _c('Sample partner blood bank', 'نمونہ شراکت دار بلڈ بینک'),
+                ),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 6),
@@ -584,14 +709,74 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ],
   );
 
-  Widget _builtInMap() => Semantics(
+  Widget _etaRing() {
+    final initial = _initialEtaSeconds;
+    final remaining = _remainingEtaSeconds;
+    final ringValue = initial != null && remaining != null
+        ? (remaining / initial).clamp(0.0, 1.0)
+        : (1 - _routeProgress).clamp(0.0, 1.0);
+    final summary = _etaSummary;
+    return Semantics(
+      liveRegion: true,
+      label: _c('Navigation update. ', 'نیویگیشن اپ ڈیٹ۔ ') + summary,
+      child: LLCard(
+        child: Row(
+          children: [
+            SizedBox(
+              width: 60,
+              height: 60,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: ringValue),
+                duration: LLMotion.slow,
+                builder: (context, value, _) => CircularProgressIndicator(
+                  value: value,
+                  strokeWidth: 6,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
+                  color: LLColors.lifeRed,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_c('Estimated arrival', 'متوقع آمد')),
+                  AnimatedSwitcher(
+                    duration: LLMotion.fast,
+                    child: Text(
+                      summary,
+                      key: ValueKey(summary),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _builtInMap({bool live = false}) => Semantics(
     image: true,
-    label: _c(
-      'Illustrative map preview, not a live route',
-      'مثالی نقشہ، لائیو راستہ نہیں',
-    ),
+    liveRegion: live,
+    label: live
+        ? _c(
+            'Demo route progress ${(_routeProgress * 100).round()} percent; '
+                'sample marker only, no live location.',
+            'ڈیمو راستے کی پیش رفت ${(_routeProgress * 100).round()} فیصد؛ '
+                'صرف نمونہ نشان، لائیو مقام نہیں۔',
+          )
+        : _c(
+            'Illustrative map preview, not a live route',
+            'مثالی نقشہ، لائیو راستہ نہیں',
+          ),
     child: Container(
-      height: 220,
+      height: live ? 250 : 220,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(LLRadii.card),
@@ -602,46 +787,56 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           colors: [LLColors.pureWhite, LLColors.pearlMist],
         ),
       ),
-      child: ExcludeSemantics(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            const Positioned.fill(
-              child: CustomPaint(painter: _SampleRoadPainter()),
-            ),
-            const Positioned(
-              left: 18,
-              bottom: 22,
-              child: LLMapPin(label: 'You'),
-            ),
-            const Positioned(
-              right: 22,
-              top: 24,
-              child: LLMapPin(label: 'Sample destination', accepted: true),
-            ),
-            Positioned(
-              bottom: 10,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: LLColors.pureWhite.withValues(alpha: .94),
-                  borderRadius: BorderRadius.circular(LLRadii.pill),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ExcludeSemantics(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const Positioned.fill(
+                child: CustomPaint(painter: _SampleRoadPainter()),
+              ),
+              AnimatedPositioned(
+                duration: LLMotionPreferences.shouldDisableAnimations(context)
+                    ? Duration.zero
+                    : LLMotion.slow,
+                curve: LLMotion.standard,
+                left: live
+                    ? 18 + (constraints.maxWidth - 74) * _routeProgress
+                    : 18,
+                bottom: live
+                    ? 22 + (constraints.maxHeight - 72) * _routeProgress
+                    : 22,
+                child: LLMapPin(label: live ? 'Moving sample donor' : 'You'),
+              ),
+              const Positioned(
+                right: 22,
+                top: 24,
+                child: LLMapPin(label: 'Sample destination', accepted: true),
+              ),
+              Positioned(
+                bottom: 10,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: LLColors.pureWhite.withValues(alpha: .94),
+                    borderRadius: BorderRadius.circular(LLRadii.pill),
                   ),
-                  child: Text(
-                    _c(
-                      'Illustrative map · no live location',
-                      'مثالی نقشہ · لائیو مقام نہیں',
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
                     ),
-                    style: Theme.of(context).textTheme.labelSmall,
+                    child: Text(
+                      _c(
+                        'Sample route · no live location',
+                        'نمونہ راستہ · لائیو مقام نہیں',
+                      ),
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
