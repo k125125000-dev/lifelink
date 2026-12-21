@@ -69,7 +69,9 @@ class _RequestStatusTimelineScreenState
     final isTerminal =
         timelineState == 'fulfilled' ||
         activeState == 'cancelled' ||
-        activeState == 'rejected';
+        activeState == 'rejected' ||
+        activeState == 'expired' ||
+        activeState == 'closed';
     final next = activeState == 'queued'
         ? 'submitted'
         : currentIndex >= _states.length - 1
@@ -211,6 +213,16 @@ class _RequestStatusTimelineScreenState
                 onPressed: () => context.go(
                   LLRoutePaths.mobileScreen('R-10?state=fulfilled'),
                 ),
+              ),
+            ],
+            if (!isTerminal) ...[
+              const SizedBox(height: LLSpacing.cardGap),
+              OutlinedButton.icon(
+                onPressed: () => context.go(
+                  LLRoutePaths.mobileScreen('R-14?state=$activeState'),
+                ),
+                icon: const Icon(Icons.cancel_outlined),
+                label: Text(l10n.text('cancelRequestTitle')),
               ),
             ],
             const SizedBox(height: LLSpacing.cardGap),

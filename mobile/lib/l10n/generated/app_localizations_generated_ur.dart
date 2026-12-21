@@ -337,6 +337,52 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
   String get seriesConfirmCancelOccurrence => 'موقع منسوخ کریں';
 
   @override
+  String get cancelRequestTitle => 'درخواست منسوخ کریں';
+
+  @override
+  String get cancelRequestIntro =>
+      'درخواست مکمل ہونے سے پہلے منسوخ کی جا سکتی ہے۔ تصدیق سے پہلے اثرات دیکھیں۔';
+
+  @override
+  String get cancelRequestOpenConfirm => 'منسوخی کا جائزہ لیں';
+
+  @override
+  String get cancelRequestConfirmTitle => 'یہ درخواست منسوخ کریں؟';
+
+  @override
+  String get cancelRequestConsequence =>
+      'لائیو موڈ میں قبول کرنے والے عطیہ دہندگان کو 60 سیکنڈ کے اندر اطلاع اور شکریہ کا پیغام بھیجا جائے گا۔ زیرِ التوا الرٹس واپس لیے جائیں گے۔';
+
+  @override
+  String get cancelRequestDemoNoNotify =>
+      'صرف ڈیمو: منسوخی مقامی طور پر محفوظ ہوگی۔ کسی عطیہ دہندہ کو اطلاع یا پیغام نہیں بھیجا جائے گا۔';
+
+  @override
+  String get cancelRequestKeep => 'درخواست برقرار رکھیں';
+
+  @override
+  String get cancelRequestConfirmButton => 'منسوخی کی تصدیق کریں';
+
+  @override
+  String get cancelRequestSaved =>
+      'اس ڈیمو میں درخواست منسوخ ہوگئی۔ عطیہ دہندہ کا رابطہ اب پوشیدہ ہے۔';
+
+  @override
+  String get cancelRequestUnavailable =>
+      'صرف نامکمل درخواست منسوخ کی جا سکتی ہے۔';
+
+  @override
+  String get cancelRequestNoRequest => 'کوئی کھلی نمونہ درخواست نہیں';
+
+  @override
+  String get cancelRequestOffline =>
+      'آف لائن · منسوخی صرف اسی ڈیوائس پر محفوظ ہے۔ کسی عطیہ دہندہ کو اطلاع نہیں ہوگی۔';
+
+  @override
+  String get cancelRequestError =>
+      'نمونہ درخواست اپ ڈیٹ نہیں ہو سکی۔ کچھ بھی نہیں بھیجا گیا۔';
+
+  @override
   String get needBloodTitle => 'خون چاہیے';
 
   @override

@@ -340,6 +340,52 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
   String get seriesConfirmCancelOccurrence => 'Cancel occurrence';
 
   @override
+  String get cancelRequestTitle => 'Cancel request';
+
+  @override
+  String get cancelRequestIntro =>
+      'You can cancel before the request is fulfilled. Review what happens before confirming.';
+
+  @override
+  String get cancelRequestOpenConfirm => 'Review cancellation';
+
+  @override
+  String get cancelRequestConfirmTitle => 'Cancel this request?';
+
+  @override
+  String get cancelRequestConsequence =>
+      'In Live mode, accepted donors are notified within 60 seconds and receive a thank-you. Pending alerts are withdrawn.';
+
+  @override
+  String get cancelRequestDemoNoNotify =>
+      'Demo only: cancellation is saved locally. No donor is notified and no message is sent.';
+
+  @override
+  String get cancelRequestKeep => 'Keep request';
+
+  @override
+  String get cancelRequestConfirmButton => 'Confirm cancellation';
+
+  @override
+  String get cancelRequestSaved =>
+      'Request cancelled in this Demo. Donor contact is now hidden.';
+
+  @override
+  String get cancelRequestUnavailable =>
+      'Only a request that is not fulfilled can be cancelled.';
+
+  @override
+  String get cancelRequestNoRequest => 'No open sample request';
+
+  @override
+  String get cancelRequestOffline =>
+      'Offline · cancellation is saved only on this device. No donor is notified.';
+
+  @override
+  String get cancelRequestError =>
+      'The sample request could not be updated. Nothing was sent.';
+
+  @override
   String get needBloodTitle => 'Need blood';
 
   @override

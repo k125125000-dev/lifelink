@@ -716,6 +716,84 @@ abstract class AppLocalizationsGenerated {
   /// **'Cancel occurrence'**
   String get seriesConfirmCancelOccurrence;
 
+  /// No description provided for @cancelRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequestTitle;
+
+  /// No description provided for @cancelRequestIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel before the request is fulfilled. Review what happens before confirming.'**
+  String get cancelRequestIntro;
+
+  /// No description provided for @cancelRequestOpenConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Review cancellation'**
+  String get cancelRequestOpenConfirm;
+
+  /// No description provided for @cancelRequestConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get cancelRequestConfirmTitle;
+
+  /// No description provided for @cancelRequestConsequence.
+  ///
+  /// In en, this message translates to:
+  /// **'In Live mode, accepted donors are notified within 60 seconds and receive a thank-you. Pending alerts are withdrawn.'**
+  String get cancelRequestConsequence;
+
+  /// No description provided for @cancelRequestDemoNoNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only: cancellation is saved locally. No donor is notified and no message is sent.'**
+  String get cancelRequestDemoNoNotify;
+
+  /// No description provided for @cancelRequestKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request'**
+  String get cancelRequestKeep;
+
+  /// No description provided for @cancelRequestConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm cancellation'**
+  String get cancelRequestConfirmButton;
+
+  /// No description provided for @cancelRequestSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled in this Demo. Donor contact is now hidden.'**
+  String get cancelRequestSaved;
+
+  /// No description provided for @cancelRequestUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a request that is not fulfilled can be cancelled.'**
+  String get cancelRequestUnavailable;
+
+  /// No description provided for @cancelRequestNoRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'No open sample request'**
+  String get cancelRequestNoRequest;
+
+  /// No description provided for @cancelRequestOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · cancellation is saved only on this device. No donor is notified.'**
+  String get cancelRequestOffline;
+
+  /// No description provided for @cancelRequestError.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample request could not be updated. Nothing was sent.'**
+  String get cancelRequestError;
+
   /// No description provided for @needBloodTitle.
   ///
   /// In en, this message translates to:
