@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_routes.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
+import '../../design_system/widgets/batch_3b_hero.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -70,6 +71,13 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
 
   bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
   String _copy(String en, String ur) => _isUrdu ? ur : en;
+  String get _initials => _name.text
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((part) => part.isNotEmpty)
+      .take(2)
+      .map((part) => part.substring(0, 1).toUpperCase())
+      .join();
 
   String get _title => switch (widget.screenId) {
     'D-01' => _copy('Donor basics', 'عطیہ دہندہ کی بنیادی معلومات'),
@@ -85,7 +93,10 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   Widget build(BuildContext context) {
     if (widget.state != 'success') return _stateScreen();
     return Scaffold(
-      appBar: widget.screenId == 'D-06'
+      appBar:
+          widget.screenId == 'D-06' ||
+              widget.screenId == 'D-01' ||
+              widget.screenId == 'D-02'
           ? null
           : LLAppBar(
               title: _title,
@@ -184,19 +195,19 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   Widget _basics() => ListView(
     padding: const EdgeInsets.all(LLSpacing.screen),
     children: [
-      _demoNotice(),
-      const SizedBox(height: 12),
-      const LinearProgressIndicator(
-        value: 0.2,
-        color: LLColors.lifeRed,
-        backgroundColor: LLColors.pearlMist,
-      ),
-      const SizedBox(height: 8),
-      Text(_copy('Step 1 of 5', 'مرحلہ 1 از 5')),
-      const SizedBox(height: 16),
-      _hero(
-        Icons.person_outline,
-        _copy('Start with the basics', 'بنیادی معلومات سے آغاز کریں'),
+      Batch3BHero(
+        kind: Batch3BHeroKind.donor,
+        height: 352,
+        artTop: 206,
+        onBack: () => context.go(LLRoutePaths.mobileScreen('G-10')),
+        title: _copy('Tell us about you', 'اپنے بارے میں بتائیں'),
+        subtitle: _copy(
+          'We only keep what we need.',
+          'ہم صرف وہی رکھتے ہیں جو ضروری ہو۔',
+        ),
+        step: _copy('Step 1 of 5', 'مرحلہ 1 از 5'),
+        initials: _initials,
+        areaEnabled: _areaConsent,
       ),
       const SizedBox(height: 12),
       LLBanner(
@@ -213,6 +224,7 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
       const SizedBox(height: 12),
       TextField(
         controller: _name,
+        onChanged: (_) => setState(() {}),
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(labelText: _copy('Full name', 'پورا نام')),
       ),
@@ -339,12 +351,18 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   Widget _bloodGroupScreen() => ListView(
     padding: const EdgeInsets.all(LLSpacing.screen),
     children: [
-      _demoNotice(),
-      const SizedBox(height: 14),
-      _hero(
-        Icons.bloodtype_outlined,
-        _bloodGroup ??
-            _copy('Choose your blood group', 'اپنا بلڈ گروپ منتخب کریں'),
+      Batch3BHero(
+        kind: Batch3BHeroKind.bloodGroup,
+        height: 420,
+        artTop: 204,
+        onBack: () => context.go(LLRoutePaths.donorJourney('D-01')),
+        title: _copy('Your blood group', 'آپ کا بلڈ گروپ'),
+        subtitle: _copy(
+          'Tap the drop that matches you',
+          'اپنے گروپ والی بوند پر ٹیپ کریں',
+        ),
+        step: _copy('Step 2 of 5', 'مرحلہ 2 از 5'),
+        bloodGroup: _bloodGroup,
       ),
       const SizedBox(height: 14),
       Wrap(

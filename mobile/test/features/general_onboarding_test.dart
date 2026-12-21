@@ -301,10 +301,10 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester, '/screen/G-08');
-    final accept = find.widgetWithText(LLButton, 'Accept and continue · Demo');
+    final accept = find.widgetWithText(LLButton, 'I agree and continue');
     expect(tester.widget<LLButton>(accept).onPressed, isNull);
     expect(
-      find.textContaining('Final screening takes place at the centre.'),
+      find.textContaining('Final screening is done at the centre.'),
       findsOneWidget,
     );
 
@@ -323,7 +323,7 @@ void main() {
     );
     await pumpScreen(tester, '/screen/G-08');
     final privacyCopy = find.textContaining(
-      'Nearby matching uses only an approximate area',
+      'We use your number to verify you and your area',
     );
     await tester.scrollUntilVisible(
       privacyCopy,
@@ -332,7 +332,7 @@ void main() {
     );
     expect(privacyCopy, findsOneWidget);
 
-    final accept = find.widgetWithText(LLButton, 'Accept and continue · Demo');
+    final accept = find.widgetWithText(LLButton, 'I agree and continue');
     await tester.drag(find.byType(ListView), const Offset(0, -5000));
     await pumpBounded(tester);
     expect(tester.widget<LLButton>(accept).onPressed, isNotNull);

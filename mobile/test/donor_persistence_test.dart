@@ -88,17 +88,29 @@ void main() {
   ) async {
     disableMotionForTest();
     await pumpDonor(tester, 'D-01');
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'Demo Donor');
-    await tester.enterText(fields.at(1), '04/1992');
-    await tester.enterText(fields.at(2), 'Woman');
-    await tester.enterText(fields.at(3), '65');
+    Finder field(String label) => find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.labelText == label,
+    );
+    await tester.enterText(field('Full name'), 'Demo Donor');
+    await tester.enterText(field('Birth month and year · MM/YYYY'), '04/1992');
+    await tester.scrollUntilVisible(
+      find.text('Gender'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(field('Gender'), 'Woman');
+    await tester.scrollUntilVisible(
+      find.text('Weight · kg'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(field('Weight · kg'), '65');
     await tester.scrollUntilVisible(
       find.text('City and area'),
       120,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.enterText(find.byType(TextField).last, 'Sample area');
+    await tester.enterText(field('City and area'), 'Sample area');
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await pumpBounded(tester);
     await tester.tap(find.text('Continue'));

@@ -1,4 +1,4 @@
-NEXT STEP: Continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 and G-04 are self-designed from the SRS and Design Bible after checking the supplied Batch 3A WIP HTML and final ZIP; neither contains these screens. G-05–G-07 are rebuilt from Batch 3A Part 1. R-02 and D-15 are rebuilt from Batch 2B; LLBottomNav and D-06 match Batch 2A. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Batch 3B visual rebuild and permission integration are implemented with focused tests; continue Batch 4A D-03, D-04, D-05, D-08, D-09, then 4B D-10–D-14, Batch 5 D-16–D-20, Batch 7 G-13/G-14, Batch 8 G-15–G-19, and self-designed Batch 9 G-20–G-22 and push cards. Never mark [x] without the user message CI GREEN <commit>. G-02/G-04 are self-designed from the SRS/Design Bible; G-05–G-07 use Batch 3A Part 1; R-02/D-15 use Batch 2B; LLBottomNav/D-06 use Batch 2A; R-15 is self-designed from FR-INV-012/Design Bible.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -38,9 +38,9 @@ NEXT STEP: Continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 and G-
 - [~] G-05 Phone entry — compared with Batch 3A Part 1 light/dark references; rebuilt as crimson progress hero with code-entry form, +92 prefix, privacy copy and explicit local Demo action. 200% type layout switches to a stacked phone field and compact action.
 - [~] G-06 OTP — compared with Batch 3A Part 1 light/dark references; rebuilt with the shared quarter-progress drop hero, six accessible digit boxes, exact local Demo code handling and explicit no-SMS disclosure. No unsupported expiry or resend timer is shown.
 - [~] G-07 Role choice — compared with Batch 3A Part 1 light/dark references; rebuilt with donor/requester illustrated choice cards, Both selection, persisted role behavior and pinned Continue. Large text reflows cards into scrollable full-width tiles.
-- [w] G-08 Terms and privacy consent — read-to-end unlock is covered; sample copy distinguishes opt-in approximate-area matching from separate live location and keeps donor contact private until acceptance. Legal text remains pending OQ-11.
-- [w] G-09 Notification permission primer — Demo has no notification-permission API: its permission action is disabled, and Continue/Not now only advance without writing `notificationsEnabled`; that flag must only reflect an authorized/provisional system result when integration is added.
-- [w] G-10 Location permission primer — independent area/live-location controls now use trailing adaptive switches, both start off, each persists its own consent, and the destination still follows the saved donor/requester role. System location permission remains unconnected in Demo.
+- [~] G-08 Consent — rebuilt against Batch 3B: full-height shield hero, scroll-linked progress ring, three policy cards, legal-review placeholder, persistent medical disclaimer above consent action, and read-to-end unlock. Full approved policy remains pending OQ-11.
+- [~] G-09 Notification primer — Batch 3B bell hero and four alert-purpose cards; Android permission check/request uses PermissionService, records only granted/provisional status, offers app settings after permanent denial, and Not now advances without a request. Demo factory and widget tests use FakePermissionService.
+- [~] G-10 Location primer — Batch 3B map hero, separate default-off area/live switches, OS permission requested only on opt-in, approximate allowed for area only, precise foreground required for live sharing, permanent-denial settings route, and role-based continuation preserved. No background permission.
 - [~] G-11 Inbox — rebuilt with crimson header, persistent All/Urgent/Updates filters, DemoStore-backed sample notifications/read state, and a constrained urgent empty state.
 - [~] G-12 Profile hub — reference-style crimson profile medallion, local sample profile/group/history facts, persisted role selector, grouped account/privacy rows, and explicit Settings summary/route.
 - [w] G-13 Edit profile
@@ -55,8 +55,8 @@ NEXT STEP: Continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 and G-
 - [w] G-22 System states
 
 ### Donor/mobile
-- [w] D-01 Donor basics — explicitly frames profile and availability as self-reported, not medical clearance; donation-centre staff determine eligibility during screening.
-- [w] D-02 Blood group — the eight selectable groups are saved as self-declared, confirmation-by-blood-bank values; an Urdu/200%-text test verifies RTL shell with LTR blood-group labels.
+- [~] D-01 Donor basics — Batch 3B donor-drop/map hero with live initials, step/back continuity, local profile persistence, and self-reported-not-clearance disclaimer; existing form behaviors retained.
+- [~] D-02 Blood group — Batch 3B preview-drop hero with selected group, eight LTR choices, self-declared/blood-bank-confirmation copy, and Urdu/200%-text test.
 - [w] D-03 Health questionnaire
 - [w] D-04 Location consent
 - [w] D-05 Registration complete
@@ -140,7 +140,7 @@ NEXT STEP: Continue Batch 3B in order: G-08, G-09, G-10, D-01, D-02. G-02 and G-
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- G-01–G-22 and D-01–D-20 code paths exist as WIP. G-01 and G-03 are the first screens rebuilt against the Drive Batch 1 board; all other `[w]` screens still need their source-matched visual rebuild. No screen is marked `[x]` or CI-green.
+- G-01–G-22 and D-01–D-20 code paths exist as WIP. Batch 3B screens G-08/G-09/G-10/D-01/D-02 have been visually rebuilt and wired; 7 permission-primer widget tests, onboarding, donor journey, and donor persistence suites pass; targeted analysis reports no issues. Android APK build could not run because the workspace has no Android SDK. No screen is marked [x] or CI-green.
 - R-01 home tests now use bounded pumps; shared test helpers disable perpetual R-01/R-06 motion before the app is pumped and reset the test override after each test. `requester_home_test.dart` passes all five tests, and R-02–R-04 plus R-05–R-07 regression suites pass. `pumpAndSettle` has been removed from all tests. Targeted analyzer first timed out; the single retry reported one unused import, which was removed, but analysis was not rerun after that fix under the one-retry limit.
 - R-02–R-04 are implemented and routed from Batch 2B/6A; their analysis and requester-flow widget tests passed. R-04's attachment is a labelled local Demo sample; real file upload is not implemented.
 - R-05 is implemented from Batch 6A with local idempotent Demo submission, duplicate warning and offline outbox; its analysis and status-flow tests passed.

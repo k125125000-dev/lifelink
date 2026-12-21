@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/permissions/permission_service.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
+import '../../design_system/widgets/batch_3b_hero.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
 import 'onboarding_art.dart';
 
@@ -44,6 +46,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
   bool _didRestoreRole = false;
   bool _didRestoreReport = false;
   bool _didCheckConnectivity = false;
+  bool _didCheckPermissions = false;
+  bool _permissionBusy = false;
+  PermissionOutcome? _notificationOutcome;
+  LocationOutcome? _locationOutcome;
   bool _checkingConnectivity = false;
   String _phone = '';
   String _otp = '';
@@ -55,6 +61,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
   late final PageController _onboardingController = PageController();
   late final ScrollController _consentController = ScrollController();
   bool _consentAtEnd = false;
+  bool _consentUpdateScheduled = false;
+  double _consentProgress = 0;
   bool _notificationsEnabled = false;
   bool _areaLocationEnabled = false;
   bool _liveLocationEnabled = false;
@@ -74,6 +82,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final store = DemoStoreScope.of(context);
+    if (!_didCheckPermissions &&
+        (widget.screenId == 'G-09' || widget.screenId == 'G-10')) {
+      _didCheckPermissions = true;
+      unawaited(_checkPermissionState());
+    }
     if (!_didRestoreRole && store.isLoaded) {
       _didRestoreRole = true;
       final savedRole = store.stringValue('role');
@@ -1271,27 +1284,44 @@ class _GeneralScreenState extends State<GeneralScreen> {
   }
 
   Widget _consentScreen() => Scaffold(
-    appBar: LLAppBar(
-      title: _title,
-      leading: IconButton(
-        tooltip: _copy('Back', 'واپس'),
-        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-07')),
-        icon: const Icon(Icons.arrow_back),
-      ),
-    ),
     body: SafeArea(
       child: Column(
         children: [
+          Batch3BHero(
+            kind: Batch3BHeroKind.shield,
+            height: 392,
+            artTop: 206,
+            onBack: () => context.go(LLRoutePaths.mobileScreen('G-07')),
+            title: _copy('Before you start', 'شروع کرنے سے پہلے'),
+            subtitle: _copy(
+              'Read each card to unlock the button',
+              'بٹن کھولنے کے لیے ہر کارڈ پڑھیں',
+            ),
+            readProgress: _consentProgress,
+          ),
           Expanded(
             child: NotificationListener<ScrollNotification>(
               onNotification: (notification) {
-                if (notification.metrics.axis == Axis.vertical) {
-                  final reachedEnd =
-                      notification.metrics.pixels >=
-                      notification.metrics.maxScrollExtent - 8;
-                  if (reachedEnd != _consentAtEnd) {
-                    setState(() => _consentAtEnd = reachedEnd);
-                  }
+                if (notification.metrics.axis == Axis.vertical &&
+                    !_consentUpdateScheduled) {
+                  _consentUpdateScheduled = true;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _consentUpdateScheduled = false;
+                    if (!mounted || !_consentController.hasClients) return;
+                    final position = _consentController.position;
+                    final extent = position.maxScrollExtent;
+                    final progress = extent <= 0
+                        ? 1.0
+                        : (position.pixels / extent).clamp(0.0, 1.0);
+                    final reachedEnd = position.pixels >= extent - 8;
+                    if (reachedEnd != _consentAtEnd ||
+                        (progress - _consentProgress).abs() > .01) {
+                      setState(() {
+                        _consentAtEnd = reachedEnd;
+                        _consentProgress = progress;
+                      });
+                    }
+                  });
                 }
                 return false;
               },
@@ -1299,86 +1329,68 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 controller: _consentController,
                 padding: const EdgeInsets.all(LLSpacing.screen),
                 children: [
-                  _demoNotice(),
-                  const SizedBox(height: 18),
-                  _heroMark(
-                    Icons.policy_outlined,
-                    _copy(
-                      'Review before continuing',
-                      'جاری رکھنے سے پہلے جائزہ لیں',
-                    ),
-                    size: 150,
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    _copy(
-                      'How LifeLink handles your '
-                          'information',
-                      'LifeLink آپ کی معلومات کیسے '
-                          'سنبھالتا ہے',
-                    ),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 12),
                   _consentSummaryCard(
                     Icons.phone_android,
-                    _copy('Account and updates', 'اکاؤنٹ اور اپ ڈیٹس'),
                     _copy(
-                      'Your phone number is used for '
-                          'sign-in and essential request '
-                          'updates. Nearby matching uses '
-                          'only an approximate area when '
-                          'you opt in; live location is a '
-                          'separate choice.',
-                      'آپ کا فون نمبر سائن اِن اور '
-                          'ضروری درخواست اپ ڈیٹس کے لیے '
-                          'استعمال ہوتا ہے۔ قریبی تلاش میں '
-                          'صرف آپ کی اجازت سے اندازاً '
-                          'علاقہ استعمال ہوتا ہے؛ لائیو '
-                          'مقام الگ اختیار ہے۔',
+                      'How LifeLink uses your data',
+                      'LifeLink آپ کا ڈیٹا کیسے استعمال کرتا ہے',
+                    ),
+                    _copy(
+                      'We use your number to verify you and your area to '
+                          'find nearby requests. Your details are shared only '
+                          'after you accept a request.',
+                      'ہم آپ کا نمبر تصدیق اور آپ کا علاقہ قریبی درخواستیں '
+                          'تلاش کرنے کے لیے استعمال کرتے ہیں۔ تفصیلات صرف '
+                          'درخواست قبول کرنے کے بعد شیئر ہوتی ہیں۔',
                     ),
                   ),
                   const SizedBox(height: 10),
                   _consentSummaryCard(
-                    Icons.location_on_outlined,
-                    _copy('Location choices', 'مقام کے اختیارات'),
+                    Icons.tune,
+                    _copy('Your choices', 'آپ کے اختیارات'),
                     _copy(
-                      'Area matching and live '
-                          'location are '
-                          'separate choices. Both start '
-                          'off.',
-                      'علاقے کی بنیاد پر تلاش اور '
-                          'لائیو مقام الگ '
-                          'اختیارات ہیں۔ دونوں ابتدا میں '
-                          'بند ہیں۔',
+                      'You can pause alerts, turn off location, and export '
+                          'or delete your data in Settings at any time.',
+                      'آپ کسی بھی وقت ترتیبات میں الرٹس روک سکتے ہیں، مقام '
+                          'بند کر سکتے ہیں، اور اپنا ڈیٹا برآمد یا '
+                          'حذف کر سکتے ہیں۔',
                     ),
                   ),
                   const SizedBox(height: 10),
                   _consentSummaryCard(
-                    Icons.visibility_off_outlined,
+                    Icons.health_and_safety_outlined,
+                    _copy('Medical disclaimer', 'طبی دستبرداری'),
                     _copy(
-                      'Privacy before acceptance',
-                      'قبول کرنے سے پہلے رازداری',
-                    ),
-                    _copy(
-                      'A requester does not see a '
-                          'donor phone '
-                          'number before the donor accepts.',
-                      'عطیہ دہندہ کے قبول کرنے سے '
-                          'پہلے درخواست '
-                          'گزار اس کا فون نمبر نہیں دیکھتا۔',
+                      'LifeLink helps coordinate donors. It does not give '
+                          'medical advice. Final screening is done at '
+                          'the centre.',
+                      'LifeLink عطیہ دہندگان کو مربوط کرتا ہے۔ یہ طبی مشورہ '
+                          'نہیں دیتا۔ حتمی اسکریننگ مرکز پر ہوتی ہے۔',
                     ),
                   ),
                   const SizedBox(height: 12),
-                  TextButton.icon(
-                    onPressed: _showPolicyConfiguration,
-                    icon: const Icon(Icons.open_in_new),
-                    label: Text(
-                      _copy(
-                        'View full policy text',
-                        'مکمل پالیسی کا متن دیکھیں',
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        onPressed: _showPolicyConfiguration,
+                        icon: const Icon(Icons.open_in_new),
+                        label: Text(
+                          _copy('Read the full Terms', 'مکمل شرائط پڑھیں'),
+                        ),
                       ),
-                    ),
+                      TextButton.icon(
+                        onPressed: _showPolicyConfiguration,
+                        icon: const Icon(Icons.open_in_new),
+                        label: Text(
+                          _copy(
+                            'Read the Privacy Policy',
+                            'پرائیویسی پالیسی پڑھیں',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   Text(
                     _copy(
@@ -1394,62 +1406,88 @@ class _GeneralScreenState extends State<GeneralScreen> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              LLSpacing.screen,
-              4,
-              LLSpacing.screen,
-              LLSpacing.screen,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                LinearProgressIndicator(
-                  value: _consentAtEnd ? 1 : null,
-                  minHeight: 3,
-                  color: LLColors.lifeRed,
-                  backgroundColor: LLColors.pearlMist,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  LLSpacing.screen,
+                  4,
+                  LLSpacing.screen,
+                  LLSpacing.screen,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  _copy(
-                    'LifeLink coordinates requests. '
-                        'It does not '
-                        'determine medical fitness. '
-                        'Final screening '
-                        'takes place at the centre.',
-                    'LifeLink درخواستوں میں تعاون '
-                        'کرتا ہے، طبی '
-                        'اہلیت کا فیصلہ نہیں۔ حتمی '
-                        'اسکریننگ مرکز پر '
-                        'ہوگی۔',
-                  ),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _consentAtEnd
+                          ? _copy(
+                              'All read. You can continue.',
+                              'سب پڑھ لیا۔ آپ جاری رکھ سکتے ہیں۔',
+                            )
+                          : _copy(
+                              'Keep reading to unlock · '
+                                  '${(_consentProgress * 100).round()}%',
+                              'کھولنے کے لیے پڑھتے رہیں · '
+                                  '${(_consentProgress * 100).round()}%',
+                            ),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    LLCard(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.info_outline,
+                            color: LLColors.lifeRed,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _copy(
+                                'Important: LifeLink helps coordinate donors. '
+                                    'It does not '
+                                    'give medical advice. Final screening is '
+                                    'done at the centre.',
+                                'اہم: LifeLink عطیہ دہندگان کو مربوط کرتا ہے۔ '
+                                    'یہ طبی مشورہ نہیں دیتا۔ حتمی اسکریننگ '
+                                    'مرکز پر ہوتی ہے۔',
+                              ),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    LLButton(
+                      label: _copy(
+                        'I agree and continue',
+                        'میں متفق ہوں اور جاری رکھیں',
+                      ),
+                      onPressed: _consentAtEnd
+                          ? () {
+                              DemoStoreScope.of(
+                                context,
+                              ).setValue('termsAccepted', true);
+                              context.go(LLRoutePaths.mobileScreen('G-09'));
+                            }
+                          : null,
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          context.go(LLRoutePaths.mobileScreen('G-07')),
+                      child: Text(
+                        _copy(
+                          'Decline and go back',
+                          'مسترد کریں اور واپس جائیں',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                LLButton(
-                  label: _copy(
-                    'Accept and continue · Demo',
-                    'قبول کریں اور جاری رکھیں · ڈیمو',
-                  ),
-                  onPressed: _consentAtEnd
-                      ? () {
-                          DemoStoreScope.of(
-                            context,
-                          ).setValue('termsAccepted', true);
-                          context.go(LLRoutePaths.mobileScreen('G-09'));
-                        }
-                      : null,
-                ),
-                TextButton(
-                  onPressed: () =>
-                      context.go(LLRoutePaths.mobileScreen('G-07')),
-                  child: Text(
-                    _copy('Decline and go back', 'مسترد کریں اور واپس جائیں'),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -1506,114 +1544,241 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
-  // Permission integration is intentionally unavailable in this Demo build.
-  // Advancing must not be mistaken for granting notification permission.
+  Future<void> _checkPermissionState() async {
+    final permissions = PermissionServiceScope.of(context);
+    if (widget.screenId == 'G-09') {
+      final state = await permissions.checkNotifications();
+      if (!mounted) return;
+      final allowed =
+          state == PermissionOutcome.granted ||
+          state == PermissionOutcome.provisional;
+      setState(() {
+        _notificationOutcome = state;
+        _notificationsEnabled = allowed;
+      });
+      DemoStoreScope.of(context).setValue('notificationsEnabled', allowed);
+      return;
+    }
+    final state = await permissions.checkForegroundLocation();
+    if (!mounted) return;
+    final locationBlocked =
+        state == LocationOutcome.denied ||
+        state == LocationOutcome.permanentlyDenied ||
+        state == LocationOutcome.restricted;
+    setState(() {
+      _locationOutcome = state;
+      if (locationBlocked) {
+        _areaLocationEnabled = false;
+        _liveLocationEnabled = false;
+      }
+    });
+    if (locationBlocked) {
+      DemoStoreScope.of(context)
+        ..setValue('approximateLocation', false)
+        ..setValue('liveLocationConsent', false);
+    }
+  }
+
+  Future<void> _requestNotifications() async {
+    if (_permissionBusy) return;
+    setState(() => _permissionBusy = true);
+    final result = await PermissionServiceScope.of(
+      context,
+    ).requestNotifications();
+    if (!mounted) return;
+    setState(() {
+      _permissionBusy = false;
+      _notificationOutcome = result;
+      _notificationsEnabled =
+          result == PermissionOutcome.granted ||
+          result == PermissionOutcome.provisional;
+    });
+    DemoStoreScope.of(
+      context,
+    ).setValue('notificationsEnabled', _notificationsEnabled);
+  }
+
+  Future<void> _openAppSettings() async {
+    await PermissionServiceScope.of(context).openSettings();
+    if (mounted) await _checkPermissionState();
+  }
+
   void _continueNotificationSetup() =>
       context.go(LLRoutePaths.mobileScreen('G-10'));
 
   Widget _notificationPrimerScreen() => Scaffold(
-    appBar: LLAppBar(title: _title),
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
+      bottom: false,
+      child: Column(
         children: [
-          _demoNotice(),
-          const SizedBox(height: 20),
-          _heroMark(
-            Icons.notifications_active_outlined,
-            _copy(
-              'Important updates, when you '
-                  'need them',
-              'ضروری وقت پر اہم اپ ڈیٹس',
+          Batch3BHero(
+            kind: Batch3BHeroKind.bell,
+            height: 392,
+            artTop: 196,
+            showContinuityDrop: false,
+            onBack: () => context.go(LLRoutePaths.mobileScreen('G-08')),
+            title: _copy(
+              'Stay ready for the moments that matter',
+              'اہم لمحوں کے لیے تیار رہیں',
             ),
-            size: 180,
+            subtitle: '',
           ),
-          const SizedBox(height: 18),
-          Text(
-            _copy(
-              'Choose whether to receive alerts',
-              'منتخب کریں کہ آپ الرٹس وصول '
-                  'کرنا چاہتے ہیں',
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              children: [
+                _consentSummaryCard(
+                  Icons.emergency_outlined,
+                  _copy('Emergency alerts', 'ہنگامی الرٹس'),
+                  _copy(
+                    'Requests that need blood within hours',
+                    'چند گھنٹوں میں خون درکار درخواستیں',
+                  ),
+                ),
+                _consentSummaryCard(
+                  Icons.schedule_outlined,
+                  _copy('Urgent requests', 'فوری درخواستیں'),
+                  _copy(
+                    'Requests that need blood within 24 hours',
+                    '24 گھنٹوں میں خون درکار درخواستیں',
+                  ),
+                ),
+                _consentSummaryCard(
+                  Icons.event_outlined,
+                  _copy('Reminders', 'یاد دہانیاں'),
+                  _copy(
+                    'Eligibility, bookings and thank-yous',
+                    'اہلیت، بکنگ اور شکریے',
+                  ),
+                ),
+                _consentSummaryCard(
+                  Icons.shield_outlined,
+                  _copy('System messages', 'سسٹم پیغامات'),
+                  _copy(
+                    'Account and security notices',
+                    'اکاؤنٹ اور سیکیورٹی نوٹس',
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    switch (_notificationOutcome) {
+                      PermissionOutcome.granted ||
+                      PermissionOutcome.provisional => _copy(
+                        'Alerts are allowed by Android.',
+                        'اینڈرائیڈ نے الرٹس کی اجازت دی ہے۔',
+                      ),
+                      PermissionOutcome.denied => _copy(
+                        'Notifications are off. You can continue without them.',
+                        'نوٹیفکیشن بند ہیں۔ آپ ان کے بغیر جاری رکھ سکتے ہیں۔',
+                      ),
+                      PermissionOutcome.permanentlyDenied => _copy(
+                        'Notifications are blocked. Open settings to '
+                            'change this.',
+                        'نوٹیفکیشن بند ہیں۔ تبدیلی کے لیے ترتیبات کھولیں۔',
+                      ),
+                      PermissionOutcome.restricted => _copy(
+                        'Notifications are restricted on this device.',
+                        'اس ڈیوائس پر نوٹیفکیشن محدود ہیں۔',
+                      ),
+                      null => _copy(
+                        'Checking notification access…',
+                        'نوٹیفکیشن کی اجازت دیکھی جا رہی ہے…',
+                      ),
+                    },
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                if (_notificationsEnabled)
+                  _consentSummaryCard(
+                    Icons.notifications_active_outlined,
+                    _copy('Sample alert · Demo', 'نمونہ الرٹ · ڈیمو'),
+                    _copy(
+                      'O− needed at a nearby hospital',
+                      'قریبی ہسپتال میں O− درکار ہے',
+                    ),
+                  ),
+              ],
             ),
-            style: Theme.of(context).textTheme.titleLarge,
-            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 12),
-          _consentSummaryCard(
-            Icons.emergency_outlined,
-            _copy('Emergency requests', 'ہنگامی درخواستیں'),
-            _copy(
-              'Time-sensitive blood requests.',
-              'وقت کے لحاظ سے اہم خون کی '
-                  'درخواستیں۔',
-            ),
-          ),
-          const SizedBox(height: 10),
-          _consentSummaryCard(
-            Icons.notifications_outlined,
-            _copy('Urgent requests and updates', 'فوری درخواستیں اور اپ ڈیٹس'),
-            _copy(
-              'Request changes and essential '
-                  'account '
-                  'updates.',
-              'درخواست میں تبدیلیاں اور '
-                  'اکاؤنٹ کی ضروری '
-                  'اپ ڈیٹس۔',
-            ),
-          ),
-          const SizedBox(height: 10),
-          _consentSummaryCard(
-            Icons.event_outlined,
-            _copy('Reminders and system notices', 'یاددہانی اور سسٹم نوٹس'),
-            _copy(
-              'Reminders and important '
-                  'service notices.',
-              'یاددہانیاں اور سروس کے اہم نوٹس۔',
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            _notificationsEnabled
-                ? _copy(
-                    'Sample alert preference is saved locally. '
-                        'System permission is not connected.',
-                    'نمونہ الرٹ کی ترجیح مقامی طور پر محفوظ ہے۔ '
-                        'سسٹم اجازت منسلک نہیں۔',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            child: Column(
+              children: [
+                if (_notificationOutcome == PermissionOutcome.permanentlyDenied)
+                  LLButton(
+                    label: _copy('Open settings', 'ترتیبات کھولیں'),
+                    icon: Icons.settings_outlined,
+                    onPressed: _permissionBusy ? null : _openAppSettings,
                   )
-                : _copy(
-                    'System notification permission '
-                        'is not '
-                        'connected in this Demo build.',
-                    'اس ڈیمو میں سسٹم نوٹیفکیشن کی '
-                        'اجازت '
-                        'منسلک نہیں۔',
+                else
+                  LLButton(
+                    label: _permissionBusy
+                        ? _copy('Requesting…', 'درخواست جاری ہے…')
+                        : _notificationsEnabled
+                        ? _copy('Alerts allowed', 'الرٹس کی اجازت ہے')
+                        : _copy('Allow alerts', 'الرٹس کی اجازت دیں'),
+                    icon: Icons.notifications_active_outlined,
+                    onPressed: _permissionBusy || _notificationsEnabled
+                        ? null
+                        : _requestNotifications,
                   ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          LLButton(
-            label: _notificationsEnabled
-                ? _copy('Alerts enabled · Demo', 'الرٹس فعال · ڈیمو')
-                : _copy(
-                    'System permission unavailable · Demo',
-                    'سسٹم اجازت دستیاب نہیں · ڈیمو',
-                  ),
-            icon: Icons.notifications_active_outlined,
-            // No permission API is connected, so do not offer a fake grant.
-          ),
-          const SizedBox(height: 8),
-          _continueButton(
-            label: _copy('Continue', 'جاری رکھیں'),
-            onPressed: _continueNotificationSetup,
-          ),
-          TextButton(
-            onPressed: _continueNotificationSetup,
-            child: Text(_copy('Not now', 'ابھی نہیں')),
+                TextButton(
+                  onPressed: _continueNotificationSetup,
+                  child: Text(_copy('Not now', 'ابھی نہیں')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     ),
   );
+
+  Future<void> _setAreaLocation(bool enabled) async {
+    if (!enabled) {
+      setState(() => _areaLocationEnabled = false);
+      DemoStoreScope.of(context).setValue('approximateLocation', false);
+      return;
+    }
+    if (_permissionBusy) return;
+    setState(() => _permissionBusy = true);
+    final result = await PermissionServiceScope.of(
+      context,
+    ).requestAreaLocation();
+    if (!mounted) return;
+    final granted =
+        result == LocationOutcome.approximate ||
+        result == LocationOutcome.precise;
+    setState(() {
+      _permissionBusy = false;
+      _locationOutcome = result;
+      _areaLocationEnabled = granted;
+    });
+    DemoStoreScope.of(context).setValue('approximateLocation', granted);
+  }
+
+  Future<void> _setLiveLocation(bool enabled) async {
+    if (!enabled) {
+      setState(() => _liveLocationEnabled = false);
+      DemoStoreScope.of(context).setValue('liveLocationConsent', false);
+      return;
+    }
+    if (_permissionBusy) return;
+    setState(() => _permissionBusy = true);
+    final result = await PermissionServiceScope.of(
+      context,
+    ).requestPreciseLocation();
+    if (!mounted) return;
+    final granted = result == LocationOutcome.precise;
+    setState(() {
+      _permissionBusy = false;
+      _locationOutcome = result;
+      _liveLocationEnabled = granted;
+    });
+    DemoStoreScope.of(context).setValue('liveLocationConsent', granted);
+  }
 
   void _finishLocationSetup() {
     final store = DemoStoreScope.of(context)
@@ -1629,113 +1794,120 @@ class _GeneralScreenState extends State<GeneralScreen> {
   }
 
   Widget _locationPrimerScreen() => Scaffold(
-    appBar: LLAppBar(title: _title),
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
+      bottom: false,
+      child: Column(
         children: [
-          _demoNotice(),
-          const SizedBox(height: 16),
-          _heroMark(
-            Icons.map_outlined,
-            _copy(
-              'You stay in control of '
-                  'location sharing',
-              'مقام کی شیئرنگ آپ کے اختیار '
-                  'میں ہے',
-            ),
-            size: 168,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _copy(
-              'Two separate choices · both '
-                  'off by default',
-              'دو الگ اختیارات · دونوں پہلے '
-                  'سے بند',
-            ),
-            style: Theme.of(context).textTheme.titleLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          LLConsentTile(
+          Batch3BHero(
+            kind: Batch3BHeroKind.map,
+            height: 380,
+            artTop: 178,
+            showContinuityDrop: false,
+            onBack: () => context.go(LLRoutePaths.mobileScreen('G-09')),
             title: _copy(
-              'Approximate area for matching',
-              'تلاش کے لیے اندازاً علاقہ',
+              'Help that starts close to you',
+              'مدد جو آپ کے قریب سے شروع ہو',
             ),
-            description: _copy(
-              'Use a coarse area to find '
-                  'relevant '
-                  'requests. Precise coordinates '
-                  'are not used '
-                  'for this choice.',
-              'متعلقہ درخواستیں تلاش کرنے کے '
-                  'لیے عمومی '
-                  'علاقہ استعمال کریں۔ اس اختیار '
-                  'میں درست '
-                  'نقاط استعمال نہیں ہوتے۔',
+            subtitle: _copy(
+              'Two separate choices, both off until you decide',
+              'دو الگ اختیارات، آپ کے فیصلے تک بند',
             ),
-            value: _areaLocationEnabled,
-            onChanged: (value) {
-              final enabled = value ?? false;
-              setState(() => _areaLocationEnabled = enabled);
-              DemoStoreScope.of(
-                context,
-              ).setValue('approximateLocation', enabled);
-            },
+            areaEnabled: _areaLocationEnabled,
+            liveEnabled: _liveLocationEnabled,
           ),
-          const SizedBox(height: 8),
-          LLConsentTile(
-            title: _copy(
-              'Live location during an '
-                  'accepted request',
-              'قبول شدہ درخواست کے دوران '
-                  'لائیو مقام',
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              children: [
+                LLConsentTile(
+                  title: _copy(
+                    'Approximate area for matching',
+                    'میچنگ کے لیے تقریبی علاقہ',
+                  ),
+                  description: _copy(
+                    'We use your area, not your exact position.',
+                    'ہم آپ کا علاقہ استعمال کرتے ہیں، درست مقام نہیں۔',
+                  ),
+                  value: _areaLocationEnabled,
+                  onChanged: (value) => _setAreaLocation(value ?? false),
+                ),
+                const SizedBox(height: 8),
+                LLConsentTile(
+                  title: _copy(
+                    'Live location during an active request',
+                    'فعال درخواست کے دوران لائیو لوکیشن',
+                  ),
+                  description: _copy(
+                    'Precise location is used only while you are on your '
+                        'way to donate.',
+                    'درست لوکیشن صرف عطیہ دینے کے لیے راستے میں ہونے پر '
+                        'استعمال ہوتی ہے۔',
+                  ),
+                  value: _liveLocationEnabled,
+                  onChanged: (value) => _setLiveLocation(value ?? false),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  switch (_locationOutcome) {
+                    LocationOutcome.approximate => _copy(
+                      'Approximate access is available. Live sharing needs '
+                          'precise access and a separate opt-in.',
+                      'اندازاً اجازت دستیاب ہے۔ لائیو شیئرنگ کے لیے درست '
+                          'اجازت اور الگ رضامندی درکار ہے۔',
+                    ),
+                    LocationOutcome.precise => _copy(
+                      'Precise foreground access is available. Sharing stays '
+                          'off until you opt in above.',
+                      'درست پیش منظر اجازت دستیاب ہے۔ آپ کی رضامندی تک '
+                          'شیئرنگ بند رہے گی۔',
+                    ),
+                    LocationOutcome.permanentlyDenied => _copy(
+                      'Location is blocked in system settings. You can '
+                          'continue without it.',
+                      'سسٹم ترتیبات میں مقام بند ہے۔ آپ اس کے بغیر '
+                          'جاری رکھ سکتے ہیں۔',
+                    ),
+                    LocationOutcome.restricted => _copy(
+                      'Location access is restricted on this device. You can '
+                          'continue without it.',
+                      'اس ڈیوائس پر مقام کی اجازت محدود ہے۔ آپ اس کے بغیر '
+                          'جاری رکھ سکتے ہیں۔',
+                    ),
+                    LocationOutcome.denied => _copy(
+                      'Location access is off. You can continue without it.',
+                      'مقام کی اجازت بند ہے۔ آپ اس کے بغیر جاری رکھ سکتے ہیں۔',
+                    ),
+                    null => _copy(
+                      'Location access has not been requested.',
+                      'مقام کی اجازت کی درخواست نہیں کی گئی۔',
+                    ),
+                  },
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (_locationOutcome == LocationOutcome.permanentlyDenied)
+                  TextButton.icon(
+                    onPressed: _openAppSettings,
+                    icon: const Icon(Icons.settings_outlined),
+                    label: Text(_copy('Open settings', 'ترتیبات کھولیں')),
+                  ),
+              ],
             ),
-            description: _copy(
-              'This separate choice applies '
-                  'only while '
-                  'you are travelling for an '
-                  'accepted '
-                  'request.',
-              'یہ الگ اختیار صرف قبول شدہ '
-                  'درخواست کے لیے '
-                  'سفر کے دوران لاگو ہوتا ہے۔',
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            child: Column(
+              children: [
+                LLButton(
+                  label: _copy('Continue', 'جاری رکھیں'),
+                  onPressed: _finishLocationSetup,
+                ),
+                TextButton(
+                  onPressed: _finishLocationSetup,
+                  child: Text(_copy('Not now', 'ابھی نہیں')),
+                ),
+              ],
             ),
-            value: _liveLocationEnabled,
-            onChanged: (value) {
-              final enabled = value ?? false;
-              setState(() => _liveLocationEnabled = enabled);
-              DemoStoreScope.of(
-                context,
-              ).setValue('liveLocationConsent', enabled);
-            },
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _copy(
-              'Location permissions are not '
-                  'connected in '
-                  'this Demo build. You can '
-                  'continue with '
-                  'both choices off.',
-              'اس ڈیمو میں مقام کی اجازت '
-                  'منسلک نہیں۔ '
-                  'دونوں اختیارات بند رکھ کر بھی '
-                  'جاری رکھ '
-                  'سکتے ہیں۔',
-            ),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 16),
-          LLButton(
-            label: _copy('Continue · Demo', 'جاری رکھیں · ڈیمو'),
-            onPressed: _finishLocationSetup,
-          ),
-          TextButton(
-            onPressed: _finishLocationSetup,
-            child: Text(_copy('Skip location setup', 'مقام کی ترتیب چھوڑیں')),
           ),
         ],
       ),
@@ -2861,7 +3033,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
           _guideStep(
             '4',
             _copy(
-              'Final screening takes place at the centre.',
+              'Final screening takes place at the '
+                  'centre.',
               'حتمی اسکریننگ مرکز پر ہوتی ہے۔',
             ),
           ),
