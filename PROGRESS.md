@@ -15,9 +15,9 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - [~] Local DemoStore persists preferences, profile, inbox, drafts, reports, requests, donor history, campaign bookings and outbox; UI wiring remains incomplete. The app now restores and persists language, theme mode, large-text mode, role, terms acceptance, notification preference and separate location choices; targeted widget verification passes.
 
 ## Demo journey tasks (rebuild, lost with the previous workspace)
-- [ ] Persist donor availability locally.
+- [~] Persist donor availability locally. D-06 restores and updates the local availability switch.
 - [ ] Donor home has a clearly labelled sample alert and campaign; play D-06 → D-07 → D-08 → D-09 → D-10 → D-11.
-- [ ] Persist editable local profile fields: date, gender and blood group.
+- [~] Persist editable local profile fields: date, gender and blood group. D-01 saves sample profile entries and D-02 saves the self-declared group to DemoStore.
 - [~] Label Demo OTP code 246810; accept it locally and send no real SMS. G-05 now routes to G-06, which shows the labelled code and advances only on an exact match; no bypass, resend claim, or unsupported expiry/rate numbers are presented.
 - [~] Route location setup according to the saved role. G-07 selection is stored and restored; G-10 saves separate coarse-area/live-location preferences and routes requester to R-01, donor/both to D-01, or an unset role back to G-07.
 - [~] Provide direct Demo entry points for donor and requester journeys. G-04 visibly labels Demo mode/sample data and offers separate donor D-06 and requester R-01 launches; selected Demo role is saved locally.

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
 
@@ -34,6 +35,27 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   bool _areaConsent = false;
   bool _liveConsent = false;
   bool _available = false;
+  bool _didRestoreDemoData = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didRestoreDemoData) return;
+    _didRestoreDemoData = true;
+    final store = DemoStoreScope.of(context);
+    final profile = store.mapValue('profile');
+    _name.text = profile['name'] as String? ?? '';
+    final month = profile['birthMonth'] as String? ?? '';
+    final year = profile['birthYear'] as String? ?? '';
+    _birthMonth.text = month.isEmpty || year.isEmpty ? '' : '$month/$year';
+    _gender.text = profile['gender'] as String? ?? '';
+    _weight.text = profile['weightKg'] as String? ?? '';
+    _cityArea.text = profile['cityArea'] as String? ?? '';
+    _bloodGroup = profile['bloodGroup'] as String?;
+    _areaConsent = store.boolValue('approximateLocation');
+    _liveConsent = store.boolValue('liveLocationConsent');
+    _available = store.boolValue('availability');
+  }
 
   @override
   void dispose() {
@@ -282,6 +304,17 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
       );
       return;
     }
+    final profile = DemoStoreScope.of(context).mapValue('profile')
+      ..addAll({
+        'name': _name.text.trim(),
+        'birthMonth': month.toString().padLeft(2, '0'),
+        'birthYear': year.toString(),
+        'gender': _gender.text.trim(),
+        'weightKg': _weight.text.trim(),
+        'cityArea': _cityArea.text.trim(),
+        'donorRole': true,
+      });
+    DemoStoreScope.of(context).setMapValue('profile', profile);
     context.go(LLRoutePaths.donorJourney('D-02'));
   }
 
@@ -313,7 +346,12 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
             ChoiceChip(
               label: Text(group, textDirection: TextDirection.ltr),
               selected: _bloodGroup == group,
-              onSelected: (_) => setState(() => _bloodGroup = group),
+              onSelected: (_) {
+                setState(() => _bloodGroup = group);
+                final profile = DemoStoreScope.of(context).mapValue('profile')
+                  ..['bloodGroup'] = group;
+                DemoStoreScope.of(context).setMapValue('profile', profile);
+              },
             ),
         ],
       ),
@@ -440,7 +478,11 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
               'ضلع استعمال ہوتا ہے۔',
         ),
         value: _areaConsent,
-        onChanged: (value) => setState(() => _areaConsent = value ?? false),
+        onChanged: (value) {
+          final enabled = value ?? false;
+          setState(() => _areaConsent = enabled);
+          DemoStoreScope.of(context).setValue('approximateLocation', enabled);
+        },
       ),
       LLConsentTile(
         title: _copy(
@@ -457,7 +499,11 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
               'الگ، پہلے سے بند اجازت۔',
         ),
         value: _liveConsent,
-        onChanged: (value) => setState(() => _liveConsent = value ?? false),
+        onChanged: (value) {
+          final enabled = value ?? false;
+          setState(() => _liveConsent = enabled);
+          DemoStoreScope.of(context).setValue('liveLocationConsent', enabled);
+        },
       ),
       const SizedBox(height: 12),
       Text(
@@ -532,7 +578,10 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
               'سکتے ہیں۔',
         ),
         value: _available,
-        onChanged: (value) => setState(() => _available = value),
+        onChanged: (value) {
+          setState(() => _available = value);
+          DemoStoreScope.of(context).setValue('availability', value);
+        },
       ),
       LLListTile(
         title: _copy(
