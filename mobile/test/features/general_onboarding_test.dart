@@ -175,6 +175,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('G-12 profile persists role and Settings row opens G-14', (
+    tester,
+  ) async {
+    await pumpScreen(tester, '/screen/G-12');
+    expect(find.text('Sample donor'), findsOneWidget);
+    await tester.tap(find.text('Requester'));
+    await pumpBounded(tester);
+    final store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
+    expect(store.stringValue('role'), 'requester');
+    await tester.scrollUntilVisible(
+      find.text('Settings'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    await tester.tap(find.text('Settings'));
+    await pumpBounded(tester);
+    expect(
+      tester.widget<GeneralScreen>(find.byType(GeneralScreen)).screenId,
+      'G-14',
+    );
+  });
+
   testWidgets('FR-AUTH-009 consent remains locked until summary is read', (
     tester,
   ) async {

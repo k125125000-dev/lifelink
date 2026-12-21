@@ -42,7 +42,7 @@ NEXT STEP: Continue the visual rebuild in Part 8 batch order from the Drive orig
 - [w] G-09 Notification permission primer
 - [w] G-10 Location permission primer
 - [~] G-11 Inbox — rebuilt with crimson header, persistent All/Urgent/Updates filters, DemoStore-backed sample notifications/read state, and a constrained urgent empty state.
-- [w] G-12 Profile hub
+- [~] G-12 Profile hub — reference-style crimson profile medallion, local sample profile/group/history facts, persisted role selector, grouped account/privacy rows, and explicit Settings summary/route.
 - [w] G-13 Edit profile
 - [w] G-14 Settings
 - [w] G-15 Language and theme
@@ -163,6 +163,7 @@ NEXT STEP: Continue the visual rebuild in Part 8 batch order from the Drive orig
 - Batch 2A visual rebuild: D-06 now follows the reference's deep crimson eligibility hero, sample donor identity, availability/quiet-hours row, three donor stats, nearby sample alert, campaigns and history/preferences entry points. It retains DemoStore-backed availability, latest requester-submitted or baseline sample alert data, D-07 routing and explicit sample-data/no-real-distance labels. LLBottomNav now has an animated selected-destination blob, with reduced-motion instant fallback, plus persistent five-destination routing from D-06. Targeted analysis reported no issues; all five donor persistence/navigation tests passed, including Urdu RTL at 200% text.
 - Batch 2B D-07 visual rebuild: reference-inspired dark crimson hero, blood-group medallion, urgency pill, dynamic need summary and hospital, response-window panel, three sample fact cards, and a clearly labelled Demo banner. Unconfigured distance and response deadline are not fabricated; the preserved action reviews through D-08. Targeted analysis reported no issues; donor acceptance integration test passed (D-07 request data remains shared through acceptance).
 - Batch 2B G-11 visual rebuild: crimson header, unread count/mark-all-read, All/Urgent/Updates filters and sample message cards now read and update DemoStore inbox data. Empty urgent state is constrained and appears when there are no matching alerts. English/Urdu copy is supported; targeted analysis and the full general onboarding regression suite passed, including persisted read-state and empty-inbox checks.
+- Batch 2B G-12 visual rebuild: crimson profile medallion and locally sourced name, self-declared blood group and donation-history count; avoids unconfigured verification and donor-since claims. Donor/requester role is saved to DemoStore; grouped account/privacy-language settings include a summary and working G-14 route. Targeted analysis and all 13 general onboarding tests passed, including role persistence and Settings navigation.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
 - Requested `PROGRESS (2).md` was absent from Drive; available `uploads/PROGRESS (1).md` matches the repo progress notes.
