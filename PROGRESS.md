@@ -1,4 +1,4 @@
-NEXT STEP: Batch 3B visual rebuild and permission integration are implemented with focused tests; continue Batch 4A D-03, D-04, D-05, D-08, D-09, then 4B D-10–D-14, Batch 5 D-16–D-20, Batch 7 G-13/G-14, Batch 8 G-15–G-19, and self-designed Batch 9 G-20–G-22 and push cards. Never mark [x] without the user message CI GREEN <commit>. G-02/G-04 are self-designed from the SRS/Design Bible; G-05–G-07 use Batch 3A Part 1; R-02/D-15 use Batch 2B; LLBottomNav/D-06 use Batch 2A; R-15 is self-designed from FR-INV-012/Design Bible.
+NEXT STEP: Batch 3B and D-03/D-04/D-05 implementations are in place with targeted analysis and regression tests passing; visual/design review is still limited: the available `LifeLink_Batch4A_wip.html` does not contain D-03/D-04/D-05 designs (it mentions them as future work), so those screens are grounded in the SRS and Design Bible instead. Continue Batch 4A D-08/D-09, then 4B D-10–D-14, Batch 5 D-16–D-20, Batch 7 G-13/G-14, Batch 8 G-15–G-19, and self-designed Batch 9 G-20–G-22 and push cards. Never mark [x] without the user message CI GREEN <commit>. G-02/G-04 are self-designed from the SRS/Design Bible; G-05–G-07 use Batch 3A Part 1; R-02/D-15 use Batch 2B; LLBottomNav/D-06 use Batch 2A; R-15 is self-designed from FR-INV-012/Design Bible.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -6,6 +6,11 @@ NEXT STEP: Batch 3B visual rebuild and permission integration are implemented wi
 - [ ] Stage C — Rule ranker, ML service and agent
 - [ ] Stage D — Staff and Admin web portals
 - [ ] Stage E — Hardening and end-to-end verification
+
+## Latest validation (donor registration continuation)
+- Targeted analyzer: clean for `donor_registration_screen.dart`, `permission_primers_test.dart`, and `donor_persistence_test.dart`.
+- Targeted regression tests: 26 passed across permission primers, donor persistence, and donor journey suites.
+- Not a CI-green declaration; no screen is marked [x]. Android APK build remains blocked by missing Android SDK.
 
 ## Mark key and Demo scope
 - [ ] Not started · [w] wireframe/template requiring a design-faithful rebuild · [~] built from its design in this session · [x] only after CI GREEN <commit>.
@@ -55,11 +60,11 @@ NEXT STEP: Batch 3B visual rebuild and permission integration are implemented wi
 - [w] G-22 System states
 
 ### Donor/mobile
-- [~] D-01 Donor basics — Batch 3B donor-drop/map hero with live initials, step/back continuity, local profile persistence, and self-reported-not-clearance disclaimer; existing form behaviors retained.
+- [~] D-01 Donor basics — Batch 3B donor-drop/map hero with live initials, step/back continuity, local profile persistence, and self-reported-not-clearance disclaimer; age checks enforce the SRS configured-default range of 18–60 in Demo. The SRS and Design Bible were located in `/home/user/google_drive`; FR-DON-002 and SR-024 specify a configurable maximum with default 60, correcting the earlier assumption that no maximum was specified.
 - [~] D-02 Blood group — Batch 3B preview-drop hero with selected group, eight LTR choices, self-declared/blood-bank-confirmation copy, and Urdu/200%-text test.
-- [w] D-03 Health questionnaire
-- [w] D-04 Location consent
-- [w] D-05 Registration complete
+- [~] D-03 Health questionnaire — one-screen Demo placeholder with explicit medical-review disclaimer; Admin-configured health questions are absent in Demo, so no questionnaire or eligibility decision is fabricated. Based on FR-DON-007/008 and the Design Bible; the available Batch 4A WIP HTML mentions D-03 only as future work and has no screen design for it.
+- [~] D-04 Location consent — two separate default-off approximate-area and precise live-location choices; requests foreground permission only on opt-in, safe continuation after denial, and system-settings shortcut after permanent denial. Approximate/precise permission requirements are enforced separately. Based on FR-DON-003/013 and the Design Bible; the available Batch 4A WIP HTML has no D-04 screen design.
+- [~] D-05 Registration complete — uses the configured Batch 3B hero, provides next-step copy, and labels badges/levels as Release 2 rather than implying a verified donation. Based on FR-DON-016 and the Design Bible; the available Batch 4A WIP HTML has no D-05 screen design.
 - [~] D-06 Donor home — rebuilt from Batch 2A reference; preserves local availability, sample alert/campaign, Demo labels, and D-07 routing.
 - [~] D-07 Alert detail — rebuilt with reference-style crimson need hero, blood group medallion, response-window panel and compact request facts; unavailable deadline/distance remain explicitly unconfigured.
 - [w] D-08 Declaration and accept

@@ -1,7 +1,10 @@
+import 'dart:async' show unawaited;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/permissions/permission_service.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/batch_3b_hero.dart';
@@ -38,25 +41,47 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   bool _liveConsent = false;
   bool _available = false;
   bool _didRestoreDemoData = false;
+  bool _didCheckLocationPermission = false;
+  bool _permissionBusy = false;
+  LocationOutcome? _locationOutcome;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_didRestoreDemoData) return;
-    _didRestoreDemoData = true;
     final store = DemoStoreScope.of(context);
-    final profile = store.mapValue('profile');
-    _name.text = profile['name'] as String? ?? '';
-    final month = profile['birthMonth'] as String? ?? '';
-    final year = profile['birthYear'] as String? ?? '';
-    _birthMonth.text = month.isEmpty || year.isEmpty ? '' : '$month/$year';
-    _gender.text = profile['gender'] as String? ?? '';
-    _weight.text = profile['weightKg'] as String? ?? '';
-    _cityArea.text = profile['cityArea'] as String? ?? '';
-    _bloodGroup = profile['bloodGroup'] as String?;
-    _areaConsent = store.boolValue('approximateLocation');
-    _liveConsent = store.boolValue('liveLocationConsent');
-    _available = store.boolValue('availability');
+    if (!_didRestoreDemoData) {
+      if (!store.isLoaded) return;
+      _didRestoreDemoData = true;
+      final profile = store.mapValue('profile');
+      _name.text = profile['name'] as String? ?? '';
+      final month = profile['birthMonth'] as String? ?? '';
+      final year = profile['birthYear'] as String? ?? '';
+      _birthMonth.text = month.isEmpty || year.isEmpty ? '' : '$month/$year';
+      _gender.text = profile['gender'] as String? ?? '';
+      _weight.text = profile['weightKg'] as String? ?? '';
+      _cityArea.text = profile['cityArea'] as String? ?? '';
+      _bloodGroup = profile['bloodGroup'] as String?;
+      _areaConsent = store.boolValue('approximateLocation');
+      _liveConsent = store.boolValue('liveLocationConsent');
+      _available = store.boolValue('availability');
+    }
+    if (widget.screenId == 'D-04' &&
+        store.isLoaded &&
+        !_didCheckLocationPermission) {
+      _didCheckLocationPermission = true;
+      unawaited(_checkDonorLocationPermission());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DonorRegistrationScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.screenId != 'D-04' &&
+        widget.screenId == 'D-04' &&
+        !_didCheckLocationPermission) {
+      _didCheckLocationPermission = true;
+      unawaited(_checkDonorLocationPermission());
+    }
   }
 
   @override
@@ -96,7 +121,10 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
       appBar:
           widget.screenId == 'D-06' ||
               widget.screenId == 'D-01' ||
-              widget.screenId == 'D-02'
+              widget.screenId == 'D-02' ||
+              widget.screenId == 'D-04' ||
+              widget.screenId == 'D-03' ||
+              widget.screenId == 'D-05'
           ? null
           : LLAppBar(
               title: _title,
@@ -319,17 +347,13 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
       setState(
         () => _error = age < 18
             ? _copy(
-                'You must be at least 18 to '
-                    'register as a donor.',
-                'عطیہ دہندہ کے طور پر رجسٹر '
-                    'ہونے کے لیے عمر کم از کم 18 '
-                    'سال ہونی چاہیے۔',
+                'You must be at least 18 to register as a donor.',
+                'عطیہ دہندہ کے طور پر رجسٹر ہونے کے لیے عمر کم از کم '
+                    '18 سال ہونی چاہیے۔',
               )
             : _copy(
-                'Donor registration is '
-                    'available up to age 60.',
-                'عطیہ دہندہ رجسٹریشن 60 سال کی '
-                    'عمر تک دستیاب ہے۔',
+                'Donor registration is available up to age 60 in this Demo.',
+                'اس ڈیمو میں عطیہ دہندہ رجسٹریشن 60 سال کی عمر تک دستیاب ہے۔',
               ),
       );
       return;
@@ -440,159 +464,283 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   Widget _questionnaire() => ListView(
     padding: const EdgeInsets.all(LLSpacing.screen),
     children: [
-      _demoNotice(),
-      const SizedBox(height: 14),
-      _hero(
-        Icons.fact_check_outlined,
-        _copy('Health questionnaire', 'صحت سے متعلق سوالنامہ'),
+      Batch3BHero(
+        kind: Batch3BHeroKind.shield,
+        height: 392,
+        artTop: 206,
+        onBack: () => context.go(LLRoutePaths.donorJourney('D-02')),
+        title: _copy('Health questionnaire', 'صحت سے متعلق سوالنامہ'),
+        subtitle: _copy(
+          'Step 3 of 5 · sample configuration',
+          'مرحلہ 3 از 5 · نمونہ ترتیب',
+        ),
+        step: _copy('Step 3 of 5', 'مرحلہ 3 از 5'),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 12),
       LLBanner(
         message: _copy(
-          'Sample configuration · medical '
-              'review pending. No eligibility '
-              'decision is made in Demo.',
-          'نمونہ ترتیب · طبی جائزہ باقی '
-              'ہے۔ ڈیمو میں اہلیت کا فیصلہ '
+          'Sample configuration · medical review pending. No '
+              'eligibility decision is made in Demo.',
+          'نمونہ ترتیب · طبی جائزہ باقی ہے۔ ڈیمو میں اہلیت کا فیصلہ '
               'نہیں کیا جاتا۔',
         ),
         kind: LLBannerKind.info,
       ),
       const SizedBox(height: 12),
-      Text(
-        _copy(
-          'Health questions are provided '
-              'by approved configuration. '
-              'None are configured for this '
-              'Demo.',
-          'صحت سے متعلق سوالات منظور شدہ '
-              'ترتیب سے آتے ہیں۔ اس ڈیمو کے '
-              'لیے کوئی سوال ترتیب نہیں دیا '
-              'گیا۔',
+      LLCard(
+        child: Text(
+          _copy(
+            'Health questions are provided by approved configuration. '
+                'None are configured for this Demo.',
+            'صحت سے متعلق سوالات منظور شدہ ترتیب سے آتے ہیں۔ اس ڈیمو '
+                'کے لیے کوئی سوال ترتیب نہیں دیا گیا۔',
+          ),
         ),
       ),
       const SizedBox(height: 12),
-      Text(
-        _copy(
-          'LifeLink does not determine '
-              'medical fitness. Final '
-              'screening takes place at the '
-              'centre.',
-          'LifeLink طبی اہلیت کا فیصلہ '
-              'نہیں کرتا۔ حتمی اسکریننگ مرکز '
-              'پر ہوتی ہے۔',
+      LLBanner(
+        message: _copy(
+          'LifeLink coordinates donors. It does not give medical advice. '
+              'Final screening takes place at the centre.',
+          'LifeLink عطیہ دہندگان کو مربوط کرتا ہے۔ یہ طبی مشورہ نہیں '
+              'دیتا۔ حتمی اسکریننگ مرکز پر ہوتی ہے۔',
         ),
+        kind: LLBannerKind.info,
       ),
       const SizedBox(height: 16),
       _nextButton('D-04'),
     ],
   );
 
+  Future<void> _checkDonorLocationPermission() async {
+    final state = await PermissionServiceScope.of(
+      context,
+    ).checkForegroundLocation();
+    if (!mounted) return;
+    final blocked =
+        state == LocationOutcome.denied ||
+        state == LocationOutcome.permanentlyDenied ||
+        state == LocationOutcome.restricted;
+    setState(() {
+      _locationOutcome = state;
+      if (blocked) {
+        _areaConsent = false;
+        _liveConsent = false;
+      }
+    });
+    if (blocked) {
+      DemoStoreScope.of(context)
+        ..setValue('approximateLocation', false)
+        ..setValue('liveLocationConsent', false);
+    }
+  }
+
+  Future<void> _setDonorLocationConsent({
+    required bool enabled,
+    required bool live,
+  }) async {
+    if (!enabled) {
+      setState(() {
+        if (live) {
+          _liveConsent = false;
+        } else {
+          _areaConsent = false;
+        }
+      });
+      DemoStoreScope.of(
+        context,
+      ).setValue(live ? 'liveLocationConsent' : 'approximateLocation', false);
+      return;
+    }
+    if (_permissionBusy) return;
+    setState(() => _permissionBusy = true);
+    final service = PermissionServiceScope.of(context);
+    LocationOutcome result;
+    try {
+      result = live
+          ? await service.requestPreciseLocation()
+          : await service.requestAreaLocation();
+    } on Exception catch (_) {
+      result = LocationOutcome.denied;
+    }
+    if (!mounted) return;
+    final accepted = live
+        ? result == LocationOutcome.precise
+        : result == LocationOutcome.precise ||
+              result == LocationOutcome.approximate;
+    setState(() {
+      _permissionBusy = false;
+      _locationOutcome = result;
+      if (live) {
+        _liveConsent = accepted;
+      } else {
+        _areaConsent = accepted;
+      }
+    });
+    DemoStoreScope.of(
+      context,
+    ).setValue(live ? 'liveLocationConsent' : 'approximateLocation', accepted);
+  }
+
+  Future<void> _openDonorLocationSettings() async {
+    await PermissionServiceScope.of(context).openSettings();
+    if (mounted) await _checkDonorLocationPermission();
+  }
+
   Widget _locationConsent() => ListView(
     padding: const EdgeInsets.all(LLSpacing.screen),
     children: [
-      _demoNotice(),
-      const SizedBox(height: 12),
-      _hero(
-        Icons.map_outlined,
-        _copy(
-          'You can change this any time',
-          'آپ اسے کسی بھی وقت تبدیل کر '
-              'سکتے ہیں',
+      Batch3BHero(
+        kind: Batch3BHeroKind.map,
+        height: 380,
+        artTop: 178,
+        showContinuityDrop: false,
+        onBack: () => context.go(LLRoutePaths.donorJourney('D-03')),
+        title: _copy('Your location, your choice', 'آپ کا مقام، آپ کا اختیار'),
+        subtitle: _copy(
+          'Two separate choices, both off until you decide',
+          'دو الگ اختیارات، آپ کے فیصلے تک بند',
         ),
+        areaEnabled: _areaConsent,
+        liveEnabled: _liveConsent,
       ),
-      const SizedBox(height: 12),
       LLConsentTile(
         title: _copy(
           'Approximate area for matching',
-          'تلاش کے لیے اندازاً علاقہ',
+          'میچنگ کے لیے تقریبی علاقہ',
         ),
         description: _copy(
-          'Uses a coarse area or district '
-              'when enabled.',
-          'فعال ہونے پر عمومی علاقہ یا '
-              'ضلع استعمال ہوتا ہے۔',
+          'We use your area, not your exact position.',
+          'ہم آپ کا علاقہ استعمال کرتے ہیں، درست مقام نہیں۔',
         ),
         value: _areaConsent,
-        onChanged: (value) {
-          final enabled = value ?? false;
-          setState(() => _areaConsent = enabled);
-          DemoStoreScope.of(context).setValue('approximateLocation', enabled);
-        },
+        onChanged: (value) =>
+            _setDonorLocationConsent(enabled: value ?? false, live: false),
       ),
+      const SizedBox(height: 8),
       LLConsentTile(
         title: _copy(
-          'Live location during an '
-              'accepted request',
-          'قبول شدہ درخواست کے دوران '
-              'لائیو مقام',
+          'Live location during an active request',
+          'فعال درخواست کے دوران لائیو لوکیشن',
         ),
         description: _copy(
-          'Separate, default-off '
-              'permission for an active '
-              'accepted request.',
-          'فعال قبول شدہ درخواست کے لیے '
-              'الگ، پہلے سے بند اجازت۔',
+          'Precise location is used only while you are on your way to donate.',
+          'درست لوکیشن صرف عطیہ دینے کے لیے راستے میں ہونے پر استعمال ہوتی ہے۔',
         ),
         value: _liveConsent,
-        onChanged: (value) {
-          final enabled = value ?? false;
-          setState(() => _liveConsent = enabled);
-          DemoStoreScope.of(context).setValue('liveLocationConsent', enabled);
-        },
+        onChanged: (value) =>
+            _setDonorLocationConsent(enabled: value ?? false, live: true),
       ),
-      const SizedBox(height: 12),
-      Text(
-        _copy(
-          'Location permissions are not '
-              'connected in this Demo build.',
-          'اس ڈیمو میں مقام کی اجازت '
-              'منسلک نہیں۔',
+      const SizedBox(height: 8),
+      Text(switch (_locationOutcome) {
+        LocationOutcome.approximate => _copy(
+          'Approximate access is available. Live sharing needs precise '
+              'access and a separate opt-in.',
+          'اندازاً اجازت دستیاب ہے۔ لائیو شیئرنگ کے لیے درست اجازت '
+              'اور الگ رضامندی درکار ہے۔',
         ),
-      ),
+        LocationOutcome.precise => _copy(
+          'Precise foreground access is available. Sharing stays off '
+              'until you opt in above.',
+          'درست پیش منظر اجازت دستیاب ہے۔ آپ کی رضامندی تک شیئرنگ '
+              'بند رہے گی۔',
+        ),
+        LocationOutcome.permanentlyDenied => _copy(
+          'Location is blocked in system settings. You can continue '
+              'without it.',
+          'سسٹم ترتیبات میں مقام بند ہے۔ آپ اس کے بغیر جاری '
+              'رکھ سکتے ہیں۔',
+        ),
+        LocationOutcome.restricted => _copy(
+          'Location access is restricted on this device. You can '
+              'continue without it.',
+          'اس ڈیوائس پر مقام کی اجازت محدود ہے۔ آپ اس کے بغیر '
+              'جاری رکھ سکتے ہیں۔',
+        ),
+        LocationOutcome.denied => _copy(
+          'Location access is off. You can continue without it.',
+          'مقام کی اجازت بند ہے۔ آپ اس کے بغیر جاری رکھ سکتے ہیں۔',
+        ),
+        null => _copy(
+          'Location access has not been requested.',
+          'مقام کی اجازت کی درخواست نہیں کی گئی۔',
+        ),
+      }, textAlign: TextAlign.center),
+      if (_locationOutcome == LocationOutcome.permanentlyDenied)
+        TextButton.icon(
+          onPressed: _openDonorLocationSettings,
+          icon: const Icon(Icons.settings_outlined),
+          label: Text(_copy('Open settings', 'ترتیبات کھولیں')),
+        ),
       const SizedBox(height: 16),
-      _nextButton('D-05'),
+      LLButton(
+        label: _permissionBusy
+            ? _copy('Requesting…', 'درخواست جاری ہے…')
+            : _copy('Continue · Demo', 'جاری رکھیں · ڈیمو'),
+        onPressed: _permissionBusy
+            ? null
+            : () => context.go(LLRoutePaths.donorJourney('D-05')),
+      ),
+      TextButton(
+        onPressed: _permissionBusy
+            ? null
+            : () => context.go(LLRoutePaths.donorJourney('D-05')),
+        child: Text(_copy('Not now', 'ابھی نہیں')),
+      ),
     ],
   );
 
-  Widget _complete() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(LLSpacing.screen),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _hero(
-            Icons.check_circle_outline,
-            _copy('Registration complete · Demo', 'رجسٹریشن مکمل · ڈیمو'),
-          ),
-          const SizedBox(height: 14),
-          LLGlassCard(
-            child: Text(
+  Widget _complete() => ListView(
+    padding: const EdgeInsets.all(LLSpacing.screen),
+    children: [
+      Batch3BHero(
+        kind: Batch3BHeroKind.shield,
+        height: 392,
+        artTop: 206,
+        onBack: () => context.go(LLRoutePaths.donorJourney('D-04')),
+        title: _copy('Registration complete', 'رجسٹریشن مکمل'),
+        subtitle: _copy(
+          'Step 5 of 5 · Demo profile',
+          'مرحلہ 5 از 5 · ڈیمو پروفائل',
+        ),
+        step: _copy('Step 5 of 5', 'مرحلہ 5 از 5'),
+      ),
+      const SizedBox(height: 16),
+      LLCard(
+        child: Column(
+          children: [
+            Text(
               _copy(
-                'First Drop badge preview · '
-                    'release 2',
-                'First Drop بیج کا پیش نظارہ · '
-                    'ریلیز 2',
+                'You are ready to continue',
+                'آپ جاری رکھنے کے لیے تیار ہیں',
+              ),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _copy(
+                'Manage availability and review eligibility from your donor '
+                    'home. Final screening takes place at the centre.',
+                'اپنے عطیہ دہندہ ہوم سے دستیابی اور اہلیت دیکھیں۔ حتمی '
+                    'اسکریننگ مرکز پر ہوگی۔',
               ),
               textAlign: TextAlign.center,
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _copy(
-              'You can manage availability '
-                  'and review eligibility from '
-                  'your donor home.',
-              'آپ عطیہ دہندہ ہوم سے دستیابی '
-                  'اور اہلیت دیکھ سکتے ہیں۔',
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 18),
-          _nextButton('D-06'),
-        ],
+          ],
+        ),
       ),
-    ),
+      const SizedBox(height: 12),
+      LLBanner(
+        message: _copy(
+          'Badges and levels · coming later (Release 2)',
+          'بیجز اور لیولز · بعد میں دستیاب (ریلیز 2)',
+        ),
+        kind: LLBannerKind.info,
+      ),
+      const SizedBox(height: 18),
+      _nextButton('D-06'),
+    ],
   );
 
   Widget _home() {
@@ -1137,40 +1285,6 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
       },
     );
   }
-
-  Widget _hero(IconData icon, String label) => Center(
-    child: Semantics(
-      image: true,
-      label: label,
-      child: Container(
-        width: LLSpacing.heroMedium,
-        height: LLSpacing.heroMedium,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              LLColors.redTint25,
-              LLColors.deepCrimson,
-              LLColors.deepShadow,
-            ],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: LLColors.redGlowShadow,
-              blurRadius: LLSpacing.heroGlowBlur,
-              spreadRadius: LLSpacing.heroGlowSpread,
-            ),
-          ],
-        ),
-        child: Icon(icon, color: LLColors.pureWhite, size: LLSpacing.heroIcon),
-      ),
-    ),
-  );
-
-  Widget _demoNotice() => const LLBanner(
-    message: 'Demo mode · sample data',
-    kind: LLBannerKind.info,
-  );
 
   Widget _nextButton(String screenId) => LLButton(
     label: _copy('Continue · Demo', 'جاری رکھیں · ڈیمو'),

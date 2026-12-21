@@ -146,6 +146,39 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch).last).value, isTrue);
   });
 
+  testWidgets('D-04 requests location only on opt-in and denial is safe', (
+    tester,
+  ) async {
+    final permissions = FakePermissionService()
+      ..areaRequestResult = LocationOutcome.denied;
+    await pumpRoute(tester, '/donor/D-04', permissions);
+
+    expect(permissions.areaRequestCount, 0);
+    await tester.scrollUntilVisible(
+      find.text('Approximate area for matching'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(Switch).first);
+    await pumpBounded(tester);
+    expect(permissions.areaRequestCount, 1);
+    await tester.scrollUntilVisible(
+      find.textContaining('Location access is off'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('Location access is off'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Not now'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Not now'));
+    await pumpBounded(tester);
+    expect(find.textContaining('Registration complete'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('G-10 permanent location denial does not block continue', (
     tester,
   ) async {
