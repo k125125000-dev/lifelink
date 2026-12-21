@@ -20,7 +20,7 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - [ ] Persist editable local profile fields: date, gender and blood group.
 - [~] Label Demo OTP code 246810; accept it locally and send no real SMS. G-06 now shows the labelled code and advances only on the exact Demo code; invalid entries remain in place.
 - [ ] Route location setup according to the saved role.
-- [ ] Provide direct Demo entry points for donor and requester journeys.
+- [~] Provide direct Demo entry points for donor and requester journeys. G-04 visibly labels Demo mode/sample data and offers separate donor D-06 and requester R-01 launches; selected Demo role is saved locally.
 - [ ] R-04 reads the saved requester draft.
 - [ ] Demo QR is a real locally signed, one-use token; 10-minute expiry, offline cache, refresh; labelled “simulate staff scan” leads to D-12 or D-13.
 - [ ] Persist language, theme, large-text mode, drafts and reports locally; session-only state is a defect.

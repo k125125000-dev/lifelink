@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
@@ -578,6 +579,23 @@ class _GeneralScreenState extends State<GeneralScreen> {
             _copy('Continue as guest', 'بطور مہمان جاری رکھیں'),
             () => context.go(LLRoutePaths.mobileScreen('G-17')),
           ),
+          const SizedBox(height: 12),
+          LLButton(
+            label: _copy('Try donor Demo journey', 'عطیہ دہندہ ڈیمو آزمائیں'),
+            variant: LLButtonVariant.outline,
+            icon: Icons.bloodtype_outlined,
+            onPressed: () => _enterDemoRole('donor'),
+          ),
+          const SizedBox(height: 8),
+          LLButton(
+            label: _copy(
+              'Try requester Demo journey',
+              'درخواست گزار ڈیمو آزمائیں',
+            ),
+            variant: LLButtonVariant.outline,
+            icon: Icons.volunteer_activism_outlined,
+            onPressed: () => _enterDemoRole('requester'),
+          ),
           const SizedBox(height: 10),
           Text(
             _copy(
@@ -600,6 +618,19 @@ class _GeneralScreenState extends State<GeneralScreen> {
       ),
     ),
   );
+
+  void _enterDemoRole(String role) {
+    final store = DemoStoreScope.of(context);
+    final profile = store.mapValue('profile')..['donorRole'] = role == 'donor';
+    store
+      ..setValue('role', role)
+      ..setMapValue('profile', profile);
+    context.go(
+      role == 'donor'
+          ? LLRoutePaths.donorJourney('D-06')
+          : LLRoutePaths.mobileScreen('R-01'),
+    );
+  }
 
   Widget _roleChoiceScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
@@ -2638,11 +2669,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              _copy(
-                'Demo mode · sample '
-                    'experience',
-                'ڈیمو موڈ · نمونہ تجربہ',
-              ),
+              _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
