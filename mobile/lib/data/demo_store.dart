@@ -56,6 +56,11 @@ class DemoStore extends ChangeNotifier {
     'donorQrUsed': false,
     'donorHistory': <Object?>[],
     'cooldownUntil': 0,
+    'eligibilityConfig': {
+      'maleIntervalDays': 84,
+      'femaleIntervalDays': 112,
+      'reviewLabel': 'Sample configuration · medical review pending',
+    },
     'campaignBookings': <Object?>[],
     'outbox': <Object?>[],
   };

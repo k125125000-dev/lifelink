@@ -70,6 +70,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           }
         : matches.first;
     _requestHydrated = true;
+    _deferred = store.stringValue('donorOutcome') == 'deferred';
     if (widget.screenId == 'D-10') _queueNavigationStart();
     if (widget.screenId == 'D-11') _queueQrInitialization();
   }
@@ -586,13 +587,16 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     });
   }
 
-  void _updateSharedRequest(String state) {
+  void _updateSharedRequest(
+    String state, {
+    Map<String, Object?> extra = const {},
+  }) {
     final store = DemoStoreScope.of(context);
     final requestId = store.stringValue('activeDonorRequestId');
     final requests = store.listValue('requests');
     final index = requests.indexWhere((request) => request['id'] == requestId);
     if (index < 0) return;
-    final updated = {...requests[index], 'state': state};
+    final updated = {...requests[index], 'state': state, ...extra};
     requests[index] = updated;
     store
       ..setValue('requests', requests)
@@ -924,7 +928,55 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   }
 
   void _chooseScanOutcome(String outcome) {
-    DemoStoreScope.of(context).setValue('donorOutcome', outcome);
+    final store = DemoStoreScope.of(context);
+    final occurredAt = DateTime.now().toUtc();
+    store.setValue('donorOutcome', outcome);
+    if (outcome == 'donated') {
+      final requestId = _qrRequestId;
+      final history = store.listValue('donorHistory');
+      if (!history.any((entry) => entry['requestId'] == requestId)) {
+        history.add({
+          'id': 'donation-$requestId',
+          'requestId': requestId,
+          'donatedAt': occurredAt.toIso8601String(),
+          'bloodGroup': _requestText('bloodGroup', 'A+'),
+          'hospital': _requestText(
+            'hospital',
+            _c('Sample Hospital', 'نمونہ ہسپتال'),
+          ),
+          'recordedBy': 'simulated-staff',
+          'sample': true,
+          'readOnly': true,
+        });
+      }
+      store.setValue('donorHistory', history);
+      final profile = store.mapValue('profile');
+      final config = store.mapValue('eligibilityConfig');
+      final gender = (profile['gender'] as String? ?? '').toLowerCase().trim();
+      final interval = switch (gender) {
+        'man' || 'male' => config['maleIntervalDays'] as int?,
+        'woman' || 'female' => config['femaleIntervalDays'] as int?,
+        _ => null,
+      };
+      store
+        ..setValue(
+          'cooldownUntil',
+          interval == null
+              ? 0
+              : occurredAt.add(Duration(days: interval)).millisecondsSinceEpoch,
+        )
+        ..setValue('donorStage', 'donated');
+      _updateSharedRequest(
+        'fulfilled',
+        extra: {
+          'donorOutcome': 'donated',
+          'fulfilledAt': occurredAt.toIso8601String(),
+        },
+      );
+    } else {
+      store.setValue('donorStage', 'deferred');
+      _updateSharedRequest('searching', extra: {'donorOutcome': 'deferred'});
+    }
     _open(outcome == 'donated' ? 'D-12' : 'D-13');
   }
 
@@ -1081,10 +1133,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       LLCard(
         child: Text(
           _c(
-            'This is a sample completion screen. A donation is recorded '
-                'only after authorized blood bank staff confirm it.',
-            'یہ نمونہ تکمیل اسکرین ہے۔ عطیہ صرف مجاز بلڈ بینک عملے کی '
-                'تصدیق کے بعد ریکارڈ ہوتا ہے۔',
+            'Simulated staff recorded this sample outcome locally; '
+                'it is not a Live donation record.',
+            'نمونہ نتیجہ فرضی اسٹاف نے مقامی طور پر محفوظ کیا؛ یہ لائیو '
+                'عطیہ ریکارڈ نہیں۔',
           ),
           textAlign: TextAlign.center,
         ),
@@ -1094,6 +1146,12 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         label: _c('View eligibility information', 'اہلیت کی معلومات دیکھیں'),
         variant: LLButtonVariant.outline,
         onPressed: () => _open('D-14'),
+      ),
+      const SizedBox(height: 8),
+      LLButton(
+        label: _c('View donation history', 'عطیات کی تاریخ دیکھیں'),
+        variant: LLButtonVariant.outline,
+        onPressed: () => context.go(LLRoutePaths.donorJourney('D-15')),
       ),
     ],
   );
@@ -1125,7 +1183,12 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       if (!_deferred)
         LLButton(
           label: _c('Confirm for this demo', 'اس ڈیمو کے لیے تصدیق کریں'),
-          onPressed: () => setState(() => _deferred = true),
+          onPressed: () {
+            setState(() => _deferred = true);
+            DemoStoreScope.of(context)
+              ..setValue('donorOutcome', 'deferred')
+              ..setValue('donorStage', 'deferred');
+          },
         ),
       const SizedBox(height: 8),
       LLButton(
@@ -1139,45 +1202,76 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ],
   );
 
-  Widget _eligibility(AppLocalizations l10n) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Eligibility information', 'اہلیت کی معلومات'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${_c('Example wording: ', 'مثالی متن: ')}'
-              '${l10n.text('appearsEligible')}',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 10),
-            Text(l10n.text('finalScreening')),
-            const SizedBox(height: 12),
-            Text(
-              _c(
-                'Medical thresholds and any re-eligibility date come from '
-                    'partner-bank configuration; none is assumed in this '
-                    'sample.',
-                'طبی حدیں اور دوبارہ اہلیت کی تاریخ شراکت دار بینک کی ترتیب '
-                    'سے آتی ہے؛ اس نمونے میں کوئی فرضی قدر نہیں لی گئی۔',
-              ),
-            ),
-          ],
+  Widget _eligibility(AppLocalizations l10n) {
+    final store = DemoStoreScope.of(context);
+    final cooldownMillis = store.intValue('cooldownUntil');
+    final nextEligible = cooldownMillis > 0
+        ? DateTime.fromMillisecondsSinceEpoch(cooldownMillis)
+        : null;
+    final now = DateTime.now();
+    final remainingDays = nextEligible == null
+        ? 0
+        : math.max(0, nextEligible.difference(now).inDays);
+    final config = store.mapValue('eligibilityConfig');
+    final configLabel =
+        config['reviewLabel'] as String? ??
+        'Sample configuration · medical review pending';
+    final formattedDate = nextEligible == null
+        ? ''
+        : MaterialLocalizations.of(context).formatMediumDate(nextEligible);
+    final dateLabel = nextEligible == null
+        ? _c(
+            'No next eligible date is configured for this sample profile.',
+            'اس نمونہ پروفائل کے لیے اگلی اہلیت کی تاریخ ترتیب نہیں دی گئی۔',
+          )
+        : '${_c('Next eligible date · ', 'اگلی اہلیت کی تاریخ · ')}'
+              '$formattedDate';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          _c('Eligibility and cooldown', 'اہلیت اور وقفہ'),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-      ),
-      const SizedBox(height: 16),
-      LLButton(
-        label: _c('Back to the journey', 'سفر پر واپس جائیں'),
-        onPressed: () => _open('D-10'),
-      ),
-    ],
-  );
+        const SizedBox(height: 12),
+        LLCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(configLabel, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 10),
+              Text(dateLabel),
+              if (remainingDays > 0) ...[
+                const SizedBox(height: 6),
+                Text('${_c('Days remaining · ', 'باقی دن · ')}$remainingDays'),
+              ],
+              const SizedBox(height: 10),
+              Text(l10n.text('finalScreening')),
+              const SizedBox(height: 10),
+              Text(
+                _c(
+                  'This sample configuration is pending medical review; '
+                      'it is not a medical decision.',
+                  'یہ نمونہ ترتیب طبی جائزے کی منتظر ہے؛ یہ طبی فیصلہ نہیں۔',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        LLButton(
+          label: _c('View donation history', 'عطیات کی تاریخ دیکھیں'),
+          variant: LLButtonVariant.outline,
+          onPressed: () => context.go(LLRoutePaths.donorJourney('D-15')),
+        ),
+        const SizedBox(height: 8),
+        LLButton(
+          label: _c('Back to donor home', 'عطیہ دہندہ ہوم پر واپس جائیں'),
+          onPressed: () => context.go(LLRoutePaths.donorJourney('D-06')),
+        ),
+      ],
+    );
+  }
 
   Widget _unknownScreen() => LLEmptyState(
     title: _c('Screen not available', 'اسکرین دستیاب نہیں'),

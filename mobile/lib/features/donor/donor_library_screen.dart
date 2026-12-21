@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
@@ -152,28 +153,66 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     ),
   );
 
-  Widget _history() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Your donation history', 'آپ کے عطیات کی تاریخ'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      _empty(
-        _c(
-          'No confirmed donations are recorded in this demo.',
-          'اس ڈیمو میں کسی تصدیق شدہ عطیے کا ریکارڈ نہیں۔',
+  Widget _history() {
+    final history = DemoStoreScope.of(context).listValue('donorHistory');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          _c('Your donation history', 'آپ کے عطیات کی تاریخ'),
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 12),
+        if (history.isEmpty)
+          _empty(
+            _c(
+              'No confirmed donations are recorded in this demo.',
+              'اس ڈیمو میں کسی تصدیق شدہ عطیے کا ریکارڈ نہیں۔',
+            ),
+          )
+        else
+          for (final entry in history.reversed) _historyEntry(entry),
+        const SizedBox(height: 12),
+        LLButton(
+          label: _c('View badges', 'بیجز دیکھیں'),
+          variant: LLButtonVariant.outline,
+          onPressed: () => _open('D-18'),
+        ),
+      ],
+    );
+  }
+
+  Widget _historyEntry(Map<String, Object?> entry) {
+    final date = DateTime.tryParse(entry['donatedAt'] as String? ?? '');
+    final dateLabel = date == null
+        ? _c('Date unavailable', 'تاریخ دستیاب نہیں')
+        : MaterialLocalizations.of(context).formatMediumDate(date.toLocal());
+    return Padding(
+      padding: const EdgeInsets.only(bottom: LLSpacing.unit),
+      child: LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _c(
+                'Sample donation · staff-recorded',
+                'نمونہ عطیہ · اسٹاف ریکارڈ',
+              ),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            Text(dateLabel),
+            Text('${entry['bloodGroup'] ?? ''} · ${entry['hospital'] ?? ''}'),
+            const SizedBox(height: 6),
+            Text(
+              _c('Read-only sample history', 'صرف مطالعے کے لیے نمونہ تاریخ'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ),
       ),
-      const SizedBox(height: 12),
-      LLButton(
-        label: _c('View badges', 'بیجز دیکھیں'),
-        variant: LLButtonVariant.outline,
-        onPressed: () => _open('D-18'),
-      ),
-    ],
-  );
+    );
+  }
 
   Widget _campaigns() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,8 +283,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
             const SizedBox(height: 8),
             Text(
               _c(
-                'This preview does not reserve a place or confirm eligibility. The partner centre completes screening.',
-                'یہ پیش نظارہ جگہ محفوظ یا اہلیت کی تصدیق نہیں کرتا۔ شراکت دار مرکز اسکریننگ کرے گا۔',
+                'This preview does not reserve a place or confirm '
+                    'eligibility. The partner centre completes screening.',
+                'یہ پیش نظارہ جگہ محفوظ یا اہلیت کی تصدیق نہیں کرتا۔ '
+                    'شراکت دار مرکز اسکریننگ کرے گا۔',
               ),
             ),
           ],
@@ -264,7 +305,8 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         LLBanner(
           kind: LLBannerKind.info,
           message: _c(
-            'No booking was sent. A published campaign and connected service are required.',
+            'No booking was sent. A published campaign and connected '
+                'service are required.',
             'بکنگ نہیں بھیجی گئی۔ شائع شدہ مہم اور منسلک سروس درکار ہے۔',
           ),
         ),
@@ -289,7 +331,8 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
       const SizedBox(height: 12),
       Text(
         _c(
-          'Badges are appreciation only and do not indicate medical eligibility.',
+          'Badges are appreciation only and do not indicate medical '
+              'eligibility.',
           'بیجز صرف قدردانی کے لیے ہیں اور طبی اہلیت ظاہر نہیں کرتے۔',
         ),
       ),
@@ -306,7 +349,8 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
       const SizedBox(height: 8),
       Text(
         _c(
-          'These local demo controls do not publish availability or change matching.',
+          'These local demo controls do not publish availability or change '
+              'matching.',
           'یہ مقامی ڈیمو کنٹرول دستیابی شائع یا میچنگ تبدیل نہیں کرتے۔',
         ),
       ),
@@ -334,8 +378,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
       LLBanner(
         kind: LLBannerKind.info,
         message: _c(
-          'You can change these demo switches at any time. No personal schedule is stored.',
-          'آپ یہ ڈیمو سوئچ کسی بھی وقت بدل سکتے ہیں۔ کوئی ذاتی شیڈول محفوظ نہیں ہوتا۔',
+          'You can change these demo switches at any time. No personal '
+              'schedule is stored.',
+          'آپ یہ ڈیمو سوئچ کسی بھی وقت بدل سکتے ہیں۔ کوئی ذاتی شیڈول محفوظ '
+              'نہیں ہوتا۔',
         ),
       ),
     ],
@@ -351,7 +397,8 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
       const SizedBox(height: 8),
       Text(
         _c(
-          'Centre directory and location access are not configured in this demo.',
+          'Centre directory and location access are not configured in this '
+              'demo.',
           'اس ڈیمو میں مرکز ڈائریکٹری اور مقام تک رسائی ترتیب نہیں دی گئی۔',
         ),
       ),
