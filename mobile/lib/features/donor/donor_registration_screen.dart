@@ -5,6 +5,7 @@ import '../../app/app_routes.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
+import '../../l10n/app_localizations.dart';
 
 /// FR-DON-001..008: donor registration steps.
 /// Medical questions stay configured; no eligibility decision is fabricated
@@ -84,14 +85,19 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   Widget build(BuildContext context) {
     if (widget.state != 'success') return _stateScreen();
     return Scaffold(
-      appBar: LLAppBar(
-        title: _title,
-        leading: IconButton(
-          tooltip: _copy('Back', 'واپس'),
-          onPressed: () => context.go(LLRoutePaths.mobileScreen('G-10')),
-          icon: const Icon(Icons.arrow_back),
-        ),
-      ),
+      appBar: widget.screenId == 'D-06'
+          ? null
+          : LLAppBar(
+              title: _title,
+              leading: IconButton(
+                tooltip: _copy('Back', 'واپس'),
+                onPressed: () => context.go(LLRoutePaths.mobileScreen('G-10')),
+                icon: const Icon(Icons.arrow_back),
+              ),
+            ),
+      bottomNavigationBar: widget.screenId == 'D-06'
+          ? _homeNavigationBar()
+          : null,
       body: SafeArea(
         child: switch (widget.screenId) {
           'D-01' => _basics(),
@@ -561,6 +567,19 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
 
   Widget _home() {
     final store = DemoStoreScope.of(context);
+    final profile = store.mapValue('profile');
+    final name =
+        profile['name'] as String? ?? _copy('Sample donor', 'نمونہ عطیہ دہندہ');
+    final group =
+        profile['bloodGroup'] as String? ?? _copy('Not set', 'درج نہیں');
+    final history = store.listValue('donorHistory');
+    final cooldownMillis = store.intValue('cooldownUntil');
+    final eligibleDate = cooldownMillis > 0
+        ? DateTime.fromMillisecondsSinceEpoch(cooldownMillis)
+        : null;
+    final eligibleLabel = eligibleDate == null
+        ? _copy('Not configured', 'ترتیب نہیں دی گئی')
+        : MaterialLocalizations.of(context).formatMediumDate(eligibleDate);
     final activeRequests = store.listValue('requests').where((request) {
       return !const {
         'fulfilled',
@@ -570,9 +589,9 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
       }.contains(request['state']);
     }).toList();
     final requestAlert = activeRequests.isEmpty ? null : activeRequests.last;
-    final inboxAlert = store.listValue('inbox').where((item) {
-      return item['id'] == 'sample-alert-01';
-    });
+    final inboxAlert = store
+        .listValue('inbox')
+        .where((item) => item['id'] == 'sample-alert-01');
     final sampleInbox = inboxAlert.isEmpty ? null : inboxAlert.first;
     final alertTitle = requestAlert != null
         ? _copy(
@@ -592,41 +611,370 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
                 'نمونہ درخواست کی تفصیل دستیاب نہیں۔',
               );
     final activeRequestId = requestAlert?['id'] as String? ?? 'sample-alert-01';
+    final quietHours = store.boolValue('quietHours', fallback: true);
+    final initials = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
+    final unreadCount = store
+        .listValue('inbox')
+        .where((item) => item['read'] != true)
+        .length;
+    final width = MediaQuery.sizeOf(context).width;
+    final statWidth = (width - 72) / 3;
+
     return ListView(
-      padding: const EdgeInsets.all(LLSpacing.screen),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
-        _demoNotice(),
-        const SizedBox(height: 12),
-        _hero(
-          Icons.bloodtype_outlined,
-          _copy('Your donor home', 'آپ کا عطیہ دہندہ ہوم'),
-        ),
-        const SizedBox(height: 12),
-        LLSwitchTile(
-          title: _copy('Available for requests', 'درخواستوں کے لیے دستیاب'),
-          subtitle: _copy(
-            'You can turn availability off '
-                'at any time.',
-            'آپ کسی بھی وقت دستیابی بند کر '
-                'سکتے ہیں۔',
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(LLRadii.card + 8),
+            gradient: const RadialGradient(
+              center: Alignment(1, -.8),
+              radius: 1.35,
+              colors: [LLColors.deepCrimson, LLColors.deepShadow],
+            ),
+            border: Border.all(
+              color: LLColors.pureWhite.withValues(alpha: .14),
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: LLColors.redGlowShadow,
+                blurRadius: 24,
+                offset: Offset(0, 10),
+              ),
+            ],
           ),
-          value: _available,
-          onChanged: (value) {
-            setState(() => _available = value);
-            DemoStoreScope.of(context).setValue('availability', value);
-          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Semantics(
+                    image: true,
+                    label: _copy(
+                      'Sample donor profile',
+                      'نمونہ عطیہ دہندہ پروفائل',
+                    ),
+                    child: CircleAvatar(
+                      radius: 28,
+                      backgroundColor: LLColors.pearlMist,
+                      foregroundColor: LLColors.deepShadow,
+                      child: Text(
+                        initials.isEmpty ? 'D' : initials,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _copy('Your donor home', 'آپ کا عطیہ دہندہ ہوم'),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: LLColors.pureWhite.withValues(
+                                  alpha: .78,
+                                ),
+                              ),
+                        ),
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: LLColors.pureWhite,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: _copy('Inbox', 'ان باکس'),
+                    onPressed: () =>
+                        context.go(LLRoutePaths.mobileScreen('G-11')),
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const Icon(
+                          Icons.notifications_none_rounded,
+                          color: LLColors.pureWhite,
+                          size: 28,
+                        ),
+                        if (unreadCount > 0)
+                          Positioned(
+                            top: -7,
+                            right: -8,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: LLColors.lifeRed,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$unreadCount',
+                                style: const TextStyle(
+                                  color: LLColors.pureWhite,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LLColors.pureWhite.withValues(alpha: .12),
+                    borderRadius: BorderRadius.circular(LLRadii.pill),
+                    border: Border.all(
+                      color: LLColors.pureWhite.withValues(alpha: .2),
+                    ),
+                  ),
+                  child: Text(
+                    _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: LLColors.pureWhite,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Container(
+                    width: 104,
+                    height: 116,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: LLColors.lifeRed.withValues(alpha: .17),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: LLColors.redGlowShadow,
+                          blurRadius: 24,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.water_drop_rounded,
+                      color: LLColors.pureWhite,
+                      size: 94,
+                      shadows: [
+                        Shadow(color: LLColors.redGlowShadow, blurRadius: 22),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _copy('Eligibility information', 'اہلیت کی معلومات'),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: LLColors.pureWhite,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          _copy(
+                            'No medical eligibility decision is configured '
+                                'for this sample profile.',
+                            'اس نمونہ پروفائل کے لیے طبی اہلیت کا فیصلہ ترتیب '
+                                'نہیں دیا گیا۔',
+                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: LLColors.pureWhite.withValues(
+                                  alpha: .84,
+                                ),
+                              ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: () =>
+                              context.go(LLRoutePaths.donorJourney('D-14')),
+                          icon: const Icon(Icons.info_outline, size: 18),
+                          label: Text(_copy('View details', 'تفصیل دیکھیں')),
+                          style: TextButton.styleFrom(
+                            foregroundColor: LLColors.pureWhite,
+                            padding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        LLCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        LLGlassCard(
+          child: Row(
             children: [
-              Text(alertTitle, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 6),
-              Text(alertMessage),
-              const SizedBox(height: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _copy('Available for alerts', 'الرٹس کے لیے دستیاب'),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      quietHours
+                          ? _copy(
+                              'Quiet hours are enabled · Demo preference',
+                              'خاموش اوقات فعال ہیں · ڈیمو ترجیح',
+                            )
+                          : _copy(
+                              'Quiet hours are off · Demo preference',
+                              'خاموش اوقات بند ہیں · ڈیمو ترجیح',
+                            ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: _available,
+                onChanged: (value) {
+                  setState(() => _available = value);
+                  DemoStoreScope.of(context).setValue('availability', value);
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _homeStat(
+              width: statWidth,
+              title: _copy('Blood group', 'بلڈ گروپ'),
+              value: group,
+              note: _copy('Self-declared sample', 'خود درج کردہ نمونہ'),
+              icon: Icons.verified_user_outlined,
+            ),
+            _homeStat(
+              width: statWidth,
+              title: _copy('Donations', 'عطیات'),
+              value: '${history.length}',
+              note: _copy(
+                'Staff-recorded sample history',
+                'اسٹاف ریکارڈ نمونہ تاریخ',
+              ),
+              icon: Icons.favorite_outline,
+            ),
+            _homeStat(
+              width: statWidth,
+              title: _copy('Next eligible', 'اگلی اہلیت'),
+              value: eligibleDate == null
+                  ? _copy('Not set', 'درج نہیں')
+                  : eligibleLabel,
+              note: _copy('Sample configuration only', 'صرف نمونہ ترتیب'),
+              icon: Icons.calendar_month_outlined,
+            ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _copy('Needs you nearby', 'آپ کی ضرورت قریب میں'),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            Text(
+              _copy('Sample alerts', 'نمونہ الرٹس'),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: LLColors.deepCrimson,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        LLGlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [LLColors.redTint25, LLColors.pureWhite],
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.water_drop_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 42,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          alertTitle,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(alertMessage),
+                        const SizedBox(height: 7),
+                        Text(
+                          _copy(
+                            'Demo alert · no real distance shown',
+                            'ڈیمو الرٹ · حقیقی فاصلہ نہیں دکھایا گیا',
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               LLButton(
                 label: _copy('Review sample alert', 'نمونہ الرٹ دیکھیں'),
+                icon: Icons.chevron_right_rounded,
                 onPressed: () {
                   store.setValue('activeDonorRequestId', activeRequestId);
                   context.go(LLRoutePaths.donorJourney('D-07'));
@@ -635,77 +983,128 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        LLCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 16),
+        LLGlassCard(
+          child: Row(
             children: [
-              Text(
-                _copy('Sample donor campaign', 'نمونہ عطیہ دہندہ مہم'),
-                style: Theme.of(context).textTheme.titleMedium,
+              const Icon(
+                Icons.campaign_outlined,
+                color: LLColors.lifeRed,
+                size: 30,
               ),
-              const SizedBox(height: 6),
-              Text(
-                _copy(
-                  'Campaign details are sample configuration.',
-                  'مہم کی تفصیل نمونہ ترتیب ہے۔',
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _copy('Campaigns near you', 'آپ کے قریب مہمات'),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      _copy(
+                        'Sample campaign configuration only',
+                        'صرف نمونہ مہم کی ترتیب',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ),
-              TextButton(
+              IconButton(
+                tooltip: _copy('View campaigns', 'مہمات دیکھیں'),
                 onPressed: () => context.go(LLRoutePaths.donorJourney('D-16')),
-                child: Text(_copy('View sample campaign', 'نمونہ مہم دیکھیں')),
+                icon: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        LLListTile(
-          title: _copy(
-            'Availability end time · optional',
-            'دستیابی کا اختتامی وقت · اختیاری',
-          ),
-          subtitle: _copy(
-            'Sample configuration; not '
-                'saved in Demo.',
-            'نمونہ ترتیب؛ ڈیمو میں محفوظ '
-                'نہیں۔',
-          ),
-          leading: const Icon(Icons.schedule),
-          onTap: _showDemoInfo,
-        ),
-        const SizedBox(height: 12),
-        LLCard(
-          child: Column(
-            children: [
-              Text(
-                _copy('Eligibility information', 'اہلیت کی معلومات'),
-                style: Theme.of(context).textTheme.titleMedium,
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.go(LLRoutePaths.donorJourney('D-15')),
+                icon: const Icon(Icons.history),
+                label: Text(_copy('Donation history', 'عطیات کی تاریخ')),
               ),
-              const SizedBox(height: 6),
-              Text(
-                _copy(
-                  'Eligibility is not available '
-                      'in this Demo build. Final '
-                      'screening takes place at the '
-                      'centre.',
-                  'اس ڈیمو میں اہلیت کی معلومات '
-                      'دستیاب نہیں۔ حتمی اسکریننگ '
-                      'مرکز پر ہوگی۔',
-                ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.go(LLRoutePaths.donorJourney('D-19')),
+                icon: const Icon(Icons.tune),
+                label: Text(_copy('Preferences', 'ترجیحات')),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        Text(
-          _copy(
-            'Verified donation history appears when available.',
-            'تصدیق شدہ عطیات کی تاریخ دستیاب ہونے پر دکھائی جائے گی۔',
-          ),
-        ),
-        const SizedBox(height: 12),
-        _nextButton('D-07'),
       ],
+    );
+  }
+
+  Widget _homeStat({
+    required double width,
+    required String title,
+    required String value,
+    required String note,
+    required IconData icon,
+  }) => SizedBox(
+    width: width,
+    child: LLGlassCard(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: LLColors.deepCrimson, size: 20),
+          const SizedBox(height: 6),
+          Text(title, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(note, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    ),
+  );
+
+  Widget _homeNavigationBar() {
+    final l10n = AppLocalizations.of(context);
+    final store = DemoStoreScope.of(context);
+    final labels = [
+      l10n.text('home'),
+      l10n.text('activity'),
+      l10n.text('needBlood'),
+      l10n.text('inbox'),
+      l10n.text('profile'),
+    ];
+    final unread = store
+        .listValue('inbox')
+        .where((item) => item['read'] != true)
+        .length;
+    return LLBottomNav(
+      selectedIndex: 0,
+      labels: labels,
+      inboxBadge: unread,
+      onDestinationSelected: (index) {
+        final route = switch (index) {
+          0 => LLRoutePaths.donorJourney('D-06'),
+          1 => LLRoutePaths.mobileScreen('R-11'),
+          2 => LLRoutePaths.mobileScreen('R-01'),
+          3 => LLRoutePaths.mobileScreen('G-11'),
+          _ => LLRoutePaths.mobileScreen('G-12'),
+        };
+        context.go(route);
+      },
     );
   }
 
@@ -746,26 +1145,5 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   Widget _nextButton(String screenId) => LLButton(
     label: _copy('Continue · Demo', 'جاری رکھیں · ڈیمو'),
     onPressed: () => context.go(LLRoutePaths.donorJourney(screenId)),
-  );
-
-  Future<void> _showDemoInfo() => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(_copy('Demo only', 'صرف ڈیمو')),
-      content: Text(
-        _copy(
-          'This preference is not saved '
-              'in the Demo build.',
-          'یہ ترجیح ڈیمو میں محفوظ نہیں '
-              'ہوتی۔',
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(_copy('Close', 'بند کریں')),
-        ),
-      ],
-    ),
   );
 }

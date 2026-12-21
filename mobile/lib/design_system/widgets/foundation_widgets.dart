@@ -24,10 +24,7 @@ class LLAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double textScale;
   @override
   Size get preferredSize => Size.fromHeight(
-    max(
-      kToolbarHeight,
-      kToolbarHeight + (textScale - 1).clamp(0, 1) * 32,
-    ).toDouble(),
+    max(kToolbarHeight, kToolbarHeight + (textScale - 1).clamp(0, 1) * 32),
   );
   @override
   Widget build(BuildContext context) => AppBar(
@@ -1063,7 +1060,7 @@ class LLBottomNav extends StatelessWidget {
     final navHeight = max(
       LLSpacing.navHeight,
       LLSpacing.navHeight + (textScaleFactor - 1).clamp(0, 1) * 48,
-    ).toDouble();
+    );
     return SafeArea(
       top: false,
       child: Padding(
@@ -1142,34 +1139,50 @@ class LLBottomNav extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                iconWidget,
-                if (index == 3 && inboxBadge > 0)
-                  Positioned(
-                    right: -8,
-                    top: -5,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
-                      ),
-                      decoration: const BoxDecoration(
-                        color: LLColors.lifeRed,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '$inboxBadge',
-                        style: const TextStyle(
-                          color: LLColors.pureWhite,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
+            AnimatedContainer(
+              duration: LLMotionPreferences.shouldDisableAnimations(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 260),
+              curve: Curves.easeOutBack,
+              padding: EdgeInsets.symmetric(
+                horizontal: selected && index != 2 ? 10 : 4,
+                vertical: 0,
+              ),
+              decoration: BoxDecoration(
+                color: selected && index != 2
+                    ? LLColors.redTint25.withValues(alpha: .72)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(LLRadii.pill),
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  iconWidget,
+                  if (index == 3 && inboxBadge > 0)
+                    Positioned(
+                      right: -8,
+                      top: -5,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: LLColors.lifeRed,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '$inboxBadge',
+                          style: const TextStyle(
+                            color: LLColors.pureWhite,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 2),
             Text(

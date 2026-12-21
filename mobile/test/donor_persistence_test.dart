@@ -1,7 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/features/donor/donor_registration_screen.dart';
+import 'package:lifelink_mobile/features/general/general_screen.dart';
+import 'package:lifelink_mobile/features/requester/request_activity_screen.dart';
+import 'package:lifelink_mobile/features/requester/requester_home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -50,7 +56,9 @@ void main() {
   testWidgets('D-06 persists availability on this device', (tester) async {
     disableMotionForTest();
     await pumpDonor(tester, 'D-06');
-    await tester.tap(find.text('Available for requests'));
+    final availabilitySwitch = find.byType(Switch).first;
+    await tester.ensureVisible(availabilitySwitch);
+    await tester.tap(availabilitySwitch);
     await pumpBounded(tester);
     final store = DemoStoreScope.of(
       tester.element(find.byType(DonorRegistrationScreen)),
@@ -67,10 +75,20 @@ void main() {
     final store = DemoStoreScope.of(
       tester.element(find.byType(DonorRegistrationScreen)),
     );
-    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.scrollUntilVisible(
+      find.text('Sample donor alert'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pumpBounded(tester);
     expect(find.text('Sample donor alert'), findsOneWidget);
-    expect(find.text('Sample donor campaign'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Campaigns near you'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    expect(find.text('Campaigns near you'), findsOneWidget);
 
     store.setValue('requests', [
       {
@@ -88,6 +106,12 @@ void main() {
       find.textContaining('Sample request · B+ · 2 units · Sample Hospital'),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(
+      find.text('Review sample alert'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
     await tester.tap(find.text('Review sample alert'));
     await pumpBounded(tester);
     expect(find.byType(DonorRegistrationScreen), findsNothing);
@@ -96,4 +120,65 @@ void main() {
       'sample-request-from-requester',
     );
   });
+
+  testWidgets('D-06 supports Urdu RTL at 200 percent text', (tester) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await pumpDonor(tester, 'D-06');
+    await tester.scrollUntilVisible(
+      find.text('الرٹس کے لیے دستیاب'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('الرٹس کے لیے دستیاب'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await pumpBounded(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'D-06 navigation links open activity, request, inbox and profile',
+    (tester) async {
+      disableMotionForTest();
+      await pumpDonor(tester, 'D-06');
+
+      await tester.tap(find.text('Activity'));
+      await pumpBounded(tester);
+      expect(find.byType(RequestActivityScreen), findsOneWidget);
+      GoRouter.of(
+        tester.element(find.byType(RequestActivityScreen)),
+      ).go('/donor/D-06');
+      await pumpBounded(tester);
+
+      await tester.tap(find.text('Need blood'));
+      await pumpBounded(tester);
+      expect(find.byType(RequesterHomeScreen), findsOneWidget);
+      GoRouter.of(
+        tester.element(find.byType(RequesterHomeScreen)),
+      ).go('/donor/D-06');
+      await pumpBounded(tester);
+
+      await tester.tap(find.text('Inbox'));
+      await pumpBounded(tester);
+      expect(
+        tester.widget<GeneralScreen>(find.byType(GeneralScreen)).screenId,
+        'G-11',
+      );
+      GoRouter.of(tester.element(find.byType(GeneralScreen))).go('/donor/D-06');
+      await pumpBounded(tester);
+
+      await tester.tap(find.text('Profile'));
+      await pumpBounded(tester);
+      expect(
+        tester.widget<GeneralScreen>(find.byType(GeneralScreen)).screenId,
+        'G-12',
+      );
+    },
+  );
 }
