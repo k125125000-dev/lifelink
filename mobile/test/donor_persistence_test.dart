@@ -58,4 +58,42 @@ void main() {
     await store.flush();
     expect(store.boolValue('availability'), isTrue);
   });
+
+  testWidgets('D-06 shows sample alert, campaign and submitted request', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await pumpDonor(tester, 'D-06');
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(DonorRegistrationScreen)),
+    );
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await pumpBounded(tester);
+    expect(find.text('Sample donor alert'), findsOneWidget);
+    expect(find.text('Sample donor campaign'), findsOneWidget);
+
+    store.setValue('requests', [
+      {
+        'id': 'sample-request-from-requester',
+        'state': 'waiting',
+        'bloodGroup': 'B+',
+        'units': '2 units',
+        'hospital': 'Sample Hospital',
+        'sample': true,
+      },
+    ]);
+    await pumpBounded(tester);
+    expect(find.text('Requester-submitted sample request'), findsOneWidget);
+    expect(
+      find.textContaining('Sample request · B+ · 2 units · Sample Hospital'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Review sample alert'));
+    await pumpBounded(tester);
+    expect(find.byType(DonorRegistrationScreen), findsNothing);
+    expect(
+      store.stringValue('activeDonorRequestId'),
+      'sample-request-from-requester',
+    );
+  });
 }

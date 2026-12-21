@@ -559,88 +559,155 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
     ),
   );
 
-  Widget _home() => ListView(
-    padding: const EdgeInsets.all(LLSpacing.screen),
-    children: [
-      _demoNotice(),
-      const SizedBox(height: 12),
-      _hero(
-        Icons.bloodtype_outlined,
-        _copy('Your donor home', 'آپ کا عطیہ دہندہ ہوم'),
-      ),
-      const SizedBox(height: 12),
-      LLSwitchTile(
-        title: _copy('Available for requests', 'درخواستوں کے لیے دستیاب'),
-        subtitle: _copy(
-          'You can turn availability off '
-              'at any time.',
-          'آپ کسی بھی وقت دستیابی بند کر '
-              'سکتے ہیں۔',
-        ),
-        value: _available,
-        onChanged: (value) {
-          setState(() => _available = value);
-          DemoStoreScope.of(context).setValue('availability', value);
-        },
-      ),
-      LLListTile(
-        title: _copy(
-          'Availability end time · optional',
-          'دستیابی کا اختتامی وقت · اختیاری',
-        ),
-        subtitle: _copy(
-          'Sample configuration; not '
-              'saved in Demo.',
-          'نمونہ ترتیب؛ ڈیمو میں محفوظ '
-              'نہیں۔',
-        ),
-        leading: const Icon(Icons.schedule),
-        onTap: _showDemoInfo,
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Column(
-          children: [
-            Text(
-              _copy('Eligibility information', 'اہلیت کی معلومات'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
+  Widget _home() {
+    final store = DemoStoreScope.of(context);
+    final activeRequests = store.listValue('requests').where((request) {
+      return !const {
+        'fulfilled',
+        'cancelled',
+        'rejected',
+        'expired',
+      }.contains(request['state']);
+    }).toList();
+    final requestAlert = activeRequests.isEmpty ? null : activeRequests.last;
+    final inboxAlert = store.listValue('inbox').where((item) {
+      return item['id'] == 'sample-alert-01';
+    });
+    final sampleInbox = inboxAlert.isEmpty ? null : inboxAlert.first;
+    final alertTitle = requestAlert != null
+        ? _copy(
+            'Requester-submitted sample request',
+            'درخواست گزار کی نمونہ درخواست',
+          )
+        : sampleInbox?['title'] as String? ??
+              _copy('Sample donor alert', 'نمونہ عطیہ دہندہ الرٹ');
+    final alertMessage = requestAlert != null
+        ? '${_copy('Sample request', 'نمونہ درخواست')} · '
+              '${requestAlert['bloodGroup'] ?? ''} · '
+              '${requestAlert['units'] ?? ''} · '
+              '${requestAlert['hospital'] ?? ''}'
+        : sampleInbox?['message'] as String? ??
               _copy(
-                'Eligibility is not available '
-                    'in this Demo build. Final '
-                    'screening takes place at the '
-                    'centre.',
-                'اس ڈیمو میں اہلیت کی معلومات '
-                    'دستیاب نہیں۔ حتمی اسکریننگ '
-                    'مرکز پر ہوگی۔',
+                'Sample request details unavailable.',
+                'نمونہ درخواست کی تفصیل دستیاب نہیں۔',
+              );
+    final activeRequestId = requestAlert?['id'] as String? ?? 'sample-alert-01';
+    return ListView(
+      padding: const EdgeInsets.all(LLSpacing.screen),
+      children: [
+        _demoNotice(),
+        const SizedBox(height: 12),
+        _hero(
+          Icons.bloodtype_outlined,
+          _copy('Your donor home', 'آپ کا عطیہ دہندہ ہوم'),
+        ),
+        const SizedBox(height: 12),
+        LLSwitchTile(
+          title: _copy('Available for requests', 'درخواستوں کے لیے دستیاب'),
+          subtitle: _copy(
+            'You can turn availability off '
+                'at any time.',
+            'آپ کسی بھی وقت دستیابی بند کر '
+                'سکتے ہیں۔',
+          ),
+          value: _available,
+          onChanged: (value) {
+            setState(() => _available = value);
+            DemoStoreScope.of(context).setValue('availability', value);
+          },
+        ),
+        const SizedBox(height: 12),
+        LLCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(alertTitle, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 6),
+              Text(alertMessage),
+              const SizedBox(height: 10),
+              LLButton(
+                label: _copy('Review sample alert', 'نمونہ الرٹ دیکھیں'),
+                onPressed: () {
+                  store.setValue('activeDonorRequestId', activeRequestId);
+                  context.go(LLRoutePaths.donorJourney('D-07'));
+                },
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      const SizedBox(height: 10),
-      LLEmptyState(
-        title: _copy('No nearby requests', 'قریب کوئی درخواست نہیں'),
-        message: _copy(
-          'No sample request is '
-              'available. Campaigns and '
-              'verified impact appear when '
-              'configured.',
-          'کوئی نمونہ درخواست دستیاب '
-              'نہیں۔ مہمات اور تصدیق شدہ اثر '
-              'ترتیب ہونے پر دکھائے جائیں گے۔',
+        const SizedBox(height: 10),
+        LLCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _copy('Sample donor campaign', 'نمونہ عطیہ دہندہ مہم'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _copy(
+                  'Campaign details are sample configuration.',
+                  'مہم کی تفصیل نمونہ ترتیب ہے۔',
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.go(LLRoutePaths.donorJourney('D-16')),
+                child: Text(_copy('View sample campaign', 'نمونہ مہم دیکھیں')),
+              ),
+            ],
+          ),
         ),
-      ),
-      LLStatTile(
-        label: _copy('Verified donations', 'تصدیق شدہ عطیات'),
-        value: '0',
-      ),
-      const SizedBox(height: 12),
-      _nextButton('D-07'),
-    ],
-  );
+        const SizedBox(height: 12),
+        LLListTile(
+          title: _copy(
+            'Availability end time · optional',
+            'دستیابی کا اختتامی وقت · اختیاری',
+          ),
+          subtitle: _copy(
+            'Sample configuration; not '
+                'saved in Demo.',
+            'نمونہ ترتیب؛ ڈیمو میں محفوظ '
+                'نہیں۔',
+          ),
+          leading: const Icon(Icons.schedule),
+          onTap: _showDemoInfo,
+        ),
+        const SizedBox(height: 12),
+        LLCard(
+          child: Column(
+            children: [
+              Text(
+                _copy('Eligibility information', 'اہلیت کی معلومات'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _copy(
+                  'Eligibility is not available '
+                      'in this Demo build. Final '
+                      'screening takes place at the '
+                      'centre.',
+                  'اس ڈیمو میں اہلیت کی معلومات '
+                      'دستیاب نہیں۔ حتمی اسکریننگ '
+                      'مرکز پر ہوگی۔',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          _copy(
+            'Verified donation history appears when available.',
+            'تصدیق شدہ عطیات کی تاریخ دستیاب ہونے پر دکھائی جائے گی۔',
+          ),
+        ),
+        const SizedBox(height: 12),
+        _nextButton('D-07'),
+      ],
+    );
+  }
 
   Widget _hero(IconData icon, String label) => Center(
     child: Semantics(
