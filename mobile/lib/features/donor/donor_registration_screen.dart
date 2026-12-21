@@ -10,6 +10,7 @@ import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/batch_3b_hero.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
 import '../../l10n/app_localizations.dart';
+import 'health_question_set.dart';
 
 /// FR-DON-001..008: donor registration steps.
 /// Medical questions stay configured; no eligibility decision is fabricated
@@ -19,10 +20,12 @@ class DonorRegistrationScreen extends StatefulWidget {
     super.key,
     required this.screenId,
     this.state = 'success',
+    this.returnTo,
   });
 
   final String screenId;
   final String state;
+  final String? returnTo;
 
   @override
   State<DonorRegistrationScreen> createState() =>
@@ -44,6 +47,10 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   bool _didCheckLocationPermission = false;
   bool _permissionBusy = false;
   LocationOutcome? _locationOutcome;
+  HealthQuestionSet _healthQuestionSet = HealthQuestionSet.demoSample;
+  final Map<String, bool> _healthAnswers = {};
+  int _healthQuestionIndex = 0;
+  bool _didRestoreHealthAnswers = false;
 
   @override
   void didChangeDependencies() {
@@ -64,6 +71,37 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
       _areaConsent = store.boolValue('approximateLocation');
       _liveConsent = store.boolValue('liveLocationConsent');
       _available = store.boolValue('availability');
+    }
+    if (widget.screenId == 'D-03' &&
+        store.isLoaded &&
+        !_didRestoreHealthAnswers) {
+      _didRestoreHealthAnswers = true;
+      final configured = store.mapValue('healthQuestionSet');
+      if (configured.isNotEmpty) {
+        _healthQuestionSet = HealthQuestionSet.fromConfiguration(configured);
+      }
+      final profile = store.mapValue('profile');
+      final answers = profile['healthAnswers'];
+      if (answers is Map) {
+        for (final entry in answers.entries) {
+          if (entry.key is String && entry.value is bool) {
+            _healthAnswers[entry.key as String] = entry.value as bool;
+          }
+        }
+      }
+      final savedIndex = profile['healthQuestionIndex'];
+      if (savedIndex is int) {
+        final bounded = savedIndex.clamp(
+          0,
+          _healthQuestionSet.questions.length,
+        );
+        final firstMissing = _healthQuestionSet.questions.indexWhere(
+          (question) => !_healthAnswers.containsKey(question.id),
+        );
+        _healthQuestionIndex = firstMissing >= 0 && bounded > firstMissing
+            ? firstMissing
+            : bounded;
+      }
     }
     if (widget.screenId == 'D-04' &&
         store.isLoaded &&
@@ -461,56 +499,320 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
     ),
   );
 
-  Widget _questionnaire() => ListView(
-    padding: const EdgeInsets.all(LLSpacing.screen),
-    children: [
-      Batch3BHero(
-        kind: Batch3BHeroKind.shield,
-        height: 392,
-        artTop: 206,
-        onBack: () => context.go(LLRoutePaths.donorJourney('D-02')),
-        title: _copy('Health questionnaire', 'صحت سے متعلق سوالنامہ'),
-        subtitle: _copy(
-          'Step 3 of 5 · sample configuration',
-          'مرحلہ 3 از 5 · نمونہ ترتیب',
+  Widget _questionnaire() {
+    final questions = _healthQuestionSet.questions;
+    if (questions.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          _healthQuestionNotice(),
+          LLEmptyState(
+            title: _copy(
+              'No questions in this configuration',
+              'اس ترتیب میں سوالات نہیں',
+            ),
+            message: _copy(
+              'The blood bank has not supplied a question set. '
+                  'You can use the labelled Demo sample set.',
+              'بلڈ بینک نے سوالات فراہم نہیں کیے۔ آپ واضح طور پر نشان زد '
+                  'ڈیمو نمونہ استعمال کر سکتے ہیں۔',
+            ),
+            action: LLButton(
+              label: _copy(
+                'Load Demo sample questions',
+                'ڈیمو کے نمونہ سوالات لوڈ کریں',
+              ),
+              onPressed: () => setState(() {
+                _healthQuestionSet = HealthQuestionSet.demoSample;
+                _healthQuestionIndex = 0;
+                _healthAnswers.clear();
+                _saveHealthAnswers();
+              }),
+            ),
+          ),
+        ],
+      );
+    }
+    final summary = _healthQuestionIndex >= questions.length;
+    final question = summary
+        ? null
+        : questions[_healthQuestionIndex.clamp(0, questions.length - 1)];
+    final answered = _healthAnswers.length;
+    return ListView(
+      padding: const EdgeInsets.all(LLSpacing.screen),
+      children: [
+        Batch3BHero(
+          kind: Batch3BHeroKind.shield,
+          height: MediaQuery.textScalerOf(context).scale(1) > 1.4 ? 320 : 260,
+          artTop: 142,
+          onBack: () => summary || _healthQuestionIndex > 0
+              ? _previousHealthQuestion()
+              : context.go(LLRoutePaths.donorJourney('D-02')),
+          title: _copy('Health questionnaire', 'صحت سے متعلق سوالنامہ'),
+          subtitle: summary
+              ? _copy('Review your answers', 'اپنے جوابات کا جائزہ لیں')
+              : _copy(
+                  'Question ${_healthQuestionIndex + 1} of ${questions.length}',
+                  'سوال ${_healthQuestionIndex + 1} از ${questions.length}',
+                ),
+          step: _copy('Step 3 of 5', 'مرحلہ 3 از 5'),
         ),
-        step: _copy('Step 3 of 5', 'مرحلہ 3 از 5'),
-      ),
-      const SizedBox(height: 12),
-      LLBanner(
-        message: _copy(
-          'Sample configuration · medical review pending. No '
-              'eligibility decision is made in Demo.',
-          'نمونہ ترتیب · طبی جائزہ باقی ہے۔ ڈیمو میں اہلیت کا فیصلہ '
-              'نہیں کیا جاتا۔',
-        ),
-        kind: LLBannerKind.info,
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Text(
-          _copy(
-            'Health questions are provided by approved configuration. '
-                'None are configured for this Demo.',
-            'صحت سے متعلق سوالات منظور شدہ ترتیب سے آتے ہیں۔ اس ڈیمو '
-                'کے لیے کوئی سوال ترتیب نہیں دیا گیا۔',
+        const SizedBox(height: LLSpacing.cardGap),
+        _healthQuestionNotice(),
+        const SizedBox(height: LLSpacing.cardGap),
+        Semantics(
+          liveRegion: true,
+          label: summary
+              ? _copy(
+                  'All questions answered. Review your responses.',
+                  'تمام سوالات کے جواب محفوظ ہیں۔ اپنے جوابات دیکھیں۔',
+                )
+              : _copy(
+                  'Question ${_healthQuestionIndex + 1} '
+                      'of ${questions.length}. $answered answered.',
+                  'سوال ${_healthQuestionIndex + 1} از ${questions.length}۔ '
+                      '$answered کے جواب محفوظ ہیں۔',
+                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LinearProgressIndicator(
+                value: summary ? 1 : answered / questions.length,
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(LLRadii.pill),
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
+                color: LLColors.lifeRed,
+              ),
+              const SizedBox(height: LLSpacing.unit * 2),
+              Text(
+                summary
+                    ? _copy(
+                        'Final summary · $answered of ${questions.length} '
+                            'answered',
+                        'آخری خلاصہ · $answered از ${questions.length} '
+                            'جواب محفوظ',
+                      )
+                    : _copy(
+                        'Your response · ${_healthQuestionIndex + 1} / ${questions.length}',
+                        'آپ کا جواب · ${_healthQuestionIndex + 1} / ${questions.length}',
+                      ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ],
           ),
         ),
-      ),
-      const SizedBox(height: 12),
-      LLBanner(
-        message: _copy(
-          'LifeLink coordinates donors. It does not give medical advice. '
-              'Final screening takes place at the centre.',
-          'LifeLink عطیہ دہندگان کو مربوط کرتا ہے۔ یہ طبی مشورہ نہیں '
-              'دیتا۔ حتمی اسکریننگ مرکز پر ہوتی ہے۔',
+        const SizedBox(height: LLSpacing.cardGap),
+        if (summary)
+          ...questions.map((item) {
+            final answer = _healthAnswers[item.id];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: LLSpacing.unit * 2),
+              child: LLCard(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      answer == true
+                          ? Icons.check_circle_outline
+                          : Icons.highlight_off,
+                      color: LLColors.lifeRed,
+                      semanticLabel: answer == true
+                          ? _copy('Yes', 'ہاں')
+                          : _copy('No', 'نہیں'),
+                    ),
+                    const SizedBox(width: LLSpacing.unit * 2),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.text(
+                              urdu:
+                                  Localizations.localeOf(
+                                    context,
+                                  ).languageCode ==
+                                  'ur',
+                            ),
+                          ),
+                          const SizedBox(height: LLSpacing.unit),
+                          Text(
+                            answer == true
+                                ? _copy('Yes', 'ہاں')
+                                : _copy('No', 'نہیں'),
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          })
+        else ...[
+          LLCard(
+            key: ValueKey('health-question-${question!.id}'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    question.text(
+                      urdu:
+                          Localizations.localeOf(context).languageCode == 'ur',
+                    ),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                const SizedBox(height: LLSpacing.screen),
+                _answerChoice(question.id, true),
+                const SizedBox(height: LLSpacing.unit * 2),
+                _answerChoice(question.id, false),
+              ],
+            ),
+          ),
+          if (_healthAnswers[question.id] == true) ...[
+            const SizedBox(height: LLSpacing.cardGap),
+            LLBanner(
+              kind: LLBannerKind.info,
+              message: _copy(
+                'Saved for discussion with blood bank staff. This answer '
+                    'does not block Demo registration; staff make '
+                    'decisions during final screening.',
+                'بلڈ بینک کے عملے سے بات کے لیے محفوظ کیا گیا۔ یہ جواب '
+                    'ڈیمو رجسٹریشن نہیں روکتا؛ حتمی اسکریننگ میں '
+                    'عملہ فیصلہ کرتا ہے۔',
+              ),
+            ),
+          ],
+        ],
+        const SizedBox(height: LLSpacing.cardGap),
+        if (summary) ...[
+          LLButton(
+            label: _copy('Edit answers', 'جوابات میں ترمیم کریں'),
+            variant: LLButtonVariant.outline,
+            onPressed: () => setState(() => _healthQuestionIndex = 0),
+          ),
+          const SizedBox(height: LLSpacing.unit * 2),
+          LLButton(
+            label: _copy('Complete and continue', 'مکمل کریں اور جاری رکھیں'),
+            onPressed: () {
+              final profile = DemoStoreScope.of(context).mapValue('profile')
+                ..['healthAnswersConfirmedAt'] = DateTime.now()
+                    .toUtc()
+                    .toIso8601String();
+              DemoStoreScope.of(context).setMapValue('profile', profile);
+              context.go(
+                LLRoutePaths.donorJourney(
+                  widget.returnTo == 'D-08' ? 'D-08' : 'D-04',
+                ),
+              );
+            },
+          ),
+        ] else ...[
+          Row(
+            children: [
+              Expanded(
+                child: LLButton(
+                  label: _copy('Back', 'واپس'),
+                  variant: LLButtonVariant.outline,
+                  onPressed: _healthQuestionIndex == 0
+                      ? null
+                      : _previousHealthQuestion,
+                ),
+              ),
+              const SizedBox(width: LLSpacing.unit * 2),
+              Expanded(
+                child: LLButton(
+                  label: _healthQuestionIndex == questions.length - 1
+                      ? _copy('Review answers', 'جوابات دیکھیں')
+                      : _copy('Next', 'اگلا'),
+                  onPressed: _healthAnswers.containsKey(question!.id)
+                      ? _nextHealthQuestion
+                      : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: LLSpacing.unit * 2),
+          Center(
+            child: TextButton.icon(
+              onPressed: _saveHealthAnswers,
+              icon: const Icon(Icons.save_outlined),
+              label: Text(
+                _copy(
+                  'Saved on this device · Save now',
+                  'اس آلے پر محفوظ · ابھی محفوظ کریں',
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: LLSpacing.cardGap),
+        LLBanner(
+          kind: LLBannerKind.info,
+          message: _copy(
+            'This is a self-declaration, not medical advice. '
+                'Final screening is done by the blood bank.',
+            'یہ آپ کا خود بیان کردہ جواب ہے، طبی مشورہ نہیں۔ '
+                'حتمی اسکریننگ بلڈ بینک کرتا ہے۔',
+          ),
         ),
-        kind: LLBannerKind.info,
-      ),
-      const SizedBox(height: 16),
-      _nextButton('D-04'),
-    ],
+      ],
+    );
+  }
+
+  Widget _healthQuestionNotice() => LLBanner(
+    kind: LLBannerKind.info,
+    message: _copy(
+      'Sample questions, medical review pending (OQ-03)',
+      'نمونہ سوالات، طبی جائزہ باقی ہے (OQ-03)',
+    ),
   );
+
+  Widget _answerChoice(String questionId, bool yes) {
+    final selected = _healthAnswers[questionId] == yes;
+    final label = yes ? _copy('Yes', 'ہاں') : _copy('No', 'نہیں');
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: _copy('Answer $label', 'جواب $label'),
+      child: LLButton(
+        label: label,
+        icon: selected ? Icons.check_circle : Icons.circle_outlined,
+        variant: selected ? LLButtonVariant.primary : LLButtonVariant.outline,
+        onPressed: () {
+          setState(() => _healthAnswers[questionId] = yes);
+          _saveHealthAnswers();
+        },
+      ),
+    );
+  }
+
+  void _saveHealthAnswers() {
+    final store = DemoStoreScope.of(context);
+    final profile = store.mapValue('profile')
+      ..['healthAnswers'] = Map<String, bool>.from(_healthAnswers)
+      ..['healthQuestionIndex'] = _healthQuestionIndex
+      ..['healthQuestionSetVersion'] = _healthQuestionSet.version;
+    store.setMapValue('profile', profile);
+  }
+
+  void _nextHealthQuestion() {
+    if (_healthQuestionIndex >= _healthQuestionSet.questions.length) return;
+    setState(() => _healthQuestionIndex++);
+    _saveHealthAnswers();
+  }
+
+  void _previousHealthQuestion() {
+    if (_healthQuestionIndex <= 0) return;
+    setState(() => _healthQuestionIndex--);
+    _saveHealthAnswers();
+  }
 
   Future<void> _checkDonorLocationPermission() async {
     final state = await PermissionServiceScope.of(

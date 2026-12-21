@@ -124,6 +124,7 @@ GoRouter createLifeLinkRouter({
           return DonorRegistrationScreen(
             screenId: screenId,
             state: requested ?? 'success',
+            returnTo: state.uri.queryParameters['returnTo'],
           );
         }
         if (const {

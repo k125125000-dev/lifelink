@@ -14,6 +14,7 @@ import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
 import '../../l10n/app_localizations.dart';
+import 'health_question_set.dart';
 
 /// D-07..D-14: donor response through arrival, completion, and eligibility.
 /// Demo QR content is explicitly non-scannable; no medical decision is made.
@@ -37,6 +38,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   bool _feelsWellToday = false;
   bool _canTravel = false;
   bool _understandsFinalScreening = false;
+  bool _reconfirmedHealthAnswers = false;
   double _acceptProgress = 0;
   bool _requestHydrated = false;
   Map<String, Object?> _request = <String, Object?>{};
@@ -542,6 +544,90 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ],
   );
 
+  HealthQuestionSet _configuredHealthQuestions(DemoStore store) {
+    final config = store.mapValue('healthQuestionSet');
+    return config.isEmpty
+        ? HealthQuestionSet.demoSample
+        : HealthQuestionSet.fromConfiguration(config);
+  }
+
+  bool get _hasCompleteHealthAnswers {
+    final store = DemoStoreScope.of(context);
+    final questions = _configuredHealthQuestions(store).questions;
+    final answers = store.mapValue('profile')['healthAnswers'];
+    if (questions.isEmpty || answers is! Map) return false;
+    return questions.every((question) => answers[question.id] is bool);
+  }
+
+  Widget _healthReconfirmationPanel() {
+    final store = DemoStoreScope.of(context);
+    final questions = _configuredHealthQuestions(store).questions;
+    final profile = store.mapValue('profile');
+    final answers = profile['healthAnswers'];
+    final answered = answers is Map
+        ? questions.where((question) => answers[question.id] is bool).length
+        : 0;
+    final complete = _hasCompleteHealthAnswers;
+    return LLCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _c(
+              'Self-declared health answers',
+              'صحت سے متعلق خود بیان کردہ جوابات',
+            ),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: LLSpacing.unit),
+          Text(
+            _c(
+              '$answered of ${questions.length} sample answers saved '
+                  'in your donor profile.',
+              'آپ کے عطیہ دہندہ پروفائل میں ${questions.length} میں سے '
+                  '$answered نمونہ جوابات محفوظ ہیں۔',
+            ),
+          ),
+          Text(
+            _c(
+              'The blood bank reviews them during final screening.',
+              'بلڈ بینک حتمی اسکریننگ کے دوران ان کا جائزہ لیتا ہے۔',
+            ),
+          ),
+          const SizedBox(height: LLSpacing.unit * 2),
+          LLButton(
+            label: complete
+                ? _c('Review saved answers', 'محفوظ جوابات دیکھیں')
+                : _c('Complete sample questions', 'نمونہ سوالات مکمل کریں'),
+            variant: LLButtonVariant.outline,
+            icon: Icons.fact_check_outlined,
+            onPressed: () => context.go(
+              '${LLRoutePaths.donorJourney('D-03')}?returnTo=D-08',
+            ),
+          ),
+          if (complete) ...[
+            const SizedBox(height: LLSpacing.unit),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _reconfirmedHealthAnswers,
+              onChanged: (value) =>
+                  setState(() => _reconfirmedHealthAnswers = value ?? false),
+              title: Text(
+                _c(
+                  'I have reviewed and reconfirm these answers '
+                      'for this request.',
+                  'میں نے اس درخواست کے لیے ان جوابات کا جائزہ لے کر '
+                      'دوبارہ تصدیق کی ہے۔',
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _acceptConsentPanel() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -577,6 +663,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           ],
         ),
       ),
+      const SizedBox(height: LLSpacing.cardGap),
+      _healthReconfirmationPanel(),
       _acceptanceCheck(
         value: _feelsWellToday,
         label: _c(
@@ -614,7 +702,11 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   );
 
   bool get _readyToAccept =>
-      _feelsWellToday && _canTravel && _understandsFinalScreening;
+      _feelsWellToday &&
+      _canTravel &&
+      _understandsFinalScreening &&
+      _reconfirmedHealthAnswers &&
+      _hasCompleteHealthAnswers;
 
   Widget _acceptanceCheck({
     required bool value,
@@ -748,6 +840,11 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   void _acceptRequest() {
     if (!_readyToAccept) return;
     final store = DemoStoreScope.of(context);
+    final donorProfile = store.mapValue('profile')
+      ..['healthAnswersReconfirmedAt'] = DateTime.now()
+          .toUtc()
+          .toIso8601String();
+    store.setMapValue('profile', donorProfile);
     final requestId = store.stringValue('activeDonorRequestId');
     final savedRequests = store.listValue('requests');
     final activeIndex = savedRequests.indexWhere(

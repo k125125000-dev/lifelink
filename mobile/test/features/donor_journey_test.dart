@@ -6,6 +6,7 @@ import 'package:lifelink_mobile/app/app_routes.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
+import 'package:lifelink_mobile/features/donor/health_question_set.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +30,16 @@ void main() {
   testWidgets('FR-DON-007 acceptance journey preserves requester privacy', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({
+        'profile': {
+          'healthAnswers': {
+            for (final question in HealthQuestionSet.demoSample.questions)
+              question.id: false,
+          },
+        },
+      }),
+    });
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-07'));
@@ -46,7 +57,7 @@ void main() {
     expect(find.text('Slide to accept · Demo'), findsOneWidget);
 
     final slider = find.byKey(const ValueKey('donor-accept-slider'));
-    expect(find.byType(CheckboxListTile), findsNWidgets(3));
+    expect(find.byType(CheckboxListTile), findsNWidgets(4));
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -1000));
     await pumpBounded(tester);
@@ -54,6 +65,7 @@ void main() {
       'I feel well today',
       'I can reach the centre before the deadline',
       'I understand final screening is done at the centre',
+      'I have reviewed and reconfirm these answers for this request.',
     ]) {
       final checkbox = find.widgetWithText(CheckboxListTile, affirmation);
       await tester.ensureVisible(checkbox);
