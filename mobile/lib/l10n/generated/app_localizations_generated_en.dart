@@ -132,4 +132,175 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
   @override
   String get requesterOffline =>
       'Offline · sample information is available on this device.';
+
+  @override
+  String get needBloodTitle => 'Need blood';
+
+  @override
+  String get needBloodInstruction =>
+      'Create a sample emergency request in a few steps.';
+
+  @override
+  String get urgencyLabel => 'Urgency';
+
+  @override
+  String get urgencyEmergency => 'EMERGENCY';
+
+  @override
+  String get urgencyUrgent => 'URGENT';
+
+  @override
+  String get urgencyScheduled => 'SCHEDULED';
+
+  @override
+  String get bloodGroupLabel => 'Blood group';
+
+  @override
+  String get componentLabel => 'Component';
+
+  @override
+  String get unitsLabel => 'Units';
+
+  @override
+  String get hospitalLabel => 'Hospital';
+
+  @override
+  String get requiredByLabel => 'Required by';
+
+  @override
+  String get componentWholeBlood => 'Whole blood';
+
+  @override
+  String get componentRedCells => 'Red cells';
+
+  @override
+  String get componentPlatelets => 'Platelets';
+
+  @override
+  String get componentPlasma => 'Plasma';
+
+  @override
+  String get requiredNow => 'Now';
+
+  @override
+  String get requiredInTwoHours => 'In 2 hours';
+
+  @override
+  String get requiredToday => 'Today';
+
+  @override
+  String get requiredPick => 'Pick a time';
+
+  @override
+  String get changeHospital => 'Choose hospital';
+
+  @override
+  String get pickDateTime => 'Choose date and time';
+
+  @override
+  String get deadlineInvalid =>
+      'Choose a time in the future and within the allowed window.';
+
+  @override
+  String get unitsExceeded => 'UNITS_EXCEEDED · Choose 10 units or fewer.';
+
+  @override
+  String get selectBloodGroup => 'Select a blood group.';
+
+  @override
+  String get selectComponent => 'Select a component.';
+
+  @override
+  String get selectHospital => 'Select a sample hospital.';
+
+  @override
+  String get plateletPlasmaNote =>
+      'Platelets and plasma requests are handled through sample blood-bank stock and staff contact.';
+
+  @override
+  String get requestSummary => 'Request summary';
+
+  @override
+  String get summaryIncomplete => 'Add the required details to continue.';
+
+  @override
+  String get continueToRequisition => 'Continue to requisition';
+
+  @override
+  String get medicalDisclaimer => 'Medical disclaimer';
+
+  @override
+  String get medicalDisclaimerText =>
+      'LifeLink coordinates donors and blood banks. It does not decide medical fitness. Final screening takes place at the centre.';
+
+  @override
+  String get deadlineWithinSevenDays => 'Within 7 days';
+
+  @override
+  String get deadlineWithinNinetyDays => 'Within 90 days';
+
+  @override
+  String get hospitalMapTitle => 'Choose hospital or area';
+
+  @override
+  String get searchUnavailable =>
+      'Search is unavailable. Enter the name and area manually.';
+
+  @override
+  String get noHospitalResults =>
+      'No matches yet. You can enter a hospital name manually.';
+
+  @override
+  String get hospitalSearchHint => 'Hospital name or area';
+
+  @override
+  String get sampleAreaDistance => 'Sample area · 2.1 km';
+
+  @override
+  String get placeMapPin => 'Place sample pin';
+
+  @override
+  String get confirmHospital => 'Confirm hospital';
+
+  @override
+  String get openMapSearch => 'Search on sample map';
+
+  @override
+  String get requisitionTitle => 'Add the blood requisition';
+
+  @override
+  String get requisitionPrivate =>
+      'Only the verifying blood-bank staff should see this document. Photo or PDF, up to 10 MB.';
+
+  @override
+  String get useSampleDocument => 'Attach labelled sample document';
+
+  @override
+  String get documentAttached => 'Sample document attached';
+
+  @override
+  String get documentPending => 'Document pending';
+
+  @override
+  String get skipForNow => 'Skip for now';
+
+  @override
+  String get retakeDocument => 'Remove sample document';
+
+  @override
+  String get documentSizeError =>
+      'This file is larger than 10 MB. Choose a smaller file.';
+
+  @override
+  String get documentTypeError => 'Choose a photo or PDF.';
+
+  @override
+  String get documentDemoNote =>
+      'Demo mode: no real document is uploaded or shared.';
+
+  @override
+  String get continueReview => 'Continue to review';
+
+  @override
+  String get manualHospitalEntry => 'Enter hospital name manually';
 }

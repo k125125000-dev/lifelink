@@ -337,6 +337,330 @@ abstract class AppLocalizationsGenerated {
   /// In en, this message translates to:
   /// **'Offline · sample information is available on this device.'**
   String get requesterOffline;
+
+  /// No description provided for @needBloodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need blood'**
+  String get needBloodTitle;
+
+  /// No description provided for @needBloodInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a sample emergency request in a few steps.'**
+  String get needBloodInstruction;
+
+  /// No description provided for @urgencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgency'**
+  String get urgencyLabel;
+
+  /// No description provided for @urgencyEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'EMERGENCY'**
+  String get urgencyEmergency;
+
+  /// No description provided for @urgencyUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'URGENT'**
+  String get urgencyUrgent;
+
+  /// No description provided for @urgencyScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'SCHEDULED'**
+  String get urgencyScheduled;
+
+  /// No description provided for @bloodGroupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood group'**
+  String get bloodGroupLabel;
+
+  /// No description provided for @componentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Component'**
+  String get componentLabel;
+
+  /// No description provided for @unitsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get unitsLabel;
+
+  /// No description provided for @hospitalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital'**
+  String get hospitalLabel;
+
+  /// No description provided for @requiredByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Required by'**
+  String get requiredByLabel;
+
+  /// No description provided for @componentWholeBlood.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole blood'**
+  String get componentWholeBlood;
+
+  /// No description provided for @componentRedCells.
+  ///
+  /// In en, this message translates to:
+  /// **'Red cells'**
+  String get componentRedCells;
+
+  /// No description provided for @componentPlatelets.
+  ///
+  /// In en, this message translates to:
+  /// **'Platelets'**
+  String get componentPlatelets;
+
+  /// No description provided for @componentPlasma.
+  ///
+  /// In en, this message translates to:
+  /// **'Plasma'**
+  String get componentPlasma;
+
+  /// No description provided for @requiredNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get requiredNow;
+
+  /// No description provided for @requiredInTwoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'In 2 hours'**
+  String get requiredInTwoHours;
+
+  /// No description provided for @requiredToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get requiredToday;
+
+  /// No description provided for @requiredPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get requiredPick;
+
+  /// No description provided for @changeHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose hospital'**
+  String get changeHospital;
+
+  /// No description provided for @pickDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date and time'**
+  String get pickDateTime;
+
+  /// No description provided for @deadlineInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time in the future and within the allowed window.'**
+  String get deadlineInvalid;
+
+  /// No description provided for @unitsExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'UNITS_EXCEEDED · Choose 10 units or fewer.'**
+  String get unitsExceeded;
+
+  /// No description provided for @selectBloodGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a blood group.'**
+  String get selectBloodGroup;
+
+  /// No description provided for @selectComponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a component.'**
+  String get selectComponent;
+
+  /// No description provided for @selectHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a sample hospital.'**
+  String get selectHospital;
+
+  /// No description provided for @plateletPlasmaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Platelets and plasma requests are handled through sample blood-bank stock and staff contact.'**
+  String get plateletPlasmaNote;
+
+  /// No description provided for @requestSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Request summary'**
+  String get requestSummary;
+
+  /// No description provided for @summaryIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the required details to continue.'**
+  String get summaryIncomplete;
+
+  /// No description provided for @continueToRequisition.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to requisition'**
+  String get continueToRequisition;
+
+  /// No description provided for @medicalDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical disclaimer'**
+  String get medicalDisclaimer;
+
+  /// No description provided for @medicalDisclaimerText.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeLink coordinates donors and blood banks. It does not decide medical fitness. Final screening takes place at the centre.'**
+  String get medicalDisclaimerText;
+
+  /// No description provided for @deadlineWithinSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 7 days'**
+  String get deadlineWithinSevenDays;
+
+  /// No description provided for @deadlineWithinNinetyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 90 days'**
+  String get deadlineWithinNinetyDays;
+
+  /// No description provided for @hospitalMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose hospital or area'**
+  String get hospitalMapTitle;
+
+  /// No description provided for @searchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Search is unavailable. Enter the name and area manually.'**
+  String get searchUnavailable;
+
+  /// No description provided for @noHospitalResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches yet. You can enter a hospital name manually.'**
+  String get noHospitalResults;
+
+  /// No description provided for @hospitalSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital name or area'**
+  String get hospitalSearchHint;
+
+  /// No description provided for @sampleAreaDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample area · 2.1 km'**
+  String get sampleAreaDistance;
+
+  /// No description provided for @placeMapPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Place sample pin'**
+  String get placeMapPin;
+
+  /// No description provided for @confirmHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm hospital'**
+  String get confirmHospital;
+
+  /// No description provided for @openMapSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search on sample map'**
+  String get openMapSearch;
+
+  /// No description provided for @requisitionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the blood requisition'**
+  String get requisitionTitle;
+
+  /// No description provided for @requisitionPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the verifying blood-bank staff should see this document. Photo or PDF, up to 10 MB.'**
+  String get requisitionPrivate;
+
+  /// No description provided for @useSampleDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach labelled sample document'**
+  String get useSampleDocument;
+
+  /// No description provided for @documentAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample document attached'**
+  String get documentAttached;
+
+  /// No description provided for @documentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Document pending'**
+  String get documentPending;
+
+  /// No description provided for @skipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get skipForNow;
+
+  /// No description provided for @retakeDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample document'**
+  String get retakeDocument;
+
+  /// No description provided for @documentSizeError.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 10 MB. Choose a smaller file.'**
+  String get documentSizeError;
+
+  /// No description provided for @documentTypeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo or PDF.'**
+  String get documentTypeError;
+
+  /// No description provided for @documentDemoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: no real document is uploaded or shared.'**
+  String get documentDemoNote;
+
+  /// No description provided for @continueReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to review'**
+  String get continueReview;
+
+  /// No description provided for @manualHospitalEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter hospital name manually'**
+  String get manualHospitalEntry;
 }
 
 class _AppLocalizationsGeneratedDelegate

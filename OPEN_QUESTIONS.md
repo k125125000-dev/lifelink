@@ -8,6 +8,7 @@
 - OQ-09/OQ-11/OQ-12: approved emergency numbers, legal review of consent/provincial rules, and minor-account policy (18+ remains the current rule).
 - OQ-F0-05: bundled Noto Nastaliq Urdu and Plus Jakarta Sans are from Google Fonts under included SIL OFL 1.1 licenses.
 - G-02/G-04 have no design owner; build DRAFTs from the SRS and Design Bible as directed.
+- R-02 urgency options (Emergency / Urgent / Scheduled) appear in Batch 2B but are not defined as an SRS field; retained as a labelled design assumption, not medical guidance.
 
 - Batch 9 is absent from the visible `selected final UI/` listing; self-design G-20, G-21, G-22 and push-notification cards from the Design Bible and document each implemented screen here.
 - Batch 6B is absent from the visible listing; use Part 8 and remaining available references, then design any uncovered screens in the Design Bible language.

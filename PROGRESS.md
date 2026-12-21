@@ -1,4 +1,4 @@
-NEXT STEP: Build R-02 from its Batch 2B reference, then R-03–R-05 from Batch 6A; continue the requester batch sequence without skipping screens.
+NEXT STEP: Finish R-03 and R-04 from Batch 6A, then build R-05–R-07; keep requester screens in 3–4-screen batches.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -77,7 +77,7 @@ NEXT STEP: Build R-02 from its Batch 2B reference, then R-03–R-05 from Batch 6
 
 ### Requester/mobile
 - [~] R-01 Requester home
-- [ ] R-02 Need-blood form
+- [~] R-02 Need-blood form
 - [ ] R-03 Hospital picker
 - [ ] R-04 Upload requisition
 - [ ] R-05 Review and submit
@@ -140,9 +140,8 @@ NEXT STEP: Build R-02 from its Batch 2B reference, then R-03–R-05 from Batch 6
 
 ## Known issues
 - G-01–G-22 and D-01–D-20 code paths exist in the seed repository as WIP; no screen is design-reviewed or CI-green.
-- R-01 is written and routed; its one widget-test run failed to compile from missing test imports. Imports were fixed afterward; the test remains unverified.
-- R-01 changed-file analysis timed out initially; mandated single-file `flutter analyze --no-pub` retry passed with no issues. Its one widget-test attempt failed on test imports; imports were fixed afterward but the test was not rerun.
-- R-02–R-15 have no dedicated requester implementations/routes in the seed repository.
+- R-01 single-file `flutter analyze --no-pub` retry passed with no issues. After fixing the missing test import, the widget test timed out in `pumpAndSettle` while a perpetual animation was active; do not treat R-01 widget tests as verified or retry the timed-out test.
+- R-02 is implemented and routed from Batch 2B; R-03 and R-04 are in progress from Batch 6A. R-04's current attachment is an explicitly labelled local sample, not a real file upload.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.

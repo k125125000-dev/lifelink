@@ -7,6 +7,7 @@ import '../features/donor/donor_journey_screen.dart';
 import '../features/donor/donor_library_screen.dart';
 import '../features/donor/donor_registration_screen.dart';
 import '../features/general/general_screen.dart';
+import '../features/requester/need_blood_screen.dart';
 import '../features/requester/requester_home_screen.dart';
 import 'app_routes.dart';
 import 'splash_screen.dart';
@@ -34,6 +35,9 @@ GoRouter createLifeLinkRouter({
         final screenState = state.uri.queryParameters['state'] ?? 'success';
         if (screenId == 'R-01') {
           return RequesterHomeScreen(state: screenState);
+        }
+        if (screenId == 'R-02') {
+          return NeedBloodScreen(state: screenState);
         }
         return GeneralScreen(
           screenId: screenId,

@@ -130,4 +130,176 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
   @override
   String get requesterOffline =>
       'آف لائن · اس ڈیوائس پر نمونہ معلومات دستیاب ہیں۔';
+
+  @override
+  String get needBloodTitle => 'خون چاہیے';
+
+  @override
+  String get needBloodInstruction =>
+      'چند مراحل میں نمونہ ہنگامی درخواست بنائیں۔';
+
+  @override
+  String get urgencyLabel => 'ضرورت کی نوعیت';
+
+  @override
+  String get urgencyEmergency => 'ہنگامی';
+
+  @override
+  String get urgencyUrgent => 'فوری';
+
+  @override
+  String get urgencyScheduled => 'طے شدہ';
+
+  @override
+  String get bloodGroupLabel => 'بلڈ گروپ';
+
+  @override
+  String get componentLabel => 'جزو';
+
+  @override
+  String get unitsLabel => 'یونٹ';
+
+  @override
+  String get hospitalLabel => 'ہسپتال';
+
+  @override
+  String get requiredByLabel => 'درکار ہونے کا وقت';
+
+  @override
+  String get componentWholeBlood => 'مکمل خون';
+
+  @override
+  String get componentRedCells => 'سرخ خلیات';
+
+  @override
+  String get componentPlatelets => 'پلیٹ لیٹس';
+
+  @override
+  String get componentPlasma => 'پلازما';
+
+  @override
+  String get requiredNow => 'ابھی';
+
+  @override
+  String get requiredInTwoHours => '2 گھنٹے میں';
+
+  @override
+  String get requiredToday => 'آج';
+
+  @override
+  String get requiredPick => 'وقت منتخب کریں';
+
+  @override
+  String get changeHospital => 'ہسپتال منتخب کریں';
+
+  @override
+  String get pickDateTime => 'تاریخ اور وقت منتخب کریں';
+
+  @override
+  String get deadlineInvalid =>
+      'آنے والا وقت منتخب کریں جو مقررہ مدت کے اندر ہو۔';
+
+  @override
+  String get unitsExceeded =>
+      'UNITS_EXCEEDED · 10 یا اس سے کم یونٹ منتخب کریں۔';
+
+  @override
+  String get selectBloodGroup => 'بلڈ گروپ منتخب کریں۔';
+
+  @override
+  String get selectComponent => 'جزو منتخب کریں۔';
+
+  @override
+  String get selectHospital => 'نمونہ ہسپتال منتخب کریں۔';
+
+  @override
+  String get plateletPlasmaNote =>
+      'پلیٹ لیٹس اور پلازما کی درخواستیں نمونہ بلڈ بینک اسٹاک اور عملے کے رابطے سے دیکھی جائیں گی۔';
+
+  @override
+  String get requestSummary => 'درخواست کا خلاصہ';
+
+  @override
+  String get summaryIncomplete => 'جاری رکھنے کے لیے ضروری تفصیل شامل کریں۔';
+
+  @override
+  String get continueToRequisition => 'درخواست دستاویز پر جاری رکھیں';
+
+  @override
+  String get medicalDisclaimer => 'طبی وضاحت';
+
+  @override
+  String get medicalDisclaimerText =>
+      'LifeLink عطیہ دہندگان اور بلڈ بینکوں کے رابطے میں مدد کرتا ہے۔ یہ طبی فٹنس کا فیصلہ نہیں کرتا۔ حتمی جانچ مرکز پر ہوتی ہے۔';
+
+  @override
+  String get deadlineWithinSevenDays => '7 دن کے اندر';
+
+  @override
+  String get deadlineWithinNinetyDays => '90 دن کے اندر';
+
+  @override
+  String get hospitalMapTitle => 'ہسپتال یا علاقہ منتخب کریں';
+
+  @override
+  String get searchUnavailable =>
+      'تلاش دستیاب نہیں۔ نام اور علاقہ خود درج کریں۔';
+
+  @override
+  String get noHospitalResults =>
+      'ابھی کوئی نتیجہ نہیں۔ ہسپتال کا نام خود درج کریں۔';
+
+  @override
+  String get hospitalSearchHint => 'ہسپتال کا نام یا علاقہ';
+
+  @override
+  String get sampleAreaDistance => 'نمونہ علاقہ · 2.1 کلومیٹر';
+
+  @override
+  String get placeMapPin => 'نمونہ پن رکھیں';
+
+  @override
+  String get confirmHospital => 'ہسپتال کی تصدیق';
+
+  @override
+  String get openMapSearch => 'نمونہ نقشے پر تلاش کریں';
+
+  @override
+  String get requisitionTitle => 'خون کی پرچی شامل کریں';
+
+  @override
+  String get requisitionPrivate =>
+      'یہ دستاویز صرف تصدیق کرنے والے بلڈ بینک کے عملے کو دکھانی چاہیے۔ تصویر یا PDF، زیادہ سے زیادہ 10 MB۔';
+
+  @override
+  String get useSampleDocument => 'لیبل شدہ نمونہ دستاویز منسلک کریں';
+
+  @override
+  String get documentAttached => 'نمونہ دستاویز منسلک';
+
+  @override
+  String get documentPending => 'دستاویز باقی ہے';
+
+  @override
+  String get skipForNow => 'ابھی چھوڑیں';
+
+  @override
+  String get retakeDocument => 'نمونہ دستاویز ہٹائیں';
+
+  @override
+  String get documentSizeError =>
+      'فائل 10 MB سے بڑی ہے۔ چھوٹی فائل منتخب کریں۔';
+
+  @override
+  String get documentTypeError => 'تصویر یا PDF منتخب کریں۔';
+
+  @override
+  String get documentDemoNote =>
+      'ڈیمو موڈ: کوئی اصل دستاویز اپ لوڈ یا شیئر نہیں ہوتی۔';
+
+  @override
+  String get continueReview => 'جائزے کے لیے جاری رکھیں';
+
+  @override
+  String get manualHospitalEntry => 'ہسپتال کا نام خود درج کریں';
 }
