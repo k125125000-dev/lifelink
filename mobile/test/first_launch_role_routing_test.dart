@@ -81,6 +81,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('G-10 keeps area and live-location choices separate', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-10'));
+    await pumpBounded(tester);
+
+    final screen = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)))
+      ..setValue('role', 'requester');
+    expect(find.byType(SwitchListTile), findsNWidgets(2));
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile).first).value,
+      isFalse,
+    );
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile).last).value,
+      isFalse,
+    );
+
+    await tester.ensureVisible(find.byType(SwitchListTile).first);
+    await tester.tap(find.byType(SwitchListTile).first);
+    await pumpBounded(tester);
+    expect(screen.boolValue('approximateLocation'), isTrue);
+    expect(screen.boolValue('liveLocationConsent'), isFalse);
+
+    await tester.ensureVisible(find.byType(SwitchListTile).last);
+    await tester.tap(find.byType(SwitchListTile).last);
+    await pumpBounded(tester);
+    expect(screen.boolValue('approximateLocation'), isTrue);
+    expect(screen.boolValue('liveLocationConsent'), isTrue);
+
+    await tester.scrollUntilVisible(
+      find.text('Continue · Demo'),
+      140,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Continue · Demo'));
+    await pumpBounded(tester);
+    expect(find.byType(RequesterHomeScreen), findsOneWidget);
+  });
+
   testWidgets('saved requester role routes G-10 to R-01', (tester) async {
     disableMotionForTest();
     await enterRole(tester, 'requester');

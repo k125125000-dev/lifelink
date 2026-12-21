@@ -1001,14 +1001,14 @@ class LLConsentTile extends StatelessWidget {
   final bool value;
   final ValueChanged<bool?> onChanged;
   @override
-  Widget build(BuildContext context) => CheckboxListTile(
+  Widget build(BuildContext context) => SwitchListTile.adaptive(
     title: Text(title),
     subtitle: Text(description),
     value: value,
     onChanged: onChanged,
-    activeColor: LLColors.lifeRed,
+    activeThumbColor: LLColors.lifeRed,
     contentPadding: EdgeInsets.zero,
-    controlAffinity: ListTileControlAffinity.leading,
+    controlAffinity: ListTileControlAffinity.trailing,
   );
 }
 
