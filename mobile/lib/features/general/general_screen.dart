@@ -38,6 +38,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
   String _language = 'en';
   String? _selectedRole;
   bool _didRestoreRole = false;
+  bool _didRestoreReport = false;
   String _phone = '';
   String _otp = '';
   String? _phoneError;
@@ -68,16 +69,24 @@ class _GeneralScreenState extends State<GeneralScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_didRestoreRole) return;
-    _didRestoreRole = true;
     final store = DemoStoreScope.of(context);
-    final savedRole = store.stringValue('role');
-    if (const {'donor', 'requester', 'both'}.contains(savedRole)) {
-      _selectedRole = savedRole;
+    if (!_didRestoreRole && store.isLoaded) {
+      _didRestoreRole = true;
+      final savedRole = store.stringValue('role');
+      if (const {'donor', 'requester', 'both'}.contains(savedRole)) {
+        _selectedRole = savedRole;
+      }
+      _notificationsEnabled = store.boolValue('notificationsEnabled');
+      _areaLocationEnabled = store.boolValue('approximateLocation');
+      _liveLocationEnabled = store.boolValue('liveLocationConsent');
     }
-    _notificationsEnabled = store.boolValue('notificationsEnabled');
-    _areaLocationEnabled = store.boolValue('approximateLocation');
-    _liveLocationEnabled = store.boolValue('liveLocationConsent');
+    if (!_didRestoreReport && store.isLoaded) {
+      _didRestoreReport = true;
+      final draft = store.mapValue('reportDraft');
+      _reportCategory = draft['category'] as String? ?? 'bug';
+      _reportDescriptionController.text = draft['description'] as String? ?? '';
+      _reportSubmitted = draft['submitted'] as bool? ?? false;
+    }
   }
 
   @override
@@ -2048,14 +2057,20 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     }),
                   ),
                   selected: _reportCategory == category,
-                  onSelected: (_) => setState(() => _reportCategory = category),
+                  onSelected: (_) {
+                    setState(() => _reportCategory = category);
+                    _saveReportDraft();
+                  },
                 ),
             ],
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _reportDescriptionController,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) {
+              setState(() {});
+              _saveReportDraft();
+            },
             minLines: 4,
             maxLines: 8,
             maxLength: 2000,
@@ -2087,12 +2102,37 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 _reportDescriptionController.text.trim().isEmpty ||
                     _reportSubmitted
                 ? null
-                : () => setState(() => _reportSubmitted = true),
+                : _submitDemoReport,
           ),
         ],
       ),
     ),
   );
+
+  void _saveReportDraft() {
+    DemoStoreScope.of(context).setMapValue('reportDraft', {
+      'category': _reportCategory,
+      'description': _reportDescriptionController.text,
+      'submitted': _reportSubmitted,
+    });
+  }
+
+  void _submitDemoReport() {
+    if (_reportSubmitted) return;
+    final store = DemoStoreScope.of(context);
+    final report = <String, Object?>{
+      'id': 'demo-report-${DateTime.now().microsecondsSinceEpoch}',
+      'category': _reportCategory,
+      'description': _reportDescriptionController.text.trim(),
+      'status': 'OPEN',
+      'sample': true,
+      'submittedAt': DateTime.now().toUtc().toIso8601String(),
+      'localOnly': true,
+    };
+    store.appendMap('reports', report);
+    setState(() => _reportSubmitted = true);
+    _saveReportDraft();
+  }
 
   Widget _myReportsScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
@@ -2120,24 +2160,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          _reportStatusCard(
-            'OPEN',
-            _copy('Report received', 'رپورٹ موصول ہوئی'),
-            _copy(
-              'We are reviewing this sample report.',
-              'اس نمونہ رپورٹ کا جائزہ لیا جا رہا ہے۔',
-            ),
-          ),
-          const SizedBox(height: 10),
-          _reportStatusCard(
-            'RESOLVED',
-            _copy('Review complete', 'جائزہ مکمل'),
-            _copy(
-              'The report was reviewed. No reporter identity is shared.',
-              'رپورٹ کا جائزہ لیا گیا۔ اطلاع دینے والے کی '
-                  'شناخت شیئر نہیں کی جاتی۔',
-            ),
-          ),
+          ..._savedReports(),
           const SizedBox(height: 16),
           _continueButton(
             label: _copy('Report a problem', 'مسئلے کی اطلاع دیں'),
@@ -2147,6 +2170,39 @@ class _GeneralScreenState extends State<GeneralScreen> {
       ),
     ),
   );
+
+  List<Widget> _savedReports() {
+    final reports = DemoStoreScope.of(context).listValue('reports');
+    if (reports.isEmpty) {
+      return [
+        LLEmptyState(
+          title: _copy('No reports yet', 'ابھی کوئی رپورٹ نہیں'),
+          message: _copy(
+            'Reports you submit in Demo are saved on this device only.',
+            'ڈیمو میں جمع کرائی گئی رپورٹس صرف اس ڈیوائس پر محفوظ ہوتی ہیں۔',
+          ),
+          icon: Icons.flag_outlined,
+        ),
+      ];
+    }
+    return [
+      for (final report in reports.reversed)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _reportStatusCard(
+            report['status'] as String? ?? 'OPEN',
+            _copy(
+              'Sample report · ${report['category'] ?? 'other'}',
+              'نمونہ رپورٹ · ${report['category'] ?? 'دیگر'}',
+            ),
+            _copy(
+              'Saved locally in Demo; it was not sent for review.',
+              'ڈیمو میں مقامی طور پر محفوظ؛ جائزے کے لیے نہیں بھیجی گئی۔',
+            ),
+          ),
+        ),
+    ];
+  }
 
   Widget _reportStatusCard(String status, String title, String outcome) =>
       LLCard(

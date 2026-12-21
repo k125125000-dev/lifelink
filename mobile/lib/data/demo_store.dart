@@ -49,6 +49,7 @@ class DemoStore extends ChangeNotifier {
     ],
     'requestDraft': <String, Object?>{},
     'reports': <Object?>[],
+    'reportDraft': <String, Object?>{},
     'requests': <Object?>[],
     'donorStage': 'alerted',
     'donorEtaStartedAt': 0,
