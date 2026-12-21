@@ -18,7 +18,7 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - [ ] Persist donor availability locally.
 - [ ] Donor home has a clearly labelled sample alert and campaign; play D-06 → D-07 → D-08 → D-09 → D-10 → D-11.
 - [ ] Persist editable local profile fields: date, gender and blood group.
-- [~] Label Demo OTP code 246810; accept it locally and send no real SMS. G-06 now shows the labelled code and advances only on the exact Demo code; invalid entries remain in place.
+- [~] Label Demo OTP code 246810; accept it locally and send no real SMS. G-05 now routes to G-06, which shows the labelled code and advances only on an exact match; no bypass, resend claim, or unsupported expiry/rate numbers are presented.
 - [~] Route location setup according to the saved role. G-07 selection is stored and restored; G-10 saves separate coarse-area/live-location preferences and routes requester to R-01, donor/both to D-01, or an unset role back to G-07.
 - [~] Provide direct Demo entry points for donor and requester journeys. G-04 visibly labels Demo mode/sample data and offers separate donor D-06 and requester R-01 launches; selected Demo role is saved locally.
 - [ ] R-04 reads the saved requester draft.

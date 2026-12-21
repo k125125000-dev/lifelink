@@ -2445,11 +2445,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
           const SizedBox(height: 10),
           _textButton(
             _copy(
-              'Use Demo without SMS',
-              'SMS کے بغیر ڈیمو استعمال '
-                  'کریں',
+              'Continue with Demo OTP · no SMS',
+              'ڈیمو OTP کے ساتھ جاری رکھیں · SMS نہیں',
             ),
-            () => context.go(LLRoutePaths.mobileScreen('G-07')),
+            () => context.go(LLRoutePaths.mobileScreen('G-06')),
           ),
         ],
       ),
@@ -2584,18 +2583,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            _copy(
-              'SMS auto-fill is available '
-                  'when the '
-                  'service is configured.',
-              'سروس ترتیب ہونے پر SMS خودکار '
-                  'طور پر درج '
-                  'ہو سکتا ہے۔',
-            ),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+
           if (_otpError != null) ...[
             const SizedBox(height: 4),
             Text(
@@ -2606,28 +2594,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
               semanticsLabel: _otpError,
             ),
           ],
-          const SizedBox(height: 8),
-          Text(
-            _copy(
-              'Codes expire after 5 '
-                  'minutes. Resend '
-                  'becomes available after 30 '
-                  'seconds; up to '
-                  '3 messages per hour.',
-              'کوڈ 5 منٹ بعد ختم ہو جاتا '
-                  'ہے۔ 30 سیکنڈ بعد '
-                  'دوبارہ بھیجیں؛ فی گھنٹہ '
-                  'زیادہ سے زیادہ 3 '
-                  'پیغامات۔',
-            ),
-          ),
           const SizedBox(height: 16),
           LLButton(label: _copy('Verify', 'تصدیق کریں'), onPressed: _verifyOtp),
-          const SizedBox(height: 8),
-          LLButton(
-            label: _copy('Resend code', 'کوڈ دوبارہ بھیجیں'),
-            variant: LLButtonVariant.outline,
-          ),
           const SizedBox(height: 14),
           LLBanner(
             message: _copy(
@@ -2640,15 +2608,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   'کوئی کوڈ نہیں بھیجا گیا۔',
             ),
             kind: LLBannerKind.info,
-          ),
-          const SizedBox(height: 10),
-          _textButton(
-            _copy(
-              'Continue with Demo account',
-              'ڈیمو اکاؤنٹ کے ساتھ جاری '
-                  'رکھیں',
-            ),
-            () => context.go(LLRoutePaths.mobileScreen('G-07')),
           ),
         ],
       ),
