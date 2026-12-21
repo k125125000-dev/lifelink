@@ -119,6 +119,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('D-12 thank-you avoids inventing a donation record', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-12'));
+    await pumpBounded(tester);
+    expect(find.text('آنے کا شکریہ'), findsOneWidget);
+    expect(find.textContaining('عطیہ ریکارڈ نہیں بنایا گیا'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('D-11 arrival QR remains readable in Urdu at 200% text', (
     tester,
   ) async {
@@ -184,7 +204,7 @@ void main() {
     expect(find.textContaining('illness'), findsNothing);
   });
 
-  for (final screenId in ['D-09', 'D-10', 'D-11']) {
+  for (final screenId in ['D-09', 'D-10', 'D-11', 'D-12']) {
     for (final state in DonorPageState.values) {
       testWidgets('$screenId renders ${state.name} state', (tester) async {
         await tester.binding.setSurfaceSize(const Size(390, 844));

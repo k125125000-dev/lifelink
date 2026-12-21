@@ -1680,43 +1680,118 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     );
   }
 
-  Widget _thankYou() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const SizedBox(height: 24),
-      const Icon(Icons.favorite_border, size: 80, color: LLColors.lifeRed),
-      const SizedBox(height: 12),
-      Text(
-        _c('Thank you for showing up', 'آنے کا شکریہ'),
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Text(
-          _c(
-            'Simulated staff recorded this sample outcome locally; '
-                'it is not a Live donation record.',
-            'نمونہ نتیجہ فرضی اسٹاف نے مقامی طور پر محفوظ کیا؛ یہ لائیو '
-                'عطیہ ریکارڈ نہیں۔',
+  Widget _thankYou() {
+    final recorded =
+        DemoStoreScope.of(context).stringValue('donorOutcome') == 'donated';
+    final reduceMotion = LLMotionPreferences.shouldDisableAnimations(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          image: true,
+          label: _c(
+            'Celebration illustration for a simulated Demo outcome.',
+            'ڈیمو کے فرضی نتیجے کے لیے جشن کی تصویر۔',
           ),
-          textAlign: TextAlign.center,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(LLRadii.card),
+            child: Container(
+              height: 220,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [LLColors.deepCrimson, LLColors.lifeRed],
+                ),
+              ),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: reduceMotion ? Duration.zero : LLMotion.hero,
+                curve: LLMotion.decelerate,
+                builder: (context, progress, _) => CustomPaint(
+                  painter: _CelebrationBurstPainter(
+                    progress: progress,
+                    color: LLColors.redTint50,
+                  ),
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: LLColors.pureWhite.withValues(alpha: .16),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: LLColors.pureWhite.withValues(alpha: .58),
+                          width: 2,
+                        ),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.all(LLSpacing.cardGap),
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: LLSpacing.heroIcon,
+                          color: LLColors.pureWhite,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      const SizedBox(height: 16),
-      LLButton(
-        label: _c('View eligibility information', 'اہلیت کی معلومات دیکھیں'),
-        variant: LLButtonVariant.outline,
-        onPressed: () => _open('D-14'),
-      ),
-      const SizedBox(height: 8),
-      LLButton(
-        label: _c('View donation history', 'عطیات کی تاریخ دیکھیں'),
-        variant: LLButtonVariant.outline,
-        onPressed: () => context.go(LLRoutePaths.donorJourney('D-15')),
-      ),
-    ],
-  );
+        const SizedBox(height: LLSpacing.cardGap),
+        Text(
+          _c('Thank you for showing up', 'آنے کا شکریہ'),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: LLSpacing.cardGap),
+        LLCard(
+          child: Column(
+            children: [
+              Text(
+                recorded
+                    ? _c(
+                        'Simulated staff saved this outcome locally in Demo; '
+                            'it is not a Live donation record.',
+                        'فرضی اسٹاف نے یہ نتیجہ ڈیمو میں '
+                            'مقامی طور پر محفوظ کیا؛ یہ لائیو '
+                            'عطیہ ریکارڈ نہیں۔',
+                      )
+                    : _c(
+                        'Demo preview only. No donation record '
+                            'has been created.',
+                        'صرف ڈیمو پیش نظارہ۔ عطیہ ریکارڈ نہیں بنایا گیا۔',
+                      ),
+                textAlign: TextAlign.center,
+              ),
+              if (recorded) ...[
+                const SizedBox(height: LLSpacing.cardGap),
+                Chip(
+                  avatar: const Icon(
+                    Icons.science_outlined,
+                    color: LLColors.lifeRed,
+                  ),
+                  label: Text(_c('Demo outcome saved', 'ڈیمو نتیجہ محفوظ')),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: LLSpacing.screen),
+        LLButton(
+          label: _c('View eligibility information', 'اہلیت کی معلومات دیکھیں'),
+          variant: LLButtonVariant.outline,
+          onPressed: () => _open('D-14'),
+        ),
+        const SizedBox(height: LLSpacing.unit * 2),
+        LLButton(
+          label: _c('View donation history', 'عطیات کی تاریخ دیکھیں'),
+          variant: LLButtonVariant.outline,
+          onPressed: () => context.go(LLRoutePaths.donorJourney('D-15')),
+        ),
+      ],
+    );
+  }
 
   Widget _deferral() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1875,6 +1950,40 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
 
   void _open(String screenId) =>
       context.go(LLRoutePaths.donorJourney(screenId));
+}
+
+class _CelebrationBurstPainter extends CustomPainter {
+  const _CelebrationBurstPainter({required this.progress, required this.color});
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final fade = (1 - progress).clamp(0.0, 1.0);
+    final ringPaint = Paint()
+      ..color = color.withValues(alpha: fade * .56)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    canvas
+      ..drawCircle(center, size.shortestSide * .18 * progress, ringPaint)
+      ..drawCircle(center, size.shortestSide * .3 * progress, ringPaint);
+    final dropPaint = Paint()..color = color.withValues(alpha: fade * .8);
+    for (var i = 0; i < 12; i++) {
+      final angle = math.pi * 2 * i / 12;
+      final radius = size.shortestSide * (.22 + .2 * progress);
+      final point = center.translate(
+        math.cos(angle) * radius,
+        math.sin(angle) * radius,
+      );
+      canvas.drawCircle(point, 3 + 3 * fade, dropPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CelebrationBurstPainter oldDelegate) =>
+      progress != oldDelegate.progress || color != oldDelegate.color;
 }
 
 class _QrExpiryBorderPainter extends CustomPainter {
