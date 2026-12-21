@@ -67,4 +67,69 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
 
   @override
   String get debugCatalogue => 'Open component catalogue';
+
+  @override
+  String get requesterHomeTitle => 'Requester home';
+
+  @override
+  String get requesterHomeIntro =>
+      'Tell us what you need. We will guide you through each step.';
+
+  @override
+  String get requesterNeedBlood => 'I need blood';
+
+  @override
+  String get requesterSampleLabel => 'Demo mode · Sample data';
+
+  @override
+  String get requesterSampleActive => 'Sample request · Emergency';
+
+  @override
+  String get requesterActiveDetails => 'A+ · 2 units · Sample Hospital 1';
+
+  @override
+  String get requesterPendingVerification =>
+      'Waiting for sample hospital verification';
+
+  @override
+  String get requesterViewRequest => 'View request status';
+
+  @override
+  String get requesterRecentHospitals => 'Recent sample hospitals';
+
+  @override
+  String get requesterSampleHospital1 => 'Sample Hospital 1';
+
+  @override
+  String get requesterSampleHospital2 => 'Sample Hospital 2';
+
+  @override
+  String get requesterNeedHelp => 'Need help?';
+
+  @override
+  String get requesterOpenHelp => 'Open help centre';
+
+  @override
+  String get requesterLimitTitle => 'Sample request limit reached';
+
+  @override
+  String get requesterLimitBody =>
+      'Close a request before creating another in this Demo.';
+
+  @override
+  String get requesterViewRequests => 'View my requests';
+
+  @override
+  String get requesterNoRequests => 'No active request';
+
+  @override
+  String get requesterNoRequestsBody =>
+      'Start a sample request when you are ready.';
+
+  @override
+  String get requesterTryAgain => 'Try again';
+
+  @override
+  String get requesterOffline =>
+      'Offline · sample information is available on this device.';
 }

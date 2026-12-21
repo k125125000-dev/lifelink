@@ -7,6 +7,7 @@ import '../features/donor/donor_journey_screen.dart';
 import '../features/donor/donor_library_screen.dart';
 import '../features/donor/donor_registration_screen.dart';
 import '../features/general/general_screen.dart';
+import '../features/requester/requester_home_screen.dart';
 import 'app_routes.dart';
 import 'splash_screen.dart';
 
@@ -28,15 +29,22 @@ GoRouter createLifeLinkRouter({
     ),
     GoRoute(
       path: LLRoutePaths.mobileScreenPattern,
-      builder: (_, state) => GeneralScreen(
-        screenId: state.pathParameters['screenId'] ?? '',
-        state: state.uri.queryParameters['state'] ?? 'success',
-        onLocaleChanged: onLocaleChanged,
-        onThemeChanged: onThemeChanged,
-        themeMode: themeMode,
-        onLargeSimpleChanged: onLargeSimpleChanged,
-        largeSimpleMode: largeSimpleMode,
-      ),
+      builder: (_, state) {
+        final screenId = state.pathParameters['screenId'] ?? '';
+        final screenState = state.uri.queryParameters['state'] ?? 'success';
+        if (screenId == 'R-01') {
+          return RequesterHomeScreen(state: screenState);
+        }
+        return GeneralScreen(
+          screenId: screenId,
+          state: screenState,
+          onLocaleChanged: onLocaleChanged,
+          onThemeChanged: onThemeChanged,
+          themeMode: themeMode,
+          onLargeSimpleChanged: onLargeSimpleChanged,
+          largeSimpleMode: largeSimpleMode,
+        );
+      },
     ),
     GoRoute(
       name: LLRouteNames.donorJourney,

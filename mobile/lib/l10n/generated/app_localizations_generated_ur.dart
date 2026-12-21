@@ -67,4 +67,67 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
 
   @override
   String get debugCatalogue => 'اجزا کی فہرست کھولیں';
+
+  @override
+  String get requesterHomeTitle => 'درخواست گزار ہوم';
+
+  @override
+  String get requesterHomeIntro =>
+      'اپنی ضرورت بتائیں، ہم ہر مرحلے میں رہنمائی کریں گے۔';
+
+  @override
+  String get requesterNeedBlood => 'مجھے خون چاہیے';
+
+  @override
+  String get requesterSampleLabel => 'ڈیمو موڈ · نمونہ ڈیٹا';
+
+  @override
+  String get requesterSampleActive => 'نمونہ درخواست · ہنگامی';
+
+  @override
+  String get requesterActiveDetails => 'A+ · 2 یونٹ · نمونہ ہسپتال 1';
+
+  @override
+  String get requesterPendingVerification => 'نمونہ ہسپتال کی تصدیق کا انتظار';
+
+  @override
+  String get requesterViewRequest => 'درخواست کی حالت دیکھیں';
+
+  @override
+  String get requesterRecentHospitals => 'حالیہ نمونہ ہسپتال';
+
+  @override
+  String get requesterSampleHospital1 => 'نمونہ ہسپتال 1';
+
+  @override
+  String get requesterSampleHospital2 => 'نمونہ ہسپتال 2';
+
+  @override
+  String get requesterNeedHelp => 'مدد چاہیے؟';
+
+  @override
+  String get requesterOpenHelp => 'مدد مرکز کھولیں';
+
+  @override
+  String get requesterLimitTitle => 'نمونہ درخواستوں کی حد پوری ہو گئی ہے';
+
+  @override
+  String get requesterLimitBody =>
+      'اس ڈیمو میں نئی درخواست بنانے سے پہلے ایک درخواست بند کریں۔';
+
+  @override
+  String get requesterViewRequests => 'میری درخواستیں دیکھیں';
+
+  @override
+  String get requesterNoRequests => 'کوئی فعال درخواست نہیں';
+
+  @override
+  String get requesterNoRequestsBody => 'تیار ہوں تو نمونہ درخواست شروع کریں۔';
+
+  @override
+  String get requesterTryAgain => 'دوبارہ کوشش کریں';
+
+  @override
+  String get requesterOffline =>
+      'آف لائن · اس ڈیوائس پر نمونہ معلومات دستیاب ہیں۔';
 }

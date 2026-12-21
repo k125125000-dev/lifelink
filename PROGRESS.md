@@ -1,4 +1,4 @@
-NEXT STEP: Build the requester journey starting with R-01–R-06 in Demo mode; after that continue R-07–R-15 and the remaining Stage A scope.
+NEXT STEP: Build R-02 Need-blood form with the five-input emergency path, required-by field validation, and locally retained Demo draft.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -55,7 +55,7 @@ NEXT STEP: Build the requester journey starting with R-01–R-06 in Demo mode; a
 - [~] D-20 Nearby centres
 
 ### Requester/mobile
-- [ ] R-01 Requester home
+- [~] R-01 Requester home
 - [ ] R-02 Need-blood form
 - [ ] R-03 Hospital picker
 - [ ] R-04 Upload requisition
@@ -118,12 +118,11 @@ NEXT STEP: Build the requester journey starting with R-01–R-06 in Demo mode; a
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- G-01–G-22 and D-01–D-20 are WIP only; no screen has passed design review and green CI verification.
-- Widget-test bisect did not reach test body: Flutter reported “No tests ran” then `Bad state: Cannot add event while adding stream`; 120s timeout. Test environment/harness remains suspect; CI still needs verification.
-- Donor registration/acceptance widget test timed out at 120s (tester subprocess SIGTERM); behavior remains unverified. Route-ID test passed.
-- Flutter analysis has 34 informational findings; zero-findings requirement is unmet.
-- All 80 screen IDs are present exactly once; screen names/design labels still need source-by-source verification.
-- G-08 legal text is not configured; current sample policy is non-binding, pending OQ-11 review.
-- Full 80-screen SRS scope is incomplete; no web portal or ML service exists yet.
-- Backend CI is not green/verified. Do not claim backend readiness.
-- `AREENA_BRIEF.md` is a concise working copy, not a verbatim duplicate of the full user prompt.
+- G-01–G-22 and D-01–D-20 code paths exist in the seed repository as WIP; no screen is design-reviewed or CI-green.
+- R-01 is written and routed; its one widget-test run failed to compile from missing test imports. Imports were fixed afterward; the test remains unverified.
+- R-01 changed-file analysis timed out after 55 seconds with no findings output; analyzer status is unknown.
+- R-02–R-15 have no dedicated requester implementations/routes in the seed repository.
+- G-08 policy text remains a non-binding sample pending OQ-11 legal review.
+- Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
+- Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
+- Requested `PROGRESS (2).md` was absent from Drive; available `uploads/PROGRESS (1).md` matches the repo progress notes.

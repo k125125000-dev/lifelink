@@ -217,6 +217,126 @@ abstract class AppLocalizationsGenerated {
   /// In en, this message translates to:
   /// **'Open component catalogue'**
   String get debugCatalogue;
+
+  /// No description provided for @requesterHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requester home'**
+  String get requesterHomeTitle;
+
+  /// No description provided for @requesterHomeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what you need. We will guide you through each step.'**
+  String get requesterHomeIntro;
+
+  /// No description provided for @requesterNeedBlood.
+  ///
+  /// In en, this message translates to:
+  /// **'I need blood'**
+  String get requesterNeedBlood;
+
+  /// No description provided for @requesterSampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode · Sample data'**
+  String get requesterSampleLabel;
+
+  /// No description provided for @requesterSampleActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample request · Emergency'**
+  String get requesterSampleActive;
+
+  /// No description provided for @requesterActiveDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'A+ · 2 units · Sample Hospital 1'**
+  String get requesterActiveDetails;
+
+  /// No description provided for @requesterPendingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for sample hospital verification'**
+  String get requesterPendingVerification;
+
+  /// No description provided for @requesterViewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'View request status'**
+  String get requesterViewRequest;
+
+  /// No description provided for @requesterRecentHospitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sample hospitals'**
+  String get requesterRecentHospitals;
+
+  /// No description provided for @requesterSampleHospital1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Hospital 1'**
+  String get requesterSampleHospital1;
+
+  /// No description provided for @requesterSampleHospital2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Hospital 2'**
+  String get requesterSampleHospital2;
+
+  /// No description provided for @requesterNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help?'**
+  String get requesterNeedHelp;
+
+  /// No description provided for @requesterOpenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open help centre'**
+  String get requesterOpenHelp;
+
+  /// No description provided for @requesterLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample request limit reached'**
+  String get requesterLimitTitle;
+
+  /// No description provided for @requesterLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Close a request before creating another in this Demo.'**
+  String get requesterLimitBody;
+
+  /// No description provided for @requesterViewRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'View my requests'**
+  String get requesterViewRequests;
+
+  /// No description provided for @requesterNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No active request'**
+  String get requesterNoRequests;
+
+  /// No description provided for @requesterNoRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a sample request when you are ready.'**
+  String get requesterNoRequestsBody;
+
+  /// No description provided for @requesterTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get requesterTryAgain;
+
+  /// No description provided for @requesterOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · sample information is available on this device.'**
+  String get requesterOffline;
 }
 
 class _AppLocalizationsGeneratedDelegate
