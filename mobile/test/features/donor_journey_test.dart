@@ -4,9 +4,13 @@ import 'package:lifelink_mobile/app/app_routes.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../test_pump.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   test('FR-DON-001 registration links keep setup screen IDs explicit', () {
     expect(LLRoutePaths.donorJourney('D-01'), '/donor/D-01');
     expect(LLRoutePaths.donorJourney('D-06'), '/donor/D-06');
@@ -59,37 +63,42 @@ void main() {
     await tester.tap(find.text('Accept request · Demo only'));
     await pumpBounded(tester);
     expect(find.text('Request accepted · Demo'), findsOneWidget);
-    expect(find.textContaining('ETA · not configured'), findsOneWidget);
+    expect(find.textContaining('Sample ETA · not configured'), findsOneWidget);
     await tester.tap(find.text('Start navigation · Demo'));
     await pumpBounded(tester);
     expect(find.text('Travel to the blood bank'), findsOneWidget);
   });
 
-  testWidgets('FR-DON-010 demo arrival code is visibly non-scannable', (
+  testWidgets('FR-DON-010 arrival screen displays a signed Demo QR', (
     tester,
   ) async {
+    disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-11'));
     await pumpBounded(tester);
 
-    expect(find.text('Demo preview · not scannable'), findsOneWidget);
-    expect(
-      find.textContaining('does not create a check-in code'),
-      findsOneWidget,
-    );
-    expect(find.text('Simulate staff scan · Demo only'), findsOneWidget);
+    expect(find.text('Demo QR, simulate staff scan'), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.textContaining('Demo key only'), findsOneWidget);
   });
 
   testWidgets('FR-DON-010 arrival action advances to D-11', (tester) async {
+    disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-10'));
     await pumpBounded(tester);
 
+    await tester.scrollUntilVisible(
+      find.text('I have arrived'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
     await tester.tap(find.text('I have arrived'));
     await pumpBounded(tester);
-    expect(find.text('Demo preview · not scannable'), findsOneWidget);
+    expect(find.text('Demo QR, simulate staff scan'), findsOneWidget);
   });
 
   testWidgets('UX-008 donor deferral does not expose a medical reason', (

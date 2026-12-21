@@ -3,8 +3,10 @@ import 'dart:math' as math;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/app_routes.dart';
+import '../../data/demo_qr_token.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
@@ -40,6 +42,12 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   int? _initialEtaSeconds;
   int? _remainingEtaSeconds;
   double _routeProgress = 0;
+  DemoQrToken? _qrToken;
+  Timer? _qrTimer;
+  bool _qrInitQueued = false;
+  bool _qrInitialized = false;
+  bool _qrUsed = false;
+  bool _qrScanned = false;
 
   @override
   void didChangeDependencies() {
@@ -63,6 +71,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         : matches.first;
     _requestHydrated = true;
     if (widget.screenId == 'D-10') _queueNavigationStart();
+    if (widget.screenId == 'D-11') _queueQrInitialization();
   }
 
   @override
@@ -76,11 +85,19 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     if (oldWidget.screenId != 'D-10' && widget.screenId == 'D-10') {
       _queueNavigationStart();
     }
+    if (oldWidget.screenId == 'D-11' && widget.screenId != 'D-11') {
+      _qrTimer?.cancel();
+      _qrTimer = null;
+    }
+    if (oldWidget.screenId != 'D-11' && widget.screenId == 'D-11') {
+      _queueQrInitialization();
+    }
   }
 
   @override
   void dispose() {
     _navigationTimer?.cancel();
+    _qrTimer?.cancel();
     super.dispose();
   }
 
@@ -842,66 +859,212 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ),
   );
 
-  Widget _arrivalCheckIn() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Show this at the desk', 'کاؤنٹر پر یہ دکھائیں'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      LLGlassCard(
-        child: Column(
-          children: [
-            const Icon(Icons.qr_code_2, size: 112, color: LLColors.deepCrimson),
-            const SizedBox(height: 8),
-            Text(
-              _c(
-                'Demo preview · not scannable',
-                'ڈیمو پیش نظارہ · اسکین نہیں ہو سکتا',
-              ),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _c(
-                'A real single-use QR code is issued and verified by the '
-                    'server. This demo does not create a check-in code.',
-                'اصل ایک بار استعمال ہونے والا کیو آر کوڈ سرور جاری اور '
-                    'تصدیق کرتا ہے۔ یہ ڈیمو چیک اِن کوڈ نہیں بناتا۔',
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+  String get _qrRequestId {
+    final storeId = DemoStoreScope.of(
+      context,
+    ).stringValue('activeDonorRequestId');
+    if (storeId.isNotEmpty) return storeId;
+    return _request['id'] as String? ?? 'sample-alert-01';
+  }
+
+  void _queueQrInitialization() {
+    if (_qrInitQueued || _qrInitialized) return;
+    _qrInitQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _qrInitQueued = false;
+      if (mounted && widget.screenId == 'D-11') _initializeDemoQr();
+    });
+  }
+
+  void _initializeDemoQr() {
+    if (_qrInitialized) return;
+    final store = DemoStoreScope.of(context);
+    final cached = store.mapValue('demoQr');
+    final cachedToken = DemoQrToken.fromMap(cached);
+    if (cachedToken != null && cachedToken.requestId == _qrRequestId) {
+      _qrToken = cachedToken;
+      _qrUsed = cached['used'] == true;
+      _qrScanned = cached['scanned'] == true;
+    } else {
+      _refreshDemoQr();
+    }
+    _qrInitialized = true;
+    if (mounted) setState(() {});
+    _qrTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && widget.screenId == 'D-11') setState(() {});
+    });
+  }
+
+  void _refreshDemoQr() {
+    final token = DemoQrToken.issue(requestId: _qrRequestId);
+    _qrToken = token;
+    _qrUsed = false;
+    _qrScanned = false;
+    DemoStoreScope.of(context).setMapValue('demoQr', token.toMap());
+    if (mounted) setState(() {});
+  }
+
+  int _qrSecondsRemaining(DemoQrToken token) =>
+      math.max(0, token.expiresAt.difference(DateTime.now().toUtc()).inSeconds);
+
+  void _simulateStaffScan() {
+    final token = _qrToken;
+    if (token == null || _qrUsed || !token.verify()) {
+      setState(() {});
+      return;
+    }
+    DemoStoreScope.of(context)
+      ..setMapValue('demoQr', {...token.toMap(used: true), 'scanned': true})
+      ..setValue('donorStage', 'arrived');
+    _updateSharedRequest('arrived');
+    setState(() {
+      _qrUsed = true;
+      _qrScanned = true;
+    });
+  }
+
+  void _chooseScanOutcome(String outcome) {
+    DemoStoreScope.of(context).setValue('donorOutcome', outcome);
+    _open(outcome == 'donated' ? 'D-12' : 'D-13');
+  }
+
+  Widget _arrivalCheckIn() {
+    final token = _qrToken;
+    final remaining = token == null ? 0 : _qrSecondsRemaining(token);
+    final expired = token == null || !token.verify();
+    final expiredBorder = (remaining / 60).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          _c('Show this at the desk', 'کاؤنٹر پر یہ دکھائیں'),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Text(
-          _c(
-            'Final screening takes place at the centre.',
-            'حتمی اسکریننگ مرکز پر ہوگی۔',
+        const SizedBox(height: 12),
+        LLGlassCard(
+          child: Column(
+            children: [
+              Text(
+                _c(
+                  'Demo QR, simulate staff scan',
+                  'ڈیمو کیو آر، اسٹاف اسکین کی نقل',
+                ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 10),
+              if (token != null && !expired && !_qrUsed)
+                CustomPaint(
+                  painter: _QrExpiryBorderPainter(progress: expiredBorder),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Semantics(
+                      image: true,
+                      label: _c(
+                        'Demo-only locally signed check-in QR, cached on '
+                            'this device.',
+                        'صرف ڈیمو کے لیے مقامی طور پر دستخط شدہ '
+                            'چیک اِن کیو آر، اس آلے پر محفوظ۔',
+                      ),
+                      child: QrImageView(
+                        data: token.value,
+                        size: 208,
+                        backgroundColor: LLColors.pureWhite,
+                        errorCorrectionLevel: QrErrorCorrectLevel.M,
+                      ),
+                    ),
+                  ),
+                )
+              else if (_qrInitialized)
+                Text(
+                  _qrScanned
+                      ? _c(
+                          'This Demo QR was used.',
+                          'یہ ڈیمو کیو آر استعمال ہو چکا ہے۔',
+                        )
+                      : _c(
+                          'Demo QR expired. Refresh to continue.',
+                          'ڈیمو کیو آر ختم ہو گیا۔ جاری رکھنے کے لیے '
+                              'تازہ کریں۔',
+                        ),
+                  textAlign: TextAlign.center,
+                )
+              else
+                const LLSkeleton(height: 220, radius: LLRadii.card),
+              const SizedBox(height: 10),
+              if (token != null && !expired && !_qrUsed)
+                Semantics(
+                  liveRegion: true,
+                  label: _c(
+                    'Demo QR expires in $remaining seconds.',
+                    'ڈیمو کیو آر $remaining سیکنڈ میں ختم ہو گا۔',
+                  ),
+                  child: Text(
+                    _c(
+                      'Expires in $remaining seconds · Demo',
+                      'اختتام میں $remaining سیکنڈ · ڈیمو',
+                    ),
+                  ),
+                ),
+              Text(
+                _c(
+                  'Demo key only · not valid for Live use.',
+                  'صرف ڈیمو کلید · لائیو استعمال کے لیے درست نہیں۔',
+                ),
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
-      ),
-      const SizedBox(height: 16),
-      LLButton(
-        label: _c(
-          'Simulate staff scan · Demo only',
-          'اسٹاف اسکین کی نقل · صرف ڈیمو',
+        const SizedBox(height: 12),
+        LLCard(
+          child: Text(
+            _c(
+              'Final screening takes place at the centre.',
+              'حتمی اسکریننگ مرکز پر ہوگی۔',
+            ),
+          ),
         ),
-        icon: Icons.qr_code_scanner,
-        onPressed: () => _open('D-12'),
-      ),
-      const SizedBox(height: 8),
-      LLButton(
-        label: _c('Unable to donate today', 'آج عطیہ ممکن نہیں'),
-        variant: LLButtonVariant.outline,
-        onPressed: () => _open('D-13'),
-      ),
-    ],
-  );
+        const SizedBox(height: 16),
+        if (!_qrScanned) ...[
+          LLButton(
+            label: _c('Simulate staff scan', 'اسٹاف اسکین کی نقل کریں'),
+            icon: Icons.qr_code_scanner,
+            onPressed: token != null && !expired && !_qrUsed
+                ? _simulateStaffScan
+                : null,
+          ),
+          if (expired) ...[
+            const SizedBox(height: 8),
+            LLButton(
+              label: _c('Refresh Demo QR', 'ڈیمو کیو آر تازہ کریں'),
+              variant: LLButtonVariant.outline,
+              onPressed: _refreshDemoQr,
+            ),
+          ],
+        ] else ...[
+          Text(
+            _c(
+              'Choose the sample staff outcome',
+              'نمونہ اسٹاف نتیجہ منتخب کریں',
+            ),
+          ),
+          const SizedBox(height: 8),
+          LLButton(
+            label: _c('Donated', 'عطیہ کیا'),
+            onPressed: () => _chooseScanOutcome('donated'),
+          ),
+          const SizedBox(height: 8),
+          LLButton(
+            label: _c('Deferred', 'ملتوی'),
+            variant: LLButtonVariant.outline,
+            onPressed: () => _chooseScanOutcome('deferred'),
+          ),
+        ],
+      ],
+    );
+  }
 
   Widget _thankYou() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1056,6 +1219,40 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
 
   void _open(String screenId) =>
       context.go(LLRoutePaths.donorJourney(screenId));
+}
+
+class _QrExpiryBorderPainter extends CustomPainter {
+  const _QrExpiryBorderPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(3),
+      const Radius.circular(LLRadii.card),
+    );
+    final track = Paint()
+      ..color = LLColors.deepCrimson.withValues(alpha: .18)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4;
+    canvas.drawRRect(rrect, track);
+    if (progress <= 0) return;
+    final path = Path()..addRRect(rrect);
+    final metric = path.computeMetrics().first;
+    final sweep = metric.extractPath(0, metric.length * progress.clamp(0, 1));
+    final border = Paint()
+      ..color = progress < .2 ? LLColors.lifeRed : LLColors.deepCrimson
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(sweep, border);
+  }
+
+  @override
+  bool shouldRepaint(covariant _QrExpiryBorderPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _SampleRoadPainter extends CustomPainter {

@@ -23,7 +23,7 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - [~] Provide direct Demo entry points for donor and requester journeys. G-04 visibly labels Demo mode/sample data and offers separate donor D-06 and requester R-01 launches; selected Demo role is saved locally.
 - [ ] R-04 reads the saved requester draft.
 - [~] Request submissions are visible as D-06 sample alerts and donor acceptance updates the shared requester record; live requester timeline/map/contact integration tests remain pending.
-- [ ] Demo QR is a real locally signed, one-use token; 10-minute expiry, offline cache, refresh; labelled “simulate staff scan” leads to D-12 or D-13.
+- [~] Demo QR is a locally HMAC-signed, one-use token with 10-minute expiry, local offline cache, refresh, expired state and a depleting final-minute border. The Demo-labelled simulated staff scan updates the shared request to arrived and presents Donated/Deferred choices.
 - [ ] Persist language, theme, large-text mode, drafts and reports locally; session-only state is a defect.
 - [ ] Show labelled sample notifications and sample profile.
 - [ ] G-19 creates a local report visible in G-20.
@@ -153,7 +153,8 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - R-14 is a self-designed, routed confirmation screen from FR-REQ-012/UX-011. It states the Live-mode 60-second accepted-donor notification consequence, clearly distinguishes Demo-only local cancellation with no message, provides Keep/Confirm actions, blocks cancellation after terminal states, and updates the requester record locally so R-08/R-09 read the cancelled state. Both R-14 widget tests pass; the R-05–R-07 regression suite passes; targeted analyzer reports no issues.
 - R-15 is a self-designed, routed stock-status screen from FR-INV-012 and the Design Bible. It displays sample-only OK/LOW/OUT group statuses, a sample session update age, an older-than-24-hours unverified sample bank, loading/empty/error/offline/content states, and a call affordance that sends nothing. R-08 links to it. English/Urdu strings and semantic status icons are included. Both R-15 tests pass and targeted analyzer reports no issues.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
-- Donor registration persistence, D-06 sample-alert, D-07/D-08 acceptance, and the full `donor_journey_test.dart` suite pass. FR-DON-007 now scrolls its review, travel-consent and accept controls into view with bounded pumps. After fixing two line-length infos, targeted analysis of `donor_journey_screen.dart` and `donor_journey_test.dart` reports no issues.
+- Donor registration persistence, D-06 sample-alert, D-07/D-08 acceptance, and the full `donor_journey_test.dart` suite pass. FR-DON-007 now scrolls its review, travel-consent and accept controls into view with bounded pumps. Targeted analysis of `donor_journey_screen.dart` and `donor_journey_test.dart` reports no issues.
+- D-11 uses an actual QR-encoded HMAC-SHA256 token with an explicitly Demo-only embedded key; token metadata is cached locally and token validity is checked against its request and 10-minute lifetime. A used flag prevents another scan; the last-minute border depletes; expired tokens can be refreshed offline. QR/token tests and donor journey tests pass; simulated scan marks the shared request arrived and displays the two sample outcome choices.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
 - Requested `PROGRESS (2).md` was absent from Drive; available `uploads/PROGRESS (1).md` matches the repo progress notes.
