@@ -12,6 +12,7 @@ import '../features/requester/need_blood_screen.dart';
 import '../features/requester/request_review_screen.dart';
 import '../features/requester/requester_home_screen.dart';
 import '../features/requester/requisition_upload_screen.dart';
+import '../features/requester/verification_wait_screen.dart';
 import 'app_routes.dart';
 import 'splash_screen.dart';
 
@@ -50,6 +51,11 @@ GoRouter createLifeLinkRouter({
         }
         if (screenId == 'R-05') {
           return RequestReviewScreen(state: screenState);
+        }
+        if (screenId == 'R-06') {
+          return VerificationWaitScreen(
+            state: screenState == 'success' ? 'waiting' : screenState,
+          );
         }
         return GeneralScreen(
           screenId: screenId,

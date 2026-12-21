@@ -1,4 +1,4 @@
-NEXT STEP: Finish R-06 and R-07, then build R-08–R-10; continue requester screens in 3–4-screen batches.
+NEXT STEP: Finish R-07, then build R-08–R-10; continue requester screens in 3–4-screen batches.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -81,7 +81,7 @@ NEXT STEP: Finish R-06 and R-07, then build R-08–R-10; continue requester scre
 - [~] R-03 Hospital picker
 - [~] R-04 Upload requisition
 - [~] R-05 Review and submit
-- [ ] R-06 Waiting and verification
+- [~] R-06 Waiting and verification
 - [ ] R-07 Status timeline
 - [ ] R-08 Live map
 - [ ] R-09 Donor contact card
@@ -143,6 +143,7 @@ NEXT STEP: Finish R-06 and R-07, then build R-08–R-10; continue requester scre
 - R-01 single-file `flutter analyze --no-pub` retry passed with no issues. After fixing the missing test import, the widget test timed out in `pumpAndSettle` while a perpetual animation was active; do not treat R-01 widget tests as verified or retry the timed-out test.
 - R-02–R-04 are implemented and routed from Batch 2B/6A; their analysis and requester-flow widget tests passed. R-04's attachment is a labelled local Demo sample; real file upload is not implemented.
 - R-05 is implemented from Batch 6A with local idempotent Demo submission, duplicate warning and offline outbox; its analysis and status-flow tests passed.
+- R-06 is implemented from Batch 6A with verification, more-info, rejection, cancellation and privacy-safe sample states; its analysis and status-flow tests passed.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
