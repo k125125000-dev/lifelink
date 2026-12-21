@@ -1512,6 +1512,52 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         LLGlassCard(
           child: Column(
             children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(LLSpacing.cardGap),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [LLColors.deepCrimson, LLColors.lifeRed],
+                  ),
+                  borderRadius: BorderRadius.circular(LLRadii.card),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.qr_code_2_rounded,
+                      color: LLColors.pureWhite,
+                      size: LLSpacing.heroIcon,
+                    ),
+                    const SizedBox(width: LLSpacing.cardGap),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _c('Check-in code', 'چیک اِن کوڈ'),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: LLColors.pureWhite,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: LLSpacing.unit),
+                          Text(
+                            '${_requestText('bloodGroup', 'A+')} · '
+                            '${_requestText('units', 'Sample units')}',
+                            textDirection: TextDirection.ltr,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: LLColors.pureWhite),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: LLSpacing.cardGap),
               Text(
                 _c(
                   'Demo QR, simulate staff scan',

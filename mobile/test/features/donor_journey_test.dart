@@ -119,6 +119,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('D-11 arrival QR remains readable in Urdu at 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-11'));
+    await pumpBounded(tester);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('چیک اِن کوڈ'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('FR-DON-010 arrival screen displays a signed Demo QR', (
     tester,
   ) async {
@@ -164,7 +184,7 @@ void main() {
     expect(find.textContaining('illness'), findsNothing);
   });
 
-  for (final screenId in ['D-09', 'D-10']) {
+  for (final screenId in ['D-09', 'D-10', 'D-11']) {
     for (final state in DonorPageState.values) {
       testWidgets('$screenId renders ${state.name} state', (tester) async {
         await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -184,7 +204,7 @@ void main() {
           case DonorPageState.offline:
             expect(find.textContaining('Offline.'), findsOneWidget);
           case DonorPageState.success:
-            if (screenId == 'D-09') {
+            if (screenId == 'D-09' || screenId == 'D-11') {
               expect(find.textContaining('Demo'), findsWidgets);
             } else {
               expect(

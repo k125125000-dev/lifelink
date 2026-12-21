@@ -7,9 +7,8 @@ NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed throu
 - [ ] Stage D — Staff and Admin web portals
 - [ ] Stage E — Hardening and end-to-end verification
 
-## Latest validation (donor registration continuation)
-- Targeted analyzer: clean for `donor_registration_screen.dart`, `permission_primers_test.dart`, and `donor_persistence_test.dart`.
-- Targeted regression tests: 26 passed across permission primers, donor persistence, and donor journey suites.
+## Latest validation (donor journey continuation)
+- Targeted analysis clean for D-08 through D-11; donor journey and location service regression suites pass (24 donor journey checks plus the location-service injection test).
 - Not a CI-green declaration; no screen is marked [x]. Android APK build remains blocked by missing Android SDK.
 - D-08 declaration and accept: three confirmations, requester privacy/final-screening disclosure, and accessible slide-to-accept control retain DemoStore acceptance behavior. Targeted analysis clean; donor journey regression suite passes. D-08 is [~], pending CI and visual review.
 - D-09 route preview: full-screen custom isometric route illustration with animated route reveal, mapped donor/destination markers, glass destination card, configured ETA fallback, and Demo-labelled navigation action. Tested five screen states, Urdu at 200% text in dark theme, and acceptance navigation; targeted analysis clean. Drive folder 2 `selected final UI/` was not returned by Drive search, so implemented against the D-09 reference in `/home/user/google_drive/LifeLink_Batch4A_wip.html`.
@@ -73,7 +72,7 @@ NEXT STEP: D-08 and D-09 are implemented and targeted checks pass; proceed throu
 - [~] D-08 Declaration and accept — three affirmations and an accessible Demo slide-to-accept control; behavior is local-only. Targeted analysis and donor-journey regression pass; requester privacy and medical disclaimer are retained.
 - [~] D-09 Accepted, route preview — D-08 WIP HTML isometric map reference: full-screen map illustration, eased route reveal, source/destination markers, glass destination card, configured ETA or explicit unconfigured state, and Demo-only navigation; tested five states and Urdu at 200% text/dark mode.
 - [~] D-10 Live navigation — moving route marker/easing and rolling ETA ring, schematic map with no invented distance/ETA; foreground service interface, consent/live-mode gate, fake service test, stops on leaving screen.
-- [w] D-11 Arrival QR
+- [~] D-11 Arrival QR — signed local Demo token inside an animated expiry ticket with sample blood-group/unit header, used/expired states, refresh, simulated staff scan, and Urdu/200% dark-mode regression coverage; all five page states tested.
 - [w] D-12 Thank-you
 - [w] D-13 Deferral
 - [w] D-14 Eligibility and cooldown
