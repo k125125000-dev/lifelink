@@ -134,6 +134,70 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
       'Offline · sample information is available on this device.';
 
   @override
+  String get activityDonations => 'Donations';
+
+  @override
+  String get activityRequests => 'Requests';
+
+  @override
+  String get activityFilterActive => 'Active';
+
+  @override
+  String get activityFilterClosed => 'Closed';
+
+  @override
+  String get activityRequestPending => 'Pending verification';
+
+  @override
+  String get activityRequestActive => 'Active';
+
+  @override
+  String get activityRequestReserved => 'Reserved';
+
+  @override
+  String get activityRequestPartial => 'Partially fulfilled';
+
+  @override
+  String get activityRequestClosed => 'Closed';
+
+  @override
+  String get activityRequestExpired => 'Expired';
+
+  @override
+  String get activityNeededBy => 'Needed by';
+
+  @override
+  String get activityEmptyActiveTitle => 'No active requests';
+
+  @override
+  String get activityEmptyActiveBody =>
+      'When you need blood, create a request and follow its progress here.';
+
+  @override
+  String get activityEmptyClosedTitle => 'No closed requests';
+
+  @override
+  String get activityEmptyClosedBody =>
+      'Completed, cancelled and expired sample requests appear here.';
+
+  @override
+  String get activityCreateRequest => 'Create a request';
+
+  @override
+  String get activityOfflineSaved =>
+      'You are offline. Showing saved sample activity from this device.';
+
+  @override
+  String get activityErrorTitle => 'We could not load your activity.';
+
+  @override
+  String get activityErrorBody =>
+      'Your saved requests are safe. Check your connection and try again.';
+
+  @override
+  String get activityTryAgain => 'Try again';
+
+  @override
   String get needBloodTitle => 'Need blood';
 
   @override

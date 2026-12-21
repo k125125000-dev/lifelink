@@ -338,6 +338,126 @@ abstract class AppLocalizationsGenerated {
   /// **'Offline · sample information is available on this device.'**
   String get requesterOffline;
 
+  /// No description provided for @activityDonations.
+  ///
+  /// In en, this message translates to:
+  /// **'Donations'**
+  String get activityDonations;
+
+  /// No description provided for @activityRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get activityRequests;
+
+  /// No description provided for @activityFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activityFilterActive;
+
+  /// No description provided for @activityFilterClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get activityFilterClosed;
+
+  /// No description provided for @activityRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending verification'**
+  String get activityRequestPending;
+
+  /// No description provided for @activityRequestActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activityRequestActive;
+
+  /// No description provided for @activityRequestReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get activityRequestReserved;
+
+  /// No description provided for @activityRequestPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially fulfilled'**
+  String get activityRequestPartial;
+
+  /// No description provided for @activityRequestClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get activityRequestClosed;
+
+  /// No description provided for @activityRequestExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get activityRequestExpired;
+
+  /// No description provided for @activityNeededBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed by'**
+  String get activityNeededBy;
+
+  /// No description provided for @activityEmptyActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active requests'**
+  String get activityEmptyActiveTitle;
+
+  /// No description provided for @activityEmptyActiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you need blood, create a request and follow its progress here.'**
+  String get activityEmptyActiveBody;
+
+  /// No description provided for @activityEmptyClosedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No closed requests'**
+  String get activityEmptyClosedTitle;
+
+  /// No description provided for @activityEmptyClosedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed, cancelled and expired sample requests appear here.'**
+  String get activityEmptyClosedBody;
+
+  /// No description provided for @activityCreateRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a request'**
+  String get activityCreateRequest;
+
+  /// No description provided for @activityOfflineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Showing saved sample activity from this device.'**
+  String get activityOfflineSaved;
+
+  /// No description provided for @activityErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your activity.'**
+  String get activityErrorTitle;
+
+  /// No description provided for @activityErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved requests are safe. Check your connection and try again.'**
+  String get activityErrorBody;
+
+  /// No description provided for @activityTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get activityTryAgain;
+
   /// No description provided for @needBloodTitle.
   ///
   /// In en, this message translates to:

@@ -10,6 +10,7 @@ import '../features/general/general_screen.dart';
 import '../features/requester/donor_contact_screen.dart';
 import '../features/requester/hospital_map_screen.dart';
 import '../features/requester/need_blood_screen.dart';
+import '../features/requester/request_activity_screen.dart';
 import '../features/requester/request_closure_screen.dart';
 import '../features/requester/request_live_map_screen.dart';
 import '../features/requester/request_review_screen.dart';
@@ -72,6 +73,9 @@ GoRouter createLifeLinkRouter({
         }
         if (screenId == 'R-10') {
           return RequestClosureScreen(state: screenState);
+        }
+        if (screenId == 'R-11') {
+          return RequestActivityScreen(state: screenState);
         }
         return GeneralScreen(
           screenId: screenId,

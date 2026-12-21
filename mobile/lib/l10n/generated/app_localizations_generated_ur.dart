@@ -132,6 +132,70 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
       'آف لائن · اس ڈیوائس پر نمونہ معلومات دستیاب ہیں۔';
 
   @override
+  String get activityDonations => 'عطیات';
+
+  @override
+  String get activityRequests => 'درخواستیں';
+
+  @override
+  String get activityFilterActive => 'فعال';
+
+  @override
+  String get activityFilterClosed => 'بند';
+
+  @override
+  String get activityRequestPending => 'تصدیق کی منتظر';
+
+  @override
+  String get activityRequestActive => 'فعال';
+
+  @override
+  String get activityRequestReserved => 'محفوظ';
+
+  @override
+  String get activityRequestPartial => 'جزوی طور پر پوری ہوئی';
+
+  @override
+  String get activityRequestClosed => 'بند';
+
+  @override
+  String get activityRequestExpired => 'میعاد ختم';
+
+  @override
+  String get activityNeededBy => 'درکار وقت';
+
+  @override
+  String get activityEmptyActiveTitle => 'کوئی فعال درخواست نہیں';
+
+  @override
+  String get activityEmptyActiveBody =>
+      'جب آپ کو خون درکار ہو، درخواست بنائیں اور اس کی پیش رفت یہاں دیکھیں۔';
+
+  @override
+  String get activityEmptyClosedTitle => 'کوئی بند درخواست نہیں';
+
+  @override
+  String get activityEmptyClosedBody =>
+      'مکمل، منسوخ اور میعاد ختم نمونہ درخواستیں یہاں دکھائی دیں گی۔';
+
+  @override
+  String get activityCreateRequest => 'درخواست بنائیں';
+
+  @override
+  String get activityOfflineSaved =>
+      'آپ آف لائن ہیں۔ اس ڈیوائس پر محفوظ نمونہ سرگرمی دکھائی جا رہی ہے۔';
+
+  @override
+  String get activityErrorTitle => 'آپ کی سرگرمی لوڈ نہیں ہو سکی۔';
+
+  @override
+  String get activityErrorBody =>
+      'آپ کی محفوظ درخواستیں موجود ہیں۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get activityTryAgain => 'دوبارہ کوشش کریں';
+
+  @override
   String get needBloodTitle => 'خون چاہیے';
 
   @override
