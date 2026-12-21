@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/app/app_routes.dart';
 import 'package:lifelink_mobile/app/splash_screen.dart';
+import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/general/general_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -142,20 +143,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('FR-NOT-010 urgent filter never shows update rows', (
+  testWidgets('FR-NOT-010 inbox filters, persists read state and empty state', (
     tester,
   ) async {
     await pumpScreen(tester, '/screen/G-11');
-    expect(find.text('No urgent messages'), findsOneWidget);
+    expect(find.text('Sample donor alert'), findsOneWidget);
     expect(find.text('Sample request update'), findsNothing);
 
     await tester.tap(find.text('Updates'));
     await pumpBounded(tester);
     expect(find.text('Sample request update'), findsOneWidget);
     expect(
-      find.text('This request has been completed, thank you.'),
+      find.text('Sample status · verified by sample staff'),
       findsOneWidget,
     );
+    final store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
+    await tester.tap(find.text('Sample request update'));
+    await pumpBounded(tester);
+    expect(
+      store
+          .listValue('inbox')
+          .firstWhere((item) => item['id'] == 'sample-update-01')['read'],
+      isTrue,
+    );
+
+    await tester.tap(find.text('Urgent'));
+    await pumpBounded(tester);
+    store.setValue('inbox', []);
+    await pumpBounded(tester);
+    expect(find.text('No urgent messages'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('FR-AUTH-009 consent remains locked until summary is read', (

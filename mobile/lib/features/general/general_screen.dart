@@ -60,7 +60,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
   bool _liveLocationEnabled = false;
   bool _profileDonorRole = true;
   String _inboxFilter = 'urgent';
-  bool _allNotificationsRead = false;
   final TextEditingController _profileNameController = TextEditingController();
   final TextEditingController _helpSearchController = TextEditingController();
   final TextEditingController _reportDescriptionController =
@@ -1420,111 +1419,201 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
-  Widget _inboxScreen() => Scaffold(
-    appBar: LLAppBar(
-      title: _title,
-      actions: [
-        IconButton(
-          tooltip: _copy('Profile', 'پروفائل'),
-          onPressed: () => context.go(LLRoutePaths.mobileScreen('G-12')),
-          icon: const Icon(Icons.account_circle_outlined),
-        ),
-      ],
-    ),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
-        children: [
-          _demoNotice(),
-          const SizedBox(height: 12),
-          Semantics(
-            liveRegion: true,
-            label: _allNotificationsRead
-                ? _copy('No unread messages', 'کوئی غیر پڑھے پیغام نہیں')
-                : _copy(
-                    'One unread sample message',
-                    'ایک غیر پڑھا نمونہ پیغام',
+  void _markInboxRead({String? id}) {
+    final store = DemoStoreScope.of(context);
+    final inbox = store.listValue('inbox').map((item) {
+      if (id == null || item['id'] == id) return {...item, 'read': true};
+      return item;
+    }).toList();
+    store.setValue('inbox', inbox);
+  }
+
+  Widget _inboxScreen() {
+    final store = DemoStoreScope.of(context);
+    final inbox = store.listValue('inbox');
+    final unread = inbox.where((item) => item['read'] != true).length;
+    final matching = inbox.where((item) {
+      if (_inboxFilter == 'all') return true;
+      return item['type'] == _inboxFilter;
+    }).toList();
+    final urgentMessages = _inboxFilter == 'urgent';
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(LLRadii.card + 8),
+                gradient: const RadialGradient(
+                  center: Alignment(1, -.8),
+                  radius: 1.4,
+                  colors: [LLColors.deepCrimson, LLColors.deepShadow],
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: LLColors.redGlowShadow,
+                    blurRadius: 22,
+                    offset: Offset(0, 10),
                   ),
-            child: LLGlassCard(
-              child: Row(
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.mark_email_unread_outlined,
-                    color: LLColors.lifeRed,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _copy('Inbox', 'ان باکس'),
+                          style: Theme.of(context).textTheme.headlineLarge
+                              ?.copyWith(
+                                color: LLColors.pureWhite,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: _copy('Profile', 'پروفائل'),
+                        onPressed: () =>
+                            context.go(LLRoutePaths.mobileScreen('G-12')),
+                        icon: const Icon(
+                          Icons.account_circle_outlined,
+                          color: LLColors.pureWhite,
+                          size: 28,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(color: LLColors.pureWhite),
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: unread == 0 ? null : _markInboxRead,
+                        child: Text(
+                          _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
+                          style: const TextStyle(
+                            color: LLColors.pureWhite,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  LLSegmented(
+                    values: const ['All', 'Urgent', 'Updates'],
+                    selected: switch (_inboxFilter) {
+                      'all' => 'All',
+                      'updates' => 'Updates',
+                      _ => 'Urgent',
+                    },
+                    onChanged: (value) =>
+                        setState(() => _inboxFilter = value.toLowerCase()),
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      _allNotificationsRead
-                          ? _copy('All caught up', 'تمام پیغامات دیکھ لیے گئے')
-                          : _copy(
-                              'Sample inbox · 1 unread',
-                              'نمونہ ان باکس · 1 غیر پڑھا',
-                            ),
+                      _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: LLColors.pureWhite.withValues(alpha: .78),
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: _allNotificationsRead
-                        ? null
-                        : () => setState(() => _allNotificationsRead = true),
-                    child: Text(_copy('Mark all read', 'سب کو پڑھا ہوا کریں')),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          LLSegmented(
-            values: const ['Urgent', 'Updates'],
-            selected: _inboxFilter == 'urgent' ? 'Urgent' : 'Updates',
-            onChanged: (value) =>
-                setState(() => _inboxFilter = value.toLowerCase()),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            _copy('Today', 'آج'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (_inboxFilter == 'urgent')
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 220),
-              child: LLEmptyState(
-                title: _copy('No urgent messages', 'کوئی فوری پیغام نہیں'),
-                message: _copy(
-                  'Urgent messages will appear here when available.',
-                  'فوری پیغامات دستیاب ہونے پر یہاں دکھائے جائیں گے۔',
-                ),
-              ),
-            )
-          else
-            LLCard(
-              padding: EdgeInsets.zero,
-              child: LLNotificationTile(
-                title: _copy('Sample request update', 'نمونہ درخواست اپ ڈیٹ'),
-                subtitle: _copy(
-                  'This request has been completed, thank you.',
-                  'یہ درخواست مکمل ہو گئی ہے، شکریہ۔',
-                ),
-                unread: !_allNotificationsRead,
-                onTap: () => setState(() => _allNotificationsRead = true),
-              ),
+            const SizedBox(height: 22),
+            Text(
+              urgentMessages
+                  ? _copy('Urgent', 'فوری')
+                  : _copy('Sample messages', 'نمونہ پیغامات'),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
-          const SizedBox(height: 18),
-          Text(
-            _copy('Earlier · last 90 days', 'پہلے · گزشتہ 90 دن'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          Text(
-            _copy(
-              'Older notifications are kept for up to 90 days.',
-              'پرانے نوٹیفکیشن 90 دن تک محفوظ رکھے جاتے ہیں۔',
+            const SizedBox(height: 10),
+            if (matching.isEmpty)
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 220),
+                child: LLEmptyState(
+                  title: urgentMessages
+                      ? _copy('No urgent messages', 'کوئی فوری پیغام نہیں')
+                      : _copy('No messages yet', 'ابھی کوئی پیغام نہیں'),
+                  message: _copy(
+                    'Sample alerts will appear here when available.',
+                    'نمونہ الرٹس دستیاب ہونے پر یہاں دکھائی دیں گے۔',
+                  ),
+                ),
+              )
+            else
+              for (final item in matching)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(LLRadii.card),
+                      border: Border.all(color: LLColors.redTint50),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: LLColors.shadowSoft,
+                          blurRadius: 12,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(LLRadii.card),
+                      clipBehavior: Clip.antiAlias,
+                      child: LLNotificationTile(
+                        title:
+                            item['title'] as String? ??
+                            _copy('Sample message', 'نمونہ پیغام'),
+                        subtitle:
+                            item['message'] as String? ??
+                            _copy(
+                              'Sample details unavailable.',
+                              'نمونہ تفصیل دستیاب نہیں۔',
+                            ),
+                        unread: item['read'] != true,
+                        onTap: () => _markInboxRead(id: item['id'] as String?),
+                      ),
+                    ),
+                  ),
+                ),
+            const SizedBox(height: 14),
+            Text(
+              _copy('Earlier', 'پہلے'),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
+            Text(
+              _copy(
+                'Older sample notifications appear here when available.',
+                'پرانے نمونہ نوٹیفکیشن دستیاب ہونے پر یہاں دکھائی دیں گے۔',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _profileHubScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
