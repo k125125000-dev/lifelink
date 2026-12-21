@@ -27,6 +27,18 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   bool _available = false;
   bool _quietHours = true;
   bool _bookingPreview = false;
+  bool _preferencesHydrated = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final store = DemoStoreScope.of(context);
+    if (!_preferencesHydrated && store.isLoaded) {
+      _available = store.boolValue('availability');
+      _quietHours = store.boolValue('quietHours', fallback: true);
+      _preferencesHydrated = true;
+    }
+  }
 
   bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
   String _c(String en, String ur) => _isUrdu ? ur : en;
@@ -362,7 +374,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
           'صرف ڈیمو ترتیب؛ کوئی الرٹ نہیں بھیجا جاتا۔',
         ),
         value: _available,
-        onChanged: (value) => setState(() => _available = value),
+        onChanged: (value) {
+          setState(() => _available = value);
+          DemoStoreScope.of(context).setValue('availability', value);
+        },
       ),
       const SizedBox(height: 8),
       LLSwitchTile(
@@ -372,7 +387,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
           'خاموش اوقات کا شیڈول ترتیب نہیں دیا گیا۔',
         ),
         value: _quietHours,
-        onChanged: (value) => setState(() => _quietHours = value),
+        onChanged: (value) {
+          setState(() => _quietHours = value);
+          DemoStoreScope.of(context).setValue('quietHours', value);
+        },
       ),
       const SizedBox(height: 12),
       LLBanner(
