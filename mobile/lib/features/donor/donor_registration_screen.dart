@@ -198,7 +198,19 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
         Icons.person_outline,
         _copy('Start with the basics', 'بنیادی معلومات سے آغاز کریں'),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
+      LLBanner(
+        message: _copy(
+          'Your profile and availability are self-reported, not medical '
+              'clearance. Donation-centre staff determine eligibility during '
+              'screening.',
+          'آپ کا پروفائل اور دستیابی آپ کی بتائی ہوئی معلومات ہیں، طبی '
+              'منظوری نہیں۔ عطیہ مرکز کا عملہ اسکریننگ کے دوران اہلیت کا '
+              'فیصلہ کرتا ہے۔',
+        ),
+        kind: LLBannerKind.info,
+      ),
+      const SizedBox(height: 12),
       TextField(
         controller: _name,
         textCapitalization: TextCapitalization.words,

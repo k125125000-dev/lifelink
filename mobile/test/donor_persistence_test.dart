@@ -33,7 +33,12 @@ void main() {
     await tester.enterText(fields.at(1), '04/1992');
     await tester.enterText(fields.at(2), 'Woman');
     await tester.enterText(fields.at(3), '65');
-    await tester.enterText(fields.at(4), 'Sample area');
+    await tester.scrollUntilVisible(
+      find.text('City and area'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(find.byType(TextField).last, 'Sample area');
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await pumpBounded(tester);
     await tester.tap(find.text('Continue'));

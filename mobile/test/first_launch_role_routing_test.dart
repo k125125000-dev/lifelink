@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
-import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/donor/donor_registration_screen.dart';
+import 'package:lifelink_mobile/features/general/general_screen.dart';
 import 'package:lifelink_mobile/features/requester/requester_home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,6 +40,47 @@ void main() {
     await pumpBounded(tester);
   }
 
+  testWidgets('G-09 does not grant alerts; Not now only advances', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-09'));
+    await pumpBounded(tester);
+    await tester.scrollUntilVisible(
+      find.text('System permission unavailable · Demo'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    final unavailable = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('System permission unavailable · Demo'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(unavailable.onPressed, isNull);
+
+    var store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
+    expect(store.boolValue('notificationsEnabled'), isFalse);
+    await tester.scrollUntilVisible(
+      find.text('Not now'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Not now'));
+    await pumpBounded(tester);
+
+    expect(
+      find.text('Two separate choices · both off by default'),
+      findsOneWidget,
+    );
+    store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
+    expect(store.boolValue('notificationsEnabled'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('saved requester role routes G-10 to R-01', (tester) async {
     disableMotionForTest();
     await enterRole(tester, 'requester');
@@ -59,6 +100,10 @@ void main() {
     await enterRole(tester, 'donor');
     expect(find.byType(DonorRegistrationScreen), findsOneWidget);
     expect(find.text('Donor basics'), findsOneWidget);
+    expect(
+      find.textContaining('self-reported, not medical clearance'),
+      findsOneWidget,
+    );
     final store = DemoStoreScope.of(
       tester.element(find.byType(DonorRegistrationScreen)),
     );

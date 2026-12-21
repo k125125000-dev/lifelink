@@ -1500,12 +1500,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
-  void _saveNotificationsAndContinue() {
-    DemoStoreScope.of(
-      context,
-    ).setValue('notificationsEnabled', _notificationsEnabled);
-    context.go(LLRoutePaths.mobileScreen('G-10'));
-  }
+  // Permission integration is intentionally unavailable in this Demo build.
+  // Advancing must not be mistaken for granting notification permission.
+  void _continueNotificationSetup() =>
+      context.go(LLRoutePaths.mobileScreen('G-10'));
 
   Widget _notificationPrimerScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
@@ -1590,20 +1588,20 @@ class _GeneralScreenState extends State<GeneralScreen> {
           LLButton(
             label: _notificationsEnabled
                 ? _copy('Alerts enabled · Demo', 'الرٹس فعال · ڈیمو')
-                : _copy('Allow alerts · Demo', 'الرٹس کی اجازت دیں · ڈیمو'),
+                : _copy(
+                    'System permission unavailable · Demo',
+                    'سسٹم اجازت دستیاب نہیں · ڈیمو',
+                  ),
             icon: Icons.notifications_active_outlined,
-            onPressed: () {
-              setState(() => _notificationsEnabled = true);
-              DemoStoreScope.of(context).setValue('notificationsEnabled', true);
-            },
+            // No permission API is connected, so do not offer a fake grant.
           ),
           const SizedBox(height: 8),
           _continueButton(
             label: _copy('Continue', 'جاری رکھیں'),
-            onPressed: _saveNotificationsAndContinue,
+            onPressed: _continueNotificationSetup,
           ),
           TextButton(
-            onPressed: _saveNotificationsAndContinue,
+            onPressed: _continueNotificationSetup,
             child: Text(_copy('Not now', 'ابھی نہیں')),
           ),
         ],
