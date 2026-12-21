@@ -58,9 +58,18 @@ void main() {
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -1100));
       await pumpBounded(tester);
-      await tester.tap(find.text('I can travel to the sample centre'));
-      await pumpBounded(tester);
-      await tester.tap(find.text('Accept request · Demo only'));
+      for (final affirmation in [
+        'I feel well today',
+        'I can reach the centre before the deadline',
+        'I understand final screening is done at the centre',
+      ]) {
+        await tester.ensureVisible(find.text(affirmation));
+        await tester.tap(find.text(affirmation));
+        await pumpBounded(tester);
+      }
+      final acceptSlider = find.byKey(const ValueKey('donor-accept-slider'));
+      await tester.ensureVisible(acceptSlider);
+      await tester.drag(acceptSlider, const Offset(360, 0));
       await pumpBounded(tester);
 
       expect(find.text('Accepted route preview'), findsOneWidget);

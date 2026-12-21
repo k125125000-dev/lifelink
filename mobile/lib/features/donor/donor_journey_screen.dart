@@ -33,7 +33,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   late DonorPageState _pageState = widget.state ?? DonorPageState.success;
   bool _cancelled = false;
   bool _deferred = false;
+  bool _feelsWellToday = false;
   bool _canTravel = false;
+  bool _understandsFinalScreening = false;
+  double _acceptProgress = 0;
   bool _requestHydrated = false;
   Map<String, Object?> _request = <String, Object?>{};
   Timer? _navigationTimer;
@@ -558,25 +561,33 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           ],
         ),
       ),
-      CheckboxListTile(
-        value: _canTravel,
-        contentPadding: EdgeInsets.zero,
-        controlAffinity: ListTileControlAffinity.leading,
-        onChanged: (value) => setState(() => _canTravel = value ?? false),
-        title: Text(
-          _c(
-            'I can travel to the sample centre',
-            'میں نمونہ مرکز تک جا سکتا/سکتی ہوں',
-          ),
+      _acceptanceCheck(
+        value: _feelsWellToday,
+        label: _c(
+          'I feel well today',
+          'میں آج خود کو ٹھیک محسوس کر رہا/رہی ہوں',
         ),
+        onChanged: (value) => setState(() => _feelsWellToday = value),
       ),
-      const SizedBox(height: 8),
-      LLButton(
-        label: _c('Accept request · Demo only', 'درخواست قبول کریں · صرف ڈیمو'),
-        icon: Icons.check,
-        state: _canTravel ? LLButtonState.normal : LLButtonState.disabled,
-        onPressed: _canTravel ? _acceptRequest : null,
+      _acceptanceCheck(
+        value: _canTravel,
+        label: _c(
+          'I can reach the centre before the deadline',
+          'میں آخری وقت سے پہلے مرکز پہنچ سکتا/سکتی ہوں',
+        ),
+        onChanged: (value) => setState(() => _canTravel = value),
       ),
+      _acceptanceCheck(
+        value: _understandsFinalScreening,
+        label: _c(
+          'I understand final screening is done at the centre',
+          'میں سمجھتا/سمجھتی ہوں کہ حتمی اسکریننگ مرکز پر ہوگی',
+        ),
+        onChanged: (value) =>
+            setState(() => _understandsFinalScreening = value),
+      ),
+      const SizedBox(height: 12),
+      _acceptSlide(),
       const SizedBox(height: 8),
       LLButton(
         label: _c('Not now', 'ابھی نہیں'),
@@ -586,7 +597,136 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     ],
   );
 
+  bool get _readyToAccept =>
+      _feelsWellToday && _canTravel && _understandsFinalScreening;
+
+  Widget _acceptanceCheck({
+    required bool value,
+    required String label,
+    required ValueChanged<bool> onChanged,
+  }) => CheckboxListTile(
+    value: value,
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    onChanged: (next) => onChanged(next ?? false),
+    title: Text(label),
+  );
+
+  Widget _acceptSlide() => Semantics(
+    container: true,
+    enabled: _readyToAccept,
+    label: _c('Slide to accept · Demo', 'سلائیڈ کر کے قبول کریں · ڈیمو'),
+    value: '${(_acceptProgress * 100).round()}%',
+    onIncrease: _readyToAccept
+        ? () => _changeAcceptProgress((_acceptProgress + .1).clamp(0.0, 1.0))
+        : null,
+    onDecrease: _readyToAccept
+        ? () => _changeAcceptProgress((_acceptProgress - .1).clamp(0.0, 1.0))
+        : null,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final maxStart = (width - 56).clamp(0.0, width);
+        final ready = _readyToAccept;
+        return GestureDetector(
+          key: const ValueKey('donor-accept-slider'),
+          behavior: HitTestBehavior.opaque,
+          onTapDown: ready
+              ? (details) =>
+                    _setAcceptFromPosition(details.localPosition.dx, width)
+              : null,
+          onHorizontalDragUpdate: ready
+              ? (details) =>
+                    _setAcceptFromPosition(details.localPosition.dx, width)
+              : null,
+          child: Container(
+            height: 64,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(LLRadii.pill),
+              border: Border.all(color: Theme.of(context).dividerColor),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 56 + maxStart * _acceptProgress,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          LLColors.lifeRed.withValues(alpha: .16),
+                          LLColors.lifeRed.withValues(alpha: .4),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 62,
+                    ),
+                    child: Text(
+                      _c(
+                        'Slide to accept · Demo',
+                        'سلائیڈ کر کے قبول کریں · ڈیمو',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: ready
+                            ? Theme.of(context).colorScheme.onSurface
+                            : Theme.of(context).disabledColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                PositionedDirectional(
+                  start: maxStart * _acceptProgress,
+                  top: 4,
+                  bottom: 4,
+                  child: Container(
+                    width: 56,
+                    decoration: BoxDecoration(
+                      color: ready
+                          ? LLColors.lifeRed
+                          : Theme.of(context).disabledColor,
+                      borderRadius: BorderRadius.circular(LLRadii.pill),
+                    ),
+                    child: const Icon(
+                      Icons.water_drop_rounded,
+                      color: LLColors.pureWhite,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  void _setAcceptFromPosition(double position, double width) {
+    final trackWidth = (width - 56).clamp(1.0, width);
+    var value = ((position - 28) / trackWidth).clamp(0.0, 1.0);
+    if (Directionality.of(context) == TextDirection.rtl) {
+      value = 1 - value;
+    }
+    _changeAcceptProgress(value);
+  }
+
+  void _changeAcceptProgress(double value) {
+    setState(() => _acceptProgress = value.clamp(0.0, 1.0));
+    if (_acceptProgress >= .98 && _readyToAccept) _acceptRequest();
+  }
+
   void _acceptRequest() {
+    if (!_readyToAccept) return;
     final store = DemoStoreScope.of(context);
     final requestId = store.stringValue('activeDonorRequestId');
     final savedRequests = store.listValue('requests');

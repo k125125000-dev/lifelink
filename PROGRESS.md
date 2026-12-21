@@ -11,6 +11,7 @@ NEXT STEP: Batch 3B and D-03/D-04/D-05 implementations are in place with targete
 - Targeted analyzer: clean for `donor_registration_screen.dart`, `permission_primers_test.dart`, and `donor_persistence_test.dart`.
 - Targeted regression tests: 26 passed across permission primers, donor persistence, and donor journey suites.
 - Not a CI-green declaration; no screen is marked [x]. Android APK build remains blocked by missing Android SDK.
+- D-08 draft adds three donor affirmations and an accessible slide-to-accept control, with DemoStore acceptance behavior retained. Targeted analysis is clean; the test compiler exited unexpectedly on both the test run and its single retry. D-08 remains [w] pending a passing test run and visual review.
 
 ## Mark key and Demo scope
 - [ ] Not started · [w] wireframe/template requiring a design-faithful rebuild · [~] built from its design in this session · [x] only after CI GREEN <commit>.

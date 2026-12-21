@@ -40,27 +40,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Declaration and accept'), findsOneWidget);
-    expect(find.text('Accept request · Demo only'), findsOneWidget);
-    expect(
-      tester
-          .widget<LLButton>(
-            find.widgetWithText(LLButton, 'Accept request · Demo only'),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('Slide to accept · Demo'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('I can travel to the sample centre'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
+    final slider = find.byKey(const ValueKey('donor-accept-slider'));
+    await tester.ensureVisible(slider);
+    await tester.drag(slider, const Offset(360, 0));
     await pumpBounded(tester);
-    await tester.tap(find.text('I can travel to the sample centre'));
-    await pumpBounded(tester);
-    await tester.ensureVisible(find.text('Accept request · Demo only'));
-    await pumpBounded(tester);
-    await tester.tap(find.text('Accept request · Demo only'));
+    expect(find.text('Declaration and accept'), findsOneWidget);
+
+    for (final affirmation in [
+      'I feel well today',
+      'I can reach the centre before the deadline',
+      'I understand final screening is done at the centre',
+    ]) {
+      await tester.ensureVisible(find.text(affirmation));
+      await tester.tap(find.text(affirmation));
+      await pumpBounded(tester);
+    }
+    await tester.ensureVisible(slider);
+    await tester.drag(slider, const Offset(360, 0));
     await pumpBounded(tester);
     expect(find.text('Request accepted · Demo'), findsOneWidget);
     expect(find.textContaining('Sample ETA · not configured'), findsOneWidget);
