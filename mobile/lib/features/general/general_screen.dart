@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_routes.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
+import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
+import 'onboarding_art.dart';
 
 /// FR-GEN-001/002, FR-AUTH-001/002/003/005/009/010: general onboarding screens.
 /// Inputs and authentication remain explicitly simulated while in Demo mode.
@@ -381,170 +383,300 @@ class _GeneralScreenState extends State<GeneralScreen> {
 
   Widget _onboardingScreen() {
     const titles = [
-      ('One drop. Two lives.', 'ایک قطرہ، دو زندگیاں'),
-      (
-        'Help is closer than you '
-            'think.',
-        'مدد آپ کے قریب ہے',
-      ),
-      (
-        'Your blood. Their '
-            'tomorrow.',
-        'آپ کا خون، ان کا کل',
-      ),
+      ('One drop.\nTwo lives.', 'ایک قطرہ۔\nدو زندگیاں۔'),
+      ('Help is closer\nthan you think.', 'مدد آپ کے\nقریب ہے۔'),
+      ('Your blood.\nTheir tomorrow.', 'آپ کا خون۔\nان کا کل۔'),
     ];
     const descriptions = [
       (
-        'A small act can connect '
-            'people when it '
-            'matters.',
-        'ایک چھوٹا قدم ضرورت کے وقت '
-            'لوگوں کو جوڑ '
-            'سکتا ہے۔',
+        'Every donation connects a donor with someone who needs blood.',
+        'ہر عطیہ دینے والے کو خون کے ضرورت مند سے جوڑتا ہے۔',
       ),
       (
-        'LifeLink coordinates '
-            'requests with '
-            'participating blood banks.',
-        'لائف لنک درخواستوں کو شریک '
-            'بلڈ بینکس سے '
-            'مربوط کرتا ہے۔',
+        'See nearby blood banks and eligible donors on a map.',
+        'قریبی بلڈ بینک اور اہل عطیہ دہندگان نقشے پر دیکھیں۔',
       ),
       (
-        'Get alerted. Decide '
-            'freely. The centre '
-            'makes the final screening.',
-        'الرٹ پائیں۔ اپنی مرضی سے '
-            'فیصلہ کریں۔ حتمی '
-            'اسکریننگ مرکز پر ہوگی۔',
+        'Requests are checked. The centre makes the final screening.',
+        'درخواستوں کی جانچ ہوتی ہے۔ حتمی اسکریننگ مرکز پر ہوتی ہے۔',
       ),
     ];
-    const icons = [
-      Icons.favorite_outline,
-      Icons.hub_outlined,
-      Icons.bloodtype_outlined,
-    ];
+    final darkScene = _slide != 1;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final foreground = darkScene ? LLColors.pureWhite : LLColors.deepShadow;
+    final reducedMotion = LLMotionPreferences.shouldDisableAnimations(context);
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LLSpacing.screen,
-                12,
-                LLSpacing.screen,
-                4,
+      backgroundColor: darkScene ? LLColors.deepShadow : LLColors.pearlMist,
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: darkScene
+              ? const RadialGradient(
+                  center: Alignment(0, -.55),
+                  radius: 1.25,
+                  colors: [LLColors.deepCrimson, LLColors.deepShadow],
+                )
+              : const RadialGradient(
+                  center: Alignment(0, -.55),
+                  radius: 1.2,
+                  colors: [LLColors.pureWhite, LLColors.pearlMist],
+                ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  LLSpacing.screen,
+                  8,
+                  LLSpacing.screen,
+                  4,
+                ),
+                child: largeText
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _onboardingWordmark(foreground),
+                          Row(
+                            children: [
+                              Text(
+                                '${_slide + 1} / 3',
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(
+                                      color: foreground.withValues(alpha: .75),
+                                    ),
+                              ),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: () => context.go(
+                                  LLRoutePaths.mobileScreen('G-04'),
+                                ),
+                                child: Text(
+                                  _copy('Skip', 'چھوڑیں'),
+                                  style: TextStyle(color: foreground),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          _onboardingWordmark(foreground),
+                          const Spacer(),
+                          Text(
+                            '${_slide + 1} / 3',
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: foreground.withValues(alpha: .75),
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                context.go(LLRoutePaths.mobileScreen('G-04')),
+                            child: Text(
+                              _copy('Skip', 'چھوڑیں'),
+                              style: TextStyle(color: foreground),
+                            ),
+                          ),
+                        ],
+                      ),
               ),
-              child: Row(
-                children: [
-                  _wordmark(),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () =>
-                        context.go(LLRoutePaths.mobileScreen('G-04')),
-                    child: Text(_copy('Skip', 'چھوڑیں')),
-                  ),
-                ],
+              Expanded(
+                child: PageView.builder(
+                  itemCount: titles.length,
+                  controller: _onboardingController,
+                  onPageChanged: (value) => setState(() => _slide = value),
+                  itemBuilder: (context, index) {
+                    final isDark = index != 1;
+                    final color = isDark
+                        ? LLColors.pureWhite
+                        : LLColors.deepShadow;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LLSpacing.screen,
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            SingleChildScrollView(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _onboardingIllustration(
+                                      index,
+                                      height: largeText ? 190 : 318,
+                                    ),
+                                    const SizedBox(height: 18),
+                                    Text(
+                                      _isUrdu
+                                          ? titles[index].$2
+                                          : titles[index].$1,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineMedium
+                                          ?.copyWith(
+                                            color: color,
+                                            fontWeight: FontWeight.w800,
+                                            height: 1.05,
+                                            letterSpacing: -.6,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      _isUrdu
+                                          ? descriptions[index].$2
+                                          : descriptions[index].$1,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            color: color.withValues(alpha: .86),
+                                            height: 1.45,
+                                          ),
+                                    ),
+                                    if (index == 2) ...[
+                                      const SizedBox(height: 14),
+                                      TextButton.icon(
+                                        onPressed: _showSafetyNote,
+                                        icon: const Icon(
+                                          Icons.shield_outlined,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          _copy(
+                                            'Medical safety information',
+                                            'طبی حفاظت کی معلومات',
+                                          ),
+                                        ),
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: color,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                itemCount: titles.length,
-                controller: _onboardingController,
-                onPageChanged: (value) => setState(() => _slide = value),
-                itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.all(LLSpacing.screen),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _heroMark(
-                        icons[index],
-                        _isUrdu ? titles[index].$2 : titles[index].$1,
-                        size: 220,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  LLSpacing.screen,
+                  6,
+                  LLSpacing.screen,
+                  20,
+                ),
+                child: Column(
+                  children: [
+                    Semantics(
+                      label: _copy(
+                        'Step ${_slide + 1} of 3',
+                        'تین میں سے مرحلہ ${_slide + 1}',
                       ),
-                      const SizedBox(height: 32),
-                      Text(
-                        _isUrdu ? titles[index].$2 : titles[index].$1,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        _isUrdu
-                            ? descriptions[index].$2
-                            : descriptions[index].$1,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      if (index == 2) ...[
-                        const SizedBox(height: 18),
-                        TextButton(
-                          onPressed: _showSafetyNote,
-                          child: Text(
-                            _copy(
-                              'Medical safety information',
-                              'طبی حفاظت کی معلومات',
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          3,
+                          (index) => AnimatedContainer(
+                            duration: reducedMotion
+                                ? Duration.zero
+                                : LLMotion.fast,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            width: _slide == index ? 24 : 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: _slide == index
+                                  ? LLColors.lifeRed
+                                  : foreground.withValues(alpha: .34),
+                              borderRadius: BorderRadius.circular(LLRadii.pill),
                             ),
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LLSpacing.screen,
-                8,
-                LLSpacing.screen,
-                24,
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      3,
-                      (index) => AnimatedContainer(
-                        duration: LLMotion.fast,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: _slide == index ? 24 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _slide == index
-                              ? LLColors.lifeRed
-                              : LLColors.deepCrimson.withValues(alpha: .25),
-                          borderRadius: BorderRadius.circular(LLRadii.pill),
-                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  _continueButton(
-                    label: _slide == 2
-                        ? _copy('Continue', 'جاری رکھیں')
-                        : _copy('Next', 'اگلا'),
-                    onPressed: () {
-                      if (_slide < 2) {
-                        _onboardingController.animateToPage(
-                          _slide + 1,
-                          duration: LLMotion.base,
-                          curve: LLMotion.standard,
-                        );
-                      } else {
-                        context.go(LLRoutePaths.mobileScreen('G-04'));
-                      }
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    if (_slide == 1)
+                      Text(
+                        _copy(
+                          'Stylized scene · sample data',
+                          'تصوری منظر · نمونہ ڈیٹا',
+                        ),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: foreground.withValues(alpha: .72),
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    _continueButton(
+                      label: _slide == 2
+                          ? _copy('Get started', 'شروع کریں')
+                          : _copy('Next', 'اگلا'),
+                      onPressed: () {
+                        if (_slide < 2) {
+                          if (reducedMotion) {
+                            _onboardingController.jumpToPage(_slide + 1);
+                          } else {
+                            _onboardingController.animateToPage(
+                              _slide + 1,
+                              duration: LLMotion.base,
+                              curve: LLMotion.standard,
+                            );
+                          }
+                        } else {
+                          context.go(LLRoutePaths.mobileScreen('G-04'));
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _onboardingWordmark(Color color) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(
+        Icons.bloodtype,
+        color: color == LLColors.pureWhite
+            ? LLColors.pureWhite
+            : LLColors.lifeRed,
+        size: 24,
+      ),
+      const SizedBox(width: 6),
+      Text(
+        'LifeLink',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ],
+  );
+
+  Widget _onboardingIllustration(int index, {required double height}) =>
+      SizedBox(
+        height: height,
+        child: switch (index) {
+          0 => const RouteOnboardingArt(),
+          1 => const MapOnboardingArt(),
+          _ => const DropOnboardingArt(),
+        },
+      );
 
   Widget _welcomeScreen() => Scaffold(
     body: SafeArea(
@@ -1354,8 +1486,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           if (_inboxFilter == 'urgent')
-            SizedBox(
-              height: 220,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 220),
               child: LLEmptyState(
                 title: _copy('No urgent messages', 'کوئی فوری پیغام نہیں'),
                 message: _copy(

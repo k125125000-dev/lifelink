@@ -1,4 +1,4 @@
-NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
+NEXT STEP: Continue the visual rebuild in Part 8 batch order from the Drive originals, starting Batch 2A (LLBottomNav and D-06). Rebuilt G-01/G-03 against the Batch 1 board; Demo journey logic stays wired. R-15 remains self-designed from FR-INV-012 and the Design Bible because Batch 9 is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -24,16 +24,16 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - [ ] R-04 reads the saved requester draft.
 - [~] Request submissions are visible as D-06 sample alerts and donor acceptance updates the shared requester record; live requester timeline/map/contact integration tests remain pending.
 - [~] Demo QR is a locally HMAC-signed, one-use token with 10-minute expiry, local offline cache, refresh, expired state and a depleting final-minute border. The Demo-labelled simulated staff scan updates the shared request to arrived and presents Donated/Deferred choices.
-- [ ] Persist language, theme, large-text mode, drafts and reports locally; session-only state is a defect.
-- [ ] Show labelled sample notifications and sample profile.
-- [ ] G-19 creates a local report visible in G-20.
-- [ ] G-22 shows actual offline state and outbox.
+- [~] Persist language, theme, large-text mode, donor availability, quiet hours, report drafts/reports, and the locally wired request drafts/profile preferences through DemoStore. More form draft and notification-state coverage remains.
+- [~] Inbox and profile show labelled sample content; verify remaining notification preference states and profile fields during the relevant rebuild batches.
+- [~] G-19 creates a local report visible in G-20; report submission is local-only and G-20 no longer invents review outcomes.
+- [~] G-22 probes network reachability and displays offline/online/checking plus persisted queued actions; Demo remains explicitly local and does not sync to a live backend.
 
 ## Screens (80)
 ### General/mobile
-- [w] G-01 Splash
+- [~] G-01 Splash
 - [w] G-02 Language
-- [w] G-03 Onboarding
+- [~] G-03 Onboarding
 - [w] G-04 Welcome (guest)
 - [w] G-05 Phone entry
 - [w] G-06 OTP
@@ -140,7 +140,7 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - [ ] Keyboard/a11y/Playwright mocked CI and live-configured tests.
 
 ## Known issues
-- G-01–G-22 and D-01–D-20 code paths exist in the seed repository as WIP; no screen is design-reviewed or CI-green.
+- G-01–G-22 and D-01–D-20 code paths exist as WIP. G-01 and G-03 are the first screens rebuilt against the Drive Batch 1 board; all other `[w]` screens still need their source-matched visual rebuild. No screen is marked `[x]` or CI-green.
 - R-01 home tests now use bounded pumps; shared test helpers disable perpetual R-01/R-06 motion before the app is pumped and reset the test override after each test. `requester_home_test.dart` passes all five tests, and R-02–R-04 plus R-05–R-07 regression suites pass. `pumpAndSettle` has been removed from all tests. Targeted analyzer first timed out; the single retry reported one unused import, which was removed, but analysis was not rerun after that fix under the one-retry limit.
 - R-02–R-04 are implemented and routed from Batch 2B/6A; their analysis and requester-flow widget tests passed. R-04's attachment is a labelled local Demo sample; real file upload is not implemented.
 - R-05 is implemented from Batch 6A with local idempotent Demo submission, duplicate warning and offline outbox; its analysis and status-flow tests passed.
@@ -159,6 +159,7 @@ NEXT STEP: Continue with the Demo journey tasks. R-15 is self-designed from FR-I
 - D-19 now hydrates and persists availability and quiet-hours settings through `DemoStore`; targeted widget test toggles both and verifies restoration after app restart.
 - G-19 report drafts now persist locally; submitting creates an explicitly Demo-only local report, and G-20 lists the submitted category/status rather than fabricated static reports. G-20 explains the report was not sent for review. Targeted `demo_reports_test.dart` passes.
 - G-22 now checks actual network reachability using a bounded DNS probe, displays checking/online/offline state, and shows persisted queued outbox actions. It accurately warns that Demo does not send or sync actions to a live backend. `demo_offline_status_test.dart` uses an injected connectivity probe and verifies offline status plus a persisted request action; analysis and test pass.
+- Batch 1 visual rebuild: G-01 now uses the dark branded splash composition, raised heart/heartbeat mark, lower liquid-red wave, and explicit first-run/guest Demo actions. G-03 now has the deep-red donor route scene, light isometric map scene, and framed drop scene matching `drive_extracted/design_batch_1/LifeLink_Part1_board@2x.png`; the reading order and route logic are retained. English/Urdu RTL onboarding checks pass at 200% text, reduced-motion advances without animation, and the general onboarding regression suite passes.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.
 - Requested `PROGRESS (2).md` was absent from Drive; available `uploads/PROGRESS (1).md` matches the repo progress notes.

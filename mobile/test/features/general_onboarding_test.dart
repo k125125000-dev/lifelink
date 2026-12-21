@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/app/app_routes.dart';
+import 'package:lifelink_mobile/app/splash_screen.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/general/general_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,11 @@ void main() {
   Future<void> pumpScreen(WidgetTester tester, String route) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(LifeLinkApp(initialLocation: route));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(
+      LifeLinkApp(key: ValueKey(route), initialLocation: route),
+    );
     await pumpBounded(tester);
   }
 
@@ -23,6 +28,20 @@ void main() {
     expect(LLRoutePaths.mobileScreen('G-08'), '/screen/G-08');
     expect(LLRoutePaths.mobileScreen('G-14'), '/screen/G-14');
     expect(LLRoutePaths.mobileScreen('G-22'), '/screen/G-22');
+  });
+
+  testWidgets('G-01 offers first-run and direct Demo entry paths', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await pumpScreen(tester, '/splash');
+    expect(find.byType(LifeLinkSplashScreen), findsOneWidget);
+    expect(find.text('Continue as guest · Demo'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await pumpBounded(tester);
+    final languageScreen = find.byType(GeneralScreen);
+    expect(languageScreen, findsOneWidget);
+    expect(tester.widget<GeneralScreen>(languageScreen).screenId, 'G-02');
   });
 
   testWidgets('FR-GEN-001 language choice switches to Urdu and continues', (
@@ -40,26 +59,87 @@ void main() {
     await tester.tap(find.text('جاری رکھیں'));
     await pumpBounded(tester);
     expect(find.byType(GeneralScreen), findsOneWidget);
-    expect(find.text('ایک قطرہ، دو زندگیاں'), findsOneWidget);
+    expect(find.text('ایک قطرہ۔\nدو زندگیاں۔'), findsOneWidget);
   });
 
   testWidgets('FR-GEN-002 onboarding has three slides and safety copy', (
     tester,
   ) async {
     await pumpScreen(tester, '/screen/G-03');
-    expect(find.text('One drop. Two lives.'), findsOneWidget);
+    expect(find.text('One drop.\nTwo lives.'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await pumpBounded(tester);
-    expect(find.text('Help is closer than you think.'), findsOneWidget);
+    expect(find.text('Help is closer\nthan you think.'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await pumpBounded(tester);
-    expect(find.text('Your blood. Their tomorrow.'), findsOneWidget);
+    expect(find.text('Your blood.\nTheir tomorrow.'), findsOneWidget);
     await tester.tap(find.text('Medical safety information'));
     await pumpBounded(tester);
     expect(
       find.textContaining('Final screening takes place at the centre.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('G-03 remains readable at 200% text scale', (tester) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await pumpScreen(tester, '/screen/G-03');
+    expect(tester.takeException(), isNull);
+    for (final title in [
+      'One drop.\nTwo lives.',
+      'Help is closer\nthan you think.',
+      'Your blood.\nTheir tomorrow.',
+    ]) {
+      expect(find.text(title), findsOneWidget);
+      if (title != 'Your blood.\nTheir tomorrow.') {
+        await tester.ensureVisible(find.text('Next'));
+        await pumpBounded(tester);
+        await tester.tap(find.text('Next'));
+        await pumpBounded(tester);
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
+  testWidgets('G-03 Urdu RTL remains readable at 200% text scale', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await pumpScreen(tester, '/screen/G-02');
+    await tester.scrollUntilVisible(
+      find.text('اردو'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    await tester.tap(find.text('اردو'));
+    await pumpBounded(tester);
+    await tester.scrollUntilVisible(
+      find.text('جاری رکھیں').last,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    await tester.tap(find.text('جاری رکھیں').last);
+    await pumpBounded(tester);
+
+    final screen = find.byType(GeneralScreen);
+    expect(tester.widget<GeneralScreen>(screen).screenId, 'G-03');
+    expect(Directionality.of(tester.element(screen)), TextDirection.rtl);
+    expect(find.text('ایک قطرہ۔\nدو زندگیاں۔'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('اگلا'));
+    await pumpBounded(tester);
+    expect(find.text('مدد آپ کے\nقریب ہے۔'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('FR-NOT-010 urgent filter never shows update rows', (
@@ -96,9 +176,21 @@ void main() {
 
   testWidgets('FR-AUTH-005 requires an explicit role choice', (tester) async {
     await pumpScreen(tester, '/screen/G-07');
-    final continueButton = find.widgetWithText(LLButton, 'Continue');
+    expect(
+      tester.widget<GeneralScreen>(find.byType(GeneralScreen)).screenId,
+      'G-07',
+    );
+    await tester.scrollUntilVisible(
+      find.text('Continue'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    final continueButton = find.byType(LLButton).last;
     expect(tester.widget<LLButton>(continueButton).onPressed, isNull);
 
+    await tester.ensureVisible(find.text('I need blood'));
+    await pumpBounded(tester);
     await tester.tap(find.text('I need blood'));
     await pumpBounded(tester);
     expect(tester.widget<LLButton>(continueButton).onPressed, isNotNull);
