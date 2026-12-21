@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/app_routes.dart';
 import '../../data/demo_store.dart';
@@ -26,9 +27,9 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   late DonorLibraryState _state = widget.state ?? DonorLibraryState.success;
   bool _available = false;
   bool _quietHours = true;
-  bool _bookingPreview = false;
   bool _preferencesHydrated = false;
   int _selectedCampaignIndex = 0;
+  int? _selectedCampaignSlot;
   final Set<String> _campaignFilters = <String>{};
   String? _historyYear;
 
@@ -784,63 +785,296 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     ),
   );
 
-  Widget _campaignDetail() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Sample campaign', 'نمونہ مہم'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _row(
-              _c('Organizer', 'منتظم'),
-              _c('Not configured', 'ترتیب نہیں دیا گیا'),
-            ),
-            _row(
-              _c('Date and time', 'تاریخ اور وقت'),
-              _c('Not configured', 'ترتیب نہیں دیا گیا'),
-            ),
-            _row(
-              _c('Venue', 'مقام'),
-              _c('Not configured', 'ترتیب نہیں دیا گیا'),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _c(
-                'This preview does not reserve a place or confirm '
-                    'eligibility. The partner centre completes screening.',
-                'یہ پیش نظارہ جگہ محفوظ یا اہلیت کی تصدیق نہیں کرتا۔ '
-                    'شراکت دار مرکز اسکریننگ کرے گا۔',
+  Widget _campaignDetail() {
+    const slotTimes = [
+      '9:00 AM',
+      '9:30 AM',
+      '10:00 AM',
+      '10:30 AM',
+      '11:00 AM',
+      '11:30 AM',
+    ];
+    const sampleOpenSlots = [4, 3, 5, 2, 4, 6];
+    final campaign =
+        _campaignSamples[_selectedCampaignIndex.clamp(
+          0,
+          _campaignSamples.length - 1,
+        )];
+    final store = DemoStoreScope.of(context);
+    final bookings = store.listValue('campaignBookings');
+    final bookingIndex = bookings.indexWhere(
+      (item) =>
+          item['campaignId'] == campaign.id && item['status'] != 'cancelled',
+    );
+    final booking = bookingIndex < 0 ? null : bookings[bookingIndex];
+    final isBooked = booking?['status'] == 'booked';
+    final isWaitlisted = booking?['status'] == 'waitlisted';
+    final fullCampaign = campaign.slots == '0';
+    final slotIndex = booking?['slotIndex'] as int?;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          image: true,
+          label: _c(
+            'Illustrated community blood drive scene',
+            'کمیونٹی بلڈ ڈرائیو کی تصویری جھلک',
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(LLRadii.card),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: .92, end: 1),
+              duration: LLMotionPreferences.shouldDisableAnimations(context)
+                  ? Duration.zero
+                  : LLMotion.hero,
+              curve: LLMotion.decelerate,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: CustomPaint(
+                size: const Size(double.infinity, 210),
+                painter: const _CampaignDetailPainter(),
+                child: SizedBox(
+                  height: 210,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LLSpacing.screen),
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text(
+                        campaign.date,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              color: LLColors.pureWhite,
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      LLButton(
-        label: _bookingPreview
-            ? _c('Preview booking selected', 'بکنگ کا پیش نظارہ منتخب')
-            : _c('Preview booking · Demo only', 'بکنگ کا پیش نظارہ · صرف ڈیمو'),
-        icon: Icons.event_available_outlined,
-        onPressed: () => setState(() => _bookingPreview = !_bookingPreview),
-      ),
-      if (_bookingPreview) ...[
-        const SizedBox(height: 8),
-        LLBanner(
-          kind: LLBannerKind.info,
-          message: _c(
-            'No booking was sent. A published campaign and connected '
-                'service are required.',
-            'بکنگ نہیں بھیجی گئی۔ شائع شدہ مہم اور منسلک سروس درکار ہے۔',
           ),
         ),
+        const SizedBox(height: LLSpacing.cardGap),
+        Text(campaign.name, style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: LLSpacing.unit),
+        Chip(
+          avatar: const Icon(Icons.science_outlined, size: 18),
+          label: Text(_c('Demo sample campaign', 'ڈیمو نمونہ مہم')),
+        ),
+        LLGlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _row(
+                _c('Organizer', 'منتظم'),
+                _c('Sample blood bank', 'نمونہ بلڈ بینک'),
+              ),
+              _row(
+                _c('Date and time', 'تاریخ اور وقت'),
+                '${campaign.day} ${campaign.date} · ${campaign.time}',
+              ),
+              _row(
+                _c('Venue', 'مقام'),
+                _c(
+                  'Sample venue · not configured',
+                  'نمونہ مقام · ترتیب نہیں دیا گیا',
+                ),
+              ),
+              _row(_c('Distance · sample', 'فاصلہ · نمونہ'), campaign.distance),
+              _row(_c('Groups · sample', 'گروپ · نمونہ'), campaign.groups),
+              Text(
+                _c(
+                  'Final screening is done by blood bank staff. This Demo '
+                      'preview does not confirm a place or a medical decision.',
+                  'حتمی اسکریننگ بلڈ بینک کا عملہ کرتا ہے۔ یہ ڈیمو '
+                      'پیش نظارہ جگہ یا طبی فیصلے کی تصدیق نہیں کرتا۔',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: LLSpacing.screen),
+        if (isBooked) ...[
+          Text(
+            _c('Your sample slot is booked', 'آپ کا نمونہ سلاٹ بک ہو گیا'),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: LLSpacing.cardGap),
+          LLGlassCard(
+            child: Column(
+              children: [
+                Text(
+                  '${_c('Selected sample slot', 'منتخب نمونہ سلاٹ')} · '
+                  '${slotTimes[slotIndex ?? 0]}',
+                ),
+                const SizedBox(height: LLSpacing.cardGap),
+                Semantics(
+                  image: true,
+                  label: _c(
+                    'Demo campaign check-in QR preview. '
+                        'Not accepted by a centre.',
+                    'ڈیمو مہم چیک اِن کیو آر پیش نظارہ۔ '
+                        'مرکز پر قابل قبول نہیں۔',
+                  ),
+                  child: QrImageView(
+                    data:
+                        'lifelink-demo-campaign:'
+                        '${campaign.id}:${slotIndex ?? 0}',
+                    size: 180,
+                    backgroundColor: LLColors.pureWhite,
+                    errorCorrectionLevel: QrErrorCorrectLevel.M,
+                  ),
+                ),
+                const SizedBox(height: LLSpacing.unit),
+                Text(
+                  _c(
+                    'Demo-only QR preview · not valid for live check-in',
+                    'صرف ڈیمو کیو آر پیش نظارہ · لائیو چیک اِن '
+                        'کے لیے درست نہیں',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: LLSpacing.cardGap),
+          LLButton(
+            label: _c('Cancel sample booking', 'نمونہ بکنگ منسوخ کریں'),
+            variant: LLButtonVariant.outline,
+            onPressed: () => _confirmCampaignCancel(bookingIndex),
+          ),
+        ] else if (isWaitlisted) ...[
+          LLBanner(
+            kind: LLBannerKind.info,
+            message: _c(
+              'You joined the local Demo waitlist. '
+                  'No live service was contacted.',
+              'آپ ڈیمو کی مقامی ویٹ لسٹ میں شامل ہوئے۔ '
+                  'کسی لائیو سروس سے رابطہ نہیں ہوا۔',
+            ),
+          ),
+        ] else ...[
+          Text(
+            _c('Choose a sample time slot', 'نمونہ وقت منتخب کریں'),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: LLSpacing.unit * 2),
+          Wrap(
+            spacing: LLSpacing.unit * 2,
+            runSpacing: LLSpacing.unit * 2,
+            children: [
+              for (var index = 0; index < slotTimes.length; index++)
+                ChoiceChip(
+                  label: Text(
+                    _campaignSlotLabel(
+                      slotTimes[index],
+                      fullCampaign,
+                      sampleOpenSlots[index],
+                    ),
+                  ),
+                  selected: _selectedCampaignSlot == index,
+                  onSelected: (selected) => setState(
+                    () => _selectedCampaignSlot = selected ? index : null,
+                  ),
+                  avatar: Icon(
+                    fullCampaign ? Icons.hourglass_full : Icons.schedule,
+                    size: LLSpacing.navIcon,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: LLSpacing.cardGap),
+          LLButton(
+            label: _selectedCampaignSlot != null && fullCampaign
+                ? _c('Join waitlist', 'ویٹ لسٹ میں شامل ہوں')
+                : _c('Book this sample slot', 'یہ نمونہ سلاٹ بک کریں'),
+            icon: _selectedCampaignSlot != null && fullCampaign
+                ? Icons.hourglass_bottom
+                : Icons.event_available_outlined,
+            onPressed: _selectedCampaignSlot == null
+                ? null
+                : () => _saveCampaignBooking(
+                    campaign,
+                    _selectedCampaignSlot!,
+                    fullCampaign ? 'waitlisted' : 'booked',
+                  ),
+          ),
+        ],
+        const SizedBox(height: LLSpacing.cardGap),
+        LLButton(
+          label: _c('Back to campaigns', 'مہمات پر واپس جائیں'),
+          variant: LLButtonVariant.outline,
+          onPressed: () => _open('D-16'),
+        ),
       ],
-    ],
-  );
+    );
+  }
+
+  String _campaignSlotLabel(String time, bool full, int sampleSpaces) => full
+      ? _c('$time · Full', '$time · مکمل')
+      : _c(
+          '$time · $sampleSpaces sample spaces',
+          '$time · $sampleSpaces نمونہ جگہیں',
+        );
+
+  void _saveCampaignBooking(
+    _DemoCampaign campaign,
+    int slotIndex,
+    String status,
+  ) {
+    final store = DemoStoreScope.of(context);
+    final bookings = store.listValue('campaignBookings')
+      ..removeWhere((item) => item['campaignId'] == campaign.id)
+      ..add({
+        'id': 'demo-booking-${campaign.id}',
+        'campaignId': campaign.id,
+        'slotIndex': slotIndex,
+        'status': status,
+        'sample': true,
+        'createdAt': DateTime.now().toUtc().toIso8601String(),
+      });
+    store.setValue('campaignBookings', bookings);
+    setState(() {});
+  }
+
+  Future<void> _confirmCampaignCancel(int bookingIndex) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          _c('Cancel this sample booking?', 'یہ نمونہ بکنگ منسوخ کریں؟'),
+        ),
+        content: Text(
+          _c(
+            'This removes the local Demo booking from this device. '
+                'No live place is released.',
+            'اس سے اس آلے کی مقامی ڈیمو بکنگ ہٹے گی۔ '
+                'کوئی لائیو جگہ خالی نہیں ہوگی۔',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(_c('Keep booking', 'بکنگ برقرار رکھیں')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(_c('Remove Demo booking', 'ڈیمو بکنگ ہٹائیں')),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirm != true) return;
+    final bookings = DemoStoreScope.of(context).listValue('campaignBookings');
+    if (bookingIndex >= 0 && bookingIndex < bookings.length) {
+      bookings[bookingIndex] = {
+        ...bookings[bookingIndex],
+        'status': 'cancelled',
+      };
+      DemoStoreScope.of(context).setValue('campaignBookings', bookings);
+      setState(() {});
+    }
+  }
 
   Widget _badges() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -994,6 +1228,116 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   );
 
   void _open(String id) => context.go(LLRoutePaths.donorJourney(id));
+}
+
+class _CampaignDetailPainter extends CustomPainter {
+  const _CampaignDetailPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.deepCrimson, LLColors.lifeRed],
+        ).createShader(bounds),
+    );
+    final ground = Path()
+      ..moveTo(0, size.height * .77)
+      ..quadraticBezierTo(
+        size.width * .45,
+        size.height * .61,
+        size.width,
+        size.height * .78,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(
+      ground,
+      Paint()..color = LLColors.deepShadow.withValues(alpha: .35),
+    );
+    final pavilion = Path()
+      ..moveTo(size.width * .24, size.height * .42)
+      ..lineTo(size.width * .5, size.height * .2)
+      ..lineTo(size.width * .76, size.height * .42)
+      ..close();
+    canvas
+      ..drawPath(
+        pavilion,
+        Paint()..color = LLColors.pureWhite.withValues(alpha: .24),
+      )
+      ..drawPath(
+        pavilion,
+        Paint()
+          ..color = LLColors.pureWhite.withValues(alpha: .74)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    final hall = RRect.fromRectAndRadius(
+      Rect.fromLTWH(
+        size.width * .29,
+        size.height * .41,
+        size.width * .42,
+        size.height * .39,
+      ),
+      const Radius.circular(LLRadii.input),
+    );
+    canvas.drawRRect(
+      hall,
+      Paint()..color = LLColors.pureWhite.withValues(alpha: .13),
+    );
+    final bunting = Paint()..style = PaintingStyle.fill;
+    for (var index = 0; index < 7; index++) {
+      final x = size.width * (.28 + index * .074);
+      final flag = Path()
+        ..moveTo(x, size.height * .3)
+        ..lineTo(x + size.width * .06, size.height * .33)
+        ..lineTo(x, size.height * .39)
+        ..close();
+      bunting.color = index.isEven ? LLColors.pureWhite : LLColors.redTint50;
+      canvas.drawPath(flag, bunting);
+    }
+    final dropCenter = Offset(size.width * .51, size.height * .59);
+    final drop = Path()
+      ..moveTo(dropCenter.dx, dropCenter.dy - 25)
+      ..cubicTo(
+        dropCenter.dx - 9,
+        dropCenter.dy - 10,
+        dropCenter.dx - 18,
+        dropCenter.dy + 2,
+        dropCenter.dx - 18,
+        dropCenter.dy + 10,
+      )
+      ..arcToPoint(
+        Offset(dropCenter.dx + 18, dropCenter.dy + 10),
+        radius: const Radius.circular(18),
+      )
+      ..cubicTo(
+        dropCenter.dx + 18,
+        dropCenter.dy + 2,
+        dropCenter.dx + 9,
+        dropCenter.dy - 10,
+        dropCenter.dx,
+        dropCenter.dy - 25,
+      )
+      ..close();
+    canvas.drawPath(drop, Paint()..color = LLColors.redTint50);
+    for (var index = 0; index < 3; index++) {
+      final x = size.width * (.34 + index * .16);
+      canvas.drawCircle(
+        Offset(x, size.height * .81),
+        11,
+        Paint()..color = LLColors.pureWhite.withValues(alpha: .75),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CampaignDetailPainter oldDelegate) => false;
 }
 
 class _CampaignHeroPainter extends CustomPainter {
