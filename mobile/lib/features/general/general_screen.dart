@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,6 +41,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
   String? _selectedRole;
   bool _didRestoreRole = false;
   bool _didRestoreReport = false;
+  bool _didCheckConnectivity = false;
+  bool _checkingConnectivity = false;
   String _phone = '';
   String _otp = '';
   String? _phoneError;
@@ -86,6 +90,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
       _reportCategory = draft['category'] as String? ?? 'bug';
       _reportDescriptionController.text = draft['description'] as String? ?? '';
       _reportSubmitted = draft['submitted'] as bool? ?? false;
+    }
+    if (widget.screenId == 'G-22' && !_didCheckConnectivity && store.isLoaded) {
+      _didCheckConnectivity = true;
+      unawaited(_refreshConnectivity());
     }
   }
 
@@ -2302,8 +2310,26 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
+  Future<void> _refreshConnectivity() async {
+    setState(() => _checkingConnectivity = true);
+    await DemoStoreScope.of(context).refreshConnectivity();
+    if (mounted) setState(() => _checkingConnectivity = false);
+  }
+
   Widget _systemStatesScreen() {
-    final state = widget.state;
+    final store = DemoStoreScope.of(context);
+    final connectivity = store.value('networkOnline') as bool?;
+    final state = widget.state != 'success'
+        ? widget.state
+        : _checkingConnectivity || connectivity == null
+        ? 'checking'
+        : connectivity
+        ? 'online'
+        : 'offline';
+    final queued = store
+        .listValue('outbox')
+        .where((item) => item['state'] == 'queued')
+        .toList();
     final details = switch (state) {
       'offline' => (
         Icons.wifi_off,
@@ -2311,6 +2337,24 @@ class _GeneralScreenState extends State<GeneralScreen> {
         _copy(
           'Cached essentials and queued actions remain available.',
           'محفوظ ضروری معلومات اور قطار میں لگی کارروائیاں دستیاب رہتی ہیں۔',
+        ),
+      ),
+      'checking' => (
+        Icons.wifi_find,
+        _copy('Checking connection', 'کنکشن چیک ہو رہا ہے'),
+        _copy(
+          'Testing network reachability on this device.',
+          'اس ڈیوائس پر نیٹ ورک رسائی کی جانچ ہو رہی ہے۔',
+        ),
+      ),
+      'online' => (
+        Icons.wifi,
+        _copy('Connection detected', 'کنکشن موجود ہے'),
+        _copy(
+          'Demo mode is local-only. Queued actions are not sent to a '
+              'live service.',
+          'ڈیمو صرف مقامی ہے۔ قطار میں لگی کارروائیاں لائیو سروس کو نہیں '
+              'بھیجی جاتیں۔',
         ),
       ),
       'maintenance' => (
@@ -2357,37 +2401,80 @@ class _GeneralScreenState extends State<GeneralScreen> {
     return Scaffold(
       appBar: LLAppBar(title: _title),
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(LLSpacing.screen),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _heroMark(details.$1, details.$2, size: 172),
-                const SizedBox(height: 20),
-                Text(
-                  details.$2,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 10),
-                Text(details.$3, textAlign: TextAlign.center),
-                const SizedBox(height: 18),
-                if (state == 'no-access' || state == 'not-found')
-                  _continueButton(
-                    label: _copy('Return to welcome', 'خوش آمدید پر واپس'),
-                    onPressed: () =>
-                        context.go(LLRoutePaths.mobileScreen('G-04')),
-                  )
-                else
-                  LLButton(
-                    label: _copy('Retry', 'دوبارہ کوشش کریں'),
-                    variant: LLButtonVariant.outline,
-                    onPressed: _showDemoRetryNotice,
-                  ),
-              ],
+        child: ListView(
+          padding: const EdgeInsets.all(LLSpacing.screen),
+          children: [
+            _heroMark(details.$1, details.$2, size: 172),
+            const SizedBox(height: 20),
+            Text(
+              details.$2,
+              style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center,
             ),
-          ),
+            const SizedBox(height: 10),
+            Text(details.$3, textAlign: TextAlign.center),
+            if (state == 'offline' || queued.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              LLCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${_copy('Queued actions', 'قطار میں کارروائیاں')} · '
+                      '${queued.length}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    if (queued.isEmpty)
+                      Text(
+                        _copy(
+                          'No actions are waiting to sync.',
+                          'سنک کے لیے کوئی کارروائی زیرِ انتظار نہیں۔',
+                        ),
+                      )
+                    else
+                      for (final action in queued)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.sync_problem_outlined),
+                          title: Text(
+                            action['action'] as String? ?? 'Sample action',
+                          ),
+                          subtitle: Text(
+                            _copy(
+                              'Saved locally · awaiting a live backend',
+                              'مقامی طور پر محفوظ · لائیو بیک اینڈ کا انتظار',
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 18),
+            if (state == 'no-access' || state == 'not-found')
+              _continueButton(
+                label: _copy('Return to welcome', 'خوش آمدید پر واپس'),
+                onPressed: () => context.go(LLRoutePaths.mobileScreen('G-04')),
+              )
+            else
+              LLButton(
+                label: _copy(
+                  _checkingConnectivity
+                      ? 'Checking…'
+                      : 'Check connection again',
+                  _checkingConnectivity
+                      ? 'جانچ جاری ہے…'
+                      : 'کنکشن دوبارہ چیک کریں',
+                ),
+                variant: LLButtonVariant.outline,
+                onPressed: _checkingConnectivity
+                    ? null
+                    : widget.state == 'success'
+                    ? () => unawaited(_refreshConnectivity())
+                    : _showDemoRetryNotice,
+              ),
+          ],
         ),
       ),
     );

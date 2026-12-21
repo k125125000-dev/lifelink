@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +8,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Local-only persistence for sample journeys and Demo preferences.
 class DemoStore extends ChangeNotifier {
   DemoStore({SharedPreferences? preferences}) : _preferences = preferences;
+
+  static Future<bool> Function() connectivityProbe = _probeConnectivity;
+
+  static Future<bool> _probeConnectivity() async {
+    try {
+      final addresses = await InternetAddress.lookup(
+        'example.com',
+      ).timeout(const Duration(seconds: 3));
+      return addresses.isNotEmpty && addresses.first.rawAddress.isNotEmpty;
+    } on Object {
+      return false;
+    }
+  }
 
   static const storageKey = 'lifelink.demo.v1';
 
@@ -31,6 +45,7 @@ class DemoStore extends ChangeNotifier {
     'availability': false,
     'quietHours': true,
     'notificationsEnabled': false,
+    'networkOnline': null,
     'inbox': [
       {
         'id': 'sample-alert-01',
@@ -153,6 +168,13 @@ class DemoStore extends ChangeNotifier {
         'outbox',
       ).map((entry) => {...entry, 'state': 'synced-demo'}).toList(),
     );
+  }
+
+  Future<bool> refreshConnectivity() async {
+    final online = await connectivityProbe();
+    _values['networkOnline'] = online;
+    notifyListeners();
+    return online;
   }
 
   Future<void> flush() => _writeQueue;
