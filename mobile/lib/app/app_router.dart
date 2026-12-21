@@ -10,6 +10,7 @@ import '../features/general/general_screen.dart';
 import '../features/requester/hospital_map_screen.dart';
 import '../features/requester/need_blood_screen.dart';
 import '../features/requester/request_review_screen.dart';
+import '../features/requester/request_status_timeline_screen.dart';
 import '../features/requester/requester_home_screen.dart';
 import '../features/requester/requisition_upload_screen.dart';
 import '../features/requester/verification_wait_screen.dart';
@@ -56,6 +57,9 @@ GoRouter createLifeLinkRouter({
           return VerificationWaitScreen(
             state: screenState == 'success' ? 'waiting' : screenState,
           );
+        }
+        if (screenId == 'R-07') {
+          return RequestStatusTimelineScreen(state: screenState);
         }
         return GeneralScreen(
           screenId: screenId,

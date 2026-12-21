@@ -1,4 +1,4 @@
-NEXT STEP: Finish R-07, then build R-08–R-10; continue requester screens in 3–4-screen batches.
+NEXT STEP: Build R-08–R-10 from available SRS and Design Bible sources; Batch 6B is unavailable.
 
 ## Stages
 - [ ] Stage A — Flutter Demo mode, all 57 mobile screens and states
@@ -82,7 +82,7 @@ NEXT STEP: Finish R-07, then build R-08–R-10; continue requester screens in 3�
 - [~] R-04 Upload requisition
 - [~] R-05 Review and submit
 - [~] R-06 Waiting and verification
-- [ ] R-07 Status timeline
+- [~] R-07 Status timeline
 - [ ] R-08 Live map
 - [ ] R-09 Donor contact card
 - [ ] R-10 Closure and feedback
@@ -144,6 +144,7 @@ NEXT STEP: Finish R-07, then build R-08–R-10; continue requester screens in 3�
 - R-02–R-04 are implemented and routed from Batch 2B/6A; their analysis and requester-flow widget tests passed. R-04's attachment is a labelled local Demo sample; real file upload is not implemented.
 - R-05 is implemented from Batch 6A with local idempotent Demo submission, duplicate warning and offline outbox; its analysis and status-flow tests passed.
 - R-06 is implemented from Batch 6A with verification, more-info, rejection, cancellation and privacy-safe sample states; its analysis and status-flow tests passed.
+- R-07 is self-designed from SRS §7.3 because Batch 6B was absent; it implements the submitted→verified→searching→alerted→accepted→on-the-way→arrived→fulfilled Demo timeline. Analysis and status-flow tests passed.
 - G-08 policy text remains a non-binding sample pending OQ-11 legal review.
 - Backend migrations, seed, selected RPCs and QR functions exist but are incomplete and unverified.
 - Stage B–E remain incomplete; no web portals or ML service exist in the seed repository.

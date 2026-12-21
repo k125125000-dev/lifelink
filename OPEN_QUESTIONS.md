@@ -11,4 +11,4 @@
 - R-02 urgency options (Emergency / Urgent / Scheduled) appear in Batch 2B but are not defined as an SRS field; retained as a labelled design assumption, not medical guidance.
 
 - Batch 9 is absent from the visible `selected final UI/` listing; self-design G-20, G-21, G-22 and push-notification cards from the Design Bible and document each implemented screen here.
-- Batch 6B is absent from the visible listing; use Part 8 and remaining available references, then design any uncovered screens in the Design Bible language.
+- Batch 6B is absent from the visible listing; use Part 8 and remaining available references, then design any uncovered screens in the Design Bible language. R-07 status timeline is self-designed from SRS §7.3; review against Batch 6B if it becomes available.
