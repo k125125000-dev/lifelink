@@ -12,6 +12,28 @@ import '../test_pump.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('G-15 previews and persists language and theme selections', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-15'));
+    await pumpBounded(tester);
+
+    expect(find.text('Demo preview · sample profile'), findsOneWidget);
+    await tester.tap(find.text('Dark'));
+    await pumpBounded(tester);
+    await tester.tap(find.text('اردو'));
+    await pumpBounded(tester);
+    expect(find.text('زبان · تھیم'), findsOneWidget);
+    final store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
+    await store.flush();
+    expect(store.stringValue('theme'), 'dark');
+    expect(store.stringValue('language'), 'ur');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'G-13 edits and persists a local profile without changing blood group',
     (tester) async {

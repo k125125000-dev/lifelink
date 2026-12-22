@@ -3741,75 +3741,190 @@ class _GeneralScreenState extends State<GeneralScreen> {
     await store.flush();
   }
 
-  Widget _languageThemeScreen() => Scaffold(
-    appBar: LLAppBar(
-      title: _title,
-      leading: IconButton(
-        tooltip: _copy('Back', 'واپس'),
-        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-14')),
-        icon: const Icon(Icons.arrow_back),
+  Widget _languageThemeScreen() {
+    final profile = DemoStoreScope.of(context).mapValue('profile');
+    final sampleName =
+        profile['name']?.toString() ??
+        _copy('Sample donor', 'نمونہ عطیہ دہندہ');
+    final sampleGroup = profile['bloodGroup']?.toString() ?? '—';
+    final selectedTheme = switch (widget.themeMode) {
+      ThemeMode.light => 'Light',
+      ThemeMode.dark => 'Dark',
+      ThemeMode.system => 'System',
+    };
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final noMotion = LLMotionPreferences.shouldDisableAnimations(context);
+
+    return Scaffold(
+      appBar: LLAppBar(
+        title: _title,
+        leading: IconButton(
+          tooltip: _copy('Back', 'واپس'),
+          onPressed: () => context.go(LLRoutePaths.mobileScreen('G-14')),
+          icon: const Icon(Icons.arrow_back),
+        ),
       ),
-    ),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
-        children: [
-          _demoNotice(),
-          const SizedBox(height: 18),
-          _heroMark(
-            Icons.translate,
-            _copy(
-              'Choose your language and theme',
-              'اپنی زبان اور تھیم منتخب کریں',
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(LLSpacing.screen),
+          children: [
+            _demoNotice(),
+            const SizedBox(height: LLSpacing.cardGap),
+            _languageThemeHero(isDark: isDark, noMotion: noMotion),
+            const SizedBox(height: LLSpacing.cardGap),
+            _profileSectionHeading(_copy('Language', 'زبان')),
+            LLSegmented(
+              values: const ['English', 'اردو'],
+              selected: _language == 'ur' ? 'اردو' : 'English',
+              onChanged: (value) {
+                final code = value == 'اردو' ? 'ur' : 'en';
+                setState(() => _language = code);
+                widget.onLocaleChanged(code);
+              },
             ),
-            size: 160,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            _copy('Language', 'زبان'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          LLSegmented(
-            values: const ['English', 'اردو'],
-            selected: _language == 'ur' ? 'اردو' : 'English',
-            onChanged: (value) {
-              final code = value == 'اردو' ? 'ur' : 'en';
-              setState(() => _language = code);
-              widget.onLocaleChanged(code);
-            },
-          ),
-          const SizedBox(height: 16),
-          Text(
-            _copy('Theme', 'تھیم'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          LLSegmented(
-            values: const ['System', 'Light', 'Dark'],
-            selected: switch (widget.themeMode) {
-              ThemeMode.light => 'Light',
-              ThemeMode.dark => 'Dark',
-              ThemeMode.system => 'System',
-            },
-            onChanged: (value) => widget.onThemeChanged(switch (value) {
-              'Light' => ThemeMode.light,
-              'Dark' => ThemeMode.dark,
-              _ => ThemeMode.system,
-            }),
-          ),
-          const SizedBox(height: 16),
-          LLGlassCard(
-            child: Text(
-              _copy('Preview · LifeLink', 'پیش نظارہ · LifeLink'),
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
+            const SizedBox(height: LLSpacing.unit),
+            Text(
+              _copy(
+                'Language changes immediately and is saved on this device.',
+                'زبان فوراً تبدیل ہو جاتی ہے اور اس آلے پر محفوظ ہوتی ہے۔',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-          ),
-        ],
+            const SizedBox(height: LLSpacing.cardGap),
+            _profileSectionHeading(_copy('Theme', 'تھیم')),
+            LLSegmented(
+              values: const ['System', 'Light', 'Dark'],
+              selected: selectedTheme,
+              onChanged: (value) => widget.onThemeChanged(switch (value) {
+                'Light' => ThemeMode.light,
+                'Dark' => ThemeMode.dark,
+                _ => ThemeMode.system,
+              }),
+            ),
+            const SizedBox(height: LLSpacing.unit),
+            Text(
+              _copy(
+                'System follows your device appearance. Light and dark can be '
+                    'selected directly.',
+                'سسٹم آلے کی تھیم کی پیروی کرتا ہے۔ لائٹ اور ڈارک براہ راست '
+                    'منتخب کریں۔',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: LLSpacing.cardGap),
+            Semantics(
+              label: _copy(
+                'Theme and language preview; sample data only.',
+                'تھیم اور زبان کا پیش نظارہ؛ صرف نمونہ ڈیٹا۔',
+              ),
+              child: LLGlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.science_outlined),
+                        const SizedBox(width: LLSpacing.unit),
+                        Expanded(
+                          child: Text(
+                            _copy(
+                              'Demo preview · sample profile',
+                              'ڈیمو پیش نظارہ · نمونہ پروفائل',
+                            ),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        Chip(
+                          label: Text(
+                            isDark
+                                ? _copy('Dark', 'ڈارک')
+                                : _copy('Light', 'لائٹ'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    Text(
+                      sampleName,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    Text(
+                      '${_copy('Blood group', 'بلڈ گروپ')}: $sampleGroup · '
+                      '${_copy('sample', 'نمونہ')}',
+                    ),
+                    const SizedBox(height: LLSpacing.unit),
+                    Text(
+                      _copy(
+                        'Preview only. Donor status, matching and alerts are '
+                            'unchanged.',
+                        'صرف پیش نظارہ۔ عطیہ دہندہ کی حالت، میچنگ اور الرٹس '
+                            'تبدیل نہیں ہوتے۔',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _languageThemeHero({required bool isDark, required bool noMotion}) =>
+      Semantics(
+        image: true,
+        label: _copy(
+          'Theme appearance illustration.',
+          'تھیم کی ظاہری شکل کی تصویر۔',
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(LLRadii.card),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  LLColors.deepCrimson,
+                  LLColors.lifeRed,
+                  LLColors.deepShadow,
+                ],
+              ),
+            ),
+            child: SizedBox(
+              height: 176,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: noMotion ? Duration.zero : LLMotion.base,
+                      child: Icon(
+                        isDark
+                            ? Icons.dark_mode_outlined
+                            : Icons.light_mode_outlined,
+                        key: ValueKey(isDark),
+                        size: 58,
+                        color: LLColors.pureWhite,
+                      ),
+                    ),
+                    const SizedBox(height: LLSpacing.unit),
+                    Text(
+                      _copy('Language · Theme', 'زبان · تھیم'),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: LLColors.pureWhite,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget _privacyDataScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
