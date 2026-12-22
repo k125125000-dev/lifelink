@@ -6,6 +6,7 @@ import 'package:lifelink_mobile/app/app_routes.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
+import 'package:lifelink_mobile/features/donor/donor_registration_screen.dart';
 import 'package:lifelink_mobile/features/donor/health_question_set.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -26,6 +27,74 @@ void main() {
     expect(LLRoutePaths.donorJourney('D-15'), '/donor/D-15');
     expect(LLRoutePaths.donorJourney('D-20'), '/donor/D-20');
   });
+
+  for (final state in ['closed', 'taken']) {
+    testWidgets('D-07 $state alert is terminal in Urdu at 200% text', (
+      tester,
+    ) async {
+      disableMotionForTest();
+      SharedPreferences.setMockInitialValues({
+        DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+      });
+      tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(
+        tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+      );
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LifeLinkApp(initialLocation: '/donor/D-07?state=$state'),
+      );
+      await pumpBounded(tester);
+
+      expect(find.text('درخواست دیکھیں'), findsNothing);
+      expect(find.text('عطیہ دہندہ کے صفحے پر واپس'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final homeAction = find.text('عطیہ دہندہ کے صفحے پر واپس');
+      await tester.ensureVisible(homeAction);
+      await pumpBounded(tester);
+      await tester.tap(homeAction);
+      await pumpBounded(tester);
+      expect(
+        tester
+            .widget<DonorRegistrationScreen>(
+              find.byType(DonorRegistrationScreen),
+            )
+            .screenId,
+        'D-06',
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+    'accepted donor can cancel the sample visit and receives a neutral state',
+    (tester) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const LifeLinkApp(initialLocation: '/donor/D-09'),
+      );
+      await pumpBounded(tester);
+
+      final cancelAction = find.text('Cancel visit');
+      await tester.ensureVisible(cancelAction);
+      await pumpBounded(tester);
+      await tester.tap(cancelAction);
+      await pumpBounded(tester);
+      expect(find.text('Cancel this visit?'), findsOneWidget);
+      expect(
+        find.textContaining('No contact details are shared.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel visit').last);
+      await pumpBounded(tester);
+      expect(find.text('This demo visit is cancelled'), findsOneWidget);
+      expect(find.text('Cancel visit'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('FR-DON-007 acceptance journey preserves requester privacy', (
     tester,

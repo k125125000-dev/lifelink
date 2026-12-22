@@ -150,6 +150,7 @@ GoRouter createLifeLinkRouter({
         return DonorJourneyScreen(
           screenId: screenId,
           state: pageState.isEmpty ? null : pageState.first,
+          alertState: screenId == 'D-07' ? requested : null,
         );
       },
     ),
