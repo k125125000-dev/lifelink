@@ -12,6 +12,28 @@ import '../test_pump.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('G-16 keeps location consents separate and local', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-16'));
+    await pumpBounded(tester);
+
+    await tester.ensureVisible(find.text('Approximate area for matching'));
+    await tester.tap(find.text('Approximate area for matching'));
+    await pumpBounded(tester);
+    await tester.ensureVisible(
+      find.text('Precise live location during an accepted request'),
+    );
+    final store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
+    expect(store.boolValue('approximateLocation'), isTrue);
+    expect(store.boolValue('liveLocationConsent'), isFalse);
+    expect(find.textContaining('does not read GPS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('G-15 previews and persists language and theme selections', (
     tester,
   ) async {
@@ -134,7 +156,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    for (final screenId in ['G-13', 'G-14']) {
+    for (final screenId in ['G-13', 'G-14', 'G-15', 'G-16']) {
       await tester.pumpWidget(
         LifeLinkApp(initialLocation: '/screen/$screenId'),
       );
@@ -185,7 +207,7 @@ void main() {
     });
   }
 
-  for (final screenId in ['G-13', 'G-14']) {
+  for (final screenId in ['G-13', 'G-14', 'G-15', 'G-16']) {
     for (final state in ['loading', 'empty', 'error', 'offline', 'success']) {
       testWidgets('$screenId renders $state state', (tester) async {
         disableMotionForTest();

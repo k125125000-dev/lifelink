@@ -95,9 +95,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
       TextEditingController();
   String _helpQuery = '';
   String _reportCategory = 'bug';
-  bool _smsConsent = false;
-  bool _analyticsConsent = false;
-  bool _doNotContact = false;
   bool _reportSubmitted = false;
 
   @override
@@ -3926,91 +3923,224 @@ class _GeneralScreenState extends State<GeneralScreen> {
         ),
       );
 
-  Widget _privacyDataScreen() => Scaffold(
-    appBar: LLAppBar(title: _title),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
-        children: [
-          _demoNotice(),
-          const SizedBox(height: 12),
-          LLSwitchTile(
-            title: _copy('SMS updates', 'SMS اپ ڈیٹس'),
-            subtitle: _copy(
-              'Optional messages about requests you use.',
-              'آپ کی استعمال کردہ درخواستوں کے اختیاری پیغامات۔',
-            ),
-            value: _smsConsent,
-            onChanged: (value) => setState(() => _smsConsent = value),
-          ),
-          LLSwitchTile(
-            title: _copy('Optional analytics', 'اختیاری تجزیات'),
-            subtitle: _copy(
-              'Off by default. No personal details are included.',
-              'ابتدا میں بند۔ ذاتی تفصیلات شامل نہیں ہوتیں۔',
-            ),
-            value: _analyticsConsent,
-            onChanged: (value) => setState(() => _analyticsConsent = value),
-          ),
-          LLSwitchTile(
-            title: _copy(
-              'Do not contact me for donor requests',
-              'عطیہ درخواستوں کے لیے مجھ سے رابطہ نہ کریں',
-            ),
-            value: _doNotContact,
-            onChanged: (value) => setState(() => _doNotContact = value),
-          ),
-          const SizedBox(height: 12),
-          LLBanner(
-            message: _copy(
-              'Changes are kept for this Demo session only.',
-              'تبدیلیاں صرف اس ڈیمو سیشن کے لیے ہیں۔',
-            ),
-            kind: LLBannerKind.info,
-          ),
-          const SizedBox(height: 12),
-          LLButton(
-            label: _copy(
-              'Request data export · Demo',
-              'ڈیٹا برآمد کرنے کی درخواست · ڈیمو',
-            ),
-            icon: Icons.download_outlined,
-            variant: LLButtonVariant.outline,
-            onPressed: _showExportNotice,
-          ),
-          const SizedBox(height: 8),
-          LLListTile(
-            title: _copy('Account deletion', 'اکاؤنٹ حذف کرنا'),
-            subtitle: _copy(
-              'Review the account deletion details.',
-              'اکاؤنٹ حذف کرنے کی تفصیل دیکھیں۔',
-            ),
-            leading: const Icon(Icons.delete_outline),
-            onTap: () => context.go(LLRoutePaths.mobileScreen('G-14')),
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget _privacyDataScreen() {
+    final store = DemoStoreScope.of(context);
+    final exportPending = store.boolValue('exportRequestedDemo');
+    final deletionPending = store.boolValue('deletionRequestedDemo');
+    final termsAccepted = store.boolValue('termsAccepted');
 
-  Future<void> _showExportNotice() => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(_copy('Data export · Demo', 'ڈیٹا برآمد · ڈیمو')),
-      content: Text(
-        _copy(
-          'A signed export link is not available in Demo mode.',
-          'ڈیمو موڈ میں دستخط شدہ برآمدی لنک دستیاب نہیں۔',
+    return Scaffold(
+      appBar: LLAppBar(
+        title: _title,
+        leading: IconButton(
+          tooltip: _copy('Back', 'واپس'),
+          onPressed: () => context.go(LLRoutePaths.mobileScreen('G-14')),
+          icon: const Icon(Icons.arrow_back),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(_copy('Close', 'بند کریں')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(LLSpacing.screen),
+          children: [
+            _demoNotice(),
+            const SizedBox(height: LLSpacing.cardGap),
+            LLGlassCard(
+              child: Row(
+                children: [
+                  const Icon(Icons.privacy_tip_outlined, size: 36),
+                  const SizedBox(width: LLSpacing.cardGap),
+                  Expanded(
+                    child: Text(
+                      _copy(
+                        'Your choices stay under your control.',
+                        'آپ کی ترجیحات آپ کے اختیار میں رہتی ہیں۔',
+                      ),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: LLSpacing.cardGap),
+            _profileSectionHeading(
+              _copy('Location consent', 'مقام کی رضامندی'),
+            ),
+            LLBanner(
+              kind: LLBannerKind.info,
+              message: _copy(
+                'Both location choices are off by default. Demo does not '
+                    'read GPS or send location.',
+                'مقام کے دونوں اختیارات ابتدا میں بند ہیں۔ ڈیمو GPS نہیں پڑھتا '
+                    'اور مقام نہیں بھیجتا۔',
+              ),
+            ),
+            LLGlassCard(
+              child: Column(
+                children: [
+                  LLSwitchTile(
+                    title: _copy(
+                      'Approximate area for matching',
+                      'میچنگ کے لیے اندازاً علاقہ',
+                    ),
+                    subtitle: _copy(
+                      'Optional coarse area choice. Demo does not access '
+                          'location.',
+                      'اختیاری عمومی علاقہ۔ ڈیمو مقام تک رسائی نہیں کرتا۔',
+                    ),
+                    value: store.boolValue('approximateLocation'),
+                    onChanged: (value) {
+                      store.setValue('approximateLocation', value);
+                      setState(() => _areaLocationEnabled = value);
+                    },
+                  ),
+                  const Divider(),
+                  LLSwitchTile(
+                    title: _copy(
+                      'Precise live location during an accepted request',
+                      'قبول شدہ درخواست کے دوران درست لائیو مقام',
+                    ),
+                    subtitle: _copy(
+                      'Separate optional choice. Demo does not access GPS or '
+                          'share coordinates.',
+                      'الگ اختیاری انتخاب۔ ڈیمو GPS تک رسائی یا نقاط کا '
+                          'اشتراک نہیں کرتا۔',
+                    ),
+                    value: store.boolValue('liveLocationConsent'),
+                    onChanged: (value) {
+                      store.setValue('liveLocationConsent', value);
+                      setState(() => _liveLocationEnabled = value);
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: LLSpacing.cardGap),
+            _profileSectionHeading(
+              _copy('Messages and contact', 'پیغامات اور رابطہ'),
+            ),
+            LLGlassCard(
+              child: Column(
+                children: [
+                  LLSwitchTile(
+                    title: _copy('SMS updates', 'SMS اپ ڈیٹس'),
+                    subtitle: _copy(
+                      'Optional preference only. Demo sends no SMS.',
+                      'صرف اختیاری ترجیح۔ ڈیمو SMS نہیں بھیجتا۔',
+                    ),
+                    value: store.boolValue('smsConsent'),
+                    onChanged: (value) => store.setValue('smsConsent', value),
+                  ),
+                  const Divider(),
+                  LLSwitchTile(
+                    title: _copy('Optional analytics', 'اختیاری تجزیات'),
+                    subtitle: _copy(
+                      'Off by default. Demo does not collect analytics.',
+                      'ابتدا میں بند۔ ڈیمو تجزیاتی ڈیٹا جمع نہیں کرتا۔',
+                    ),
+                    value: store.boolValue('analyticsConsent'),
+                    onChanged: (value) =>
+                        store.setValue('analyticsConsent', value),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.block_outlined),
+                    title: Text(_copy('Do not contact', 'رابطہ نہ کریں')),
+                    subtitle: Text(
+                      _copy(
+                        'Manage donor contact preference.',
+                        'عطیہ دہندہ رابطے کی ترجیح دیکھیں۔',
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go(LLRoutePaths.donorJourney('D-19')),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: LLSpacing.cardGap),
+            _profileSectionHeading(
+              _copy('Terms and privacy', 'شرائط اور رازداری'),
+            ),
+            LLGlassCard(
+              child: Column(
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(_copy('Terms', 'شرائط')),
+                    subtitle: Text(
+                      termsAccepted
+                          ? _copy(
+                              'Sample terms accepted · review pending',
+                              'نمونہ شرائط قبول · جائزہ زیر التوا',
+                            )
+                          : _copy(
+                              'Sample terms · legal review pending',
+                              'نمونہ شرائط · قانونی جائزہ زیر التوا',
+                            ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go(LLRoutePaths.mobileScreen('G-18')),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.policy_outlined),
+                    title: Text(_copy('Privacy policy', 'پرائیویسی پالیسی')),
+                    subtitle: Text(
+                      _copy(
+                        'Sample policy · review pending',
+                        'نمونہ پالیسی · جائزہ زیر التوا',
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go(LLRoutePaths.mobileScreen('G-18')),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: LLSpacing.cardGap),
+            _profileSectionHeading(_copy('Your data', 'آپ کا ڈیٹا')),
+            if (exportPending)
+              _settingsPendingBanner(
+                _copy(
+                  'Export request saved locally. No export file or link '
+                      'exists.',
+                  'ایکسپورٹ درخواست مقامی طور پر محفوظ۔ کوئی فائل یا لنک '
+                      'نہیں بنا۔',
+                ),
+              ),
+            if (deletionPending)
+              _settingsPendingBanner(
+                _copy(
+                  'Deletion remains a local Demo flag; no account data was '
+                      'deleted.',
+                  'حذف صرف مقامی ڈیمو نشان ہے؛ اکاؤنٹ ڈیٹا حذف نہیں ہوا۔',
+                ),
+              ),
+            LLButton(
+              label: _copy(
+                'Request data export · Demo',
+                'ڈیٹا ایکسپورٹ کی درخواست · ڈیمو',
+              ),
+              icon: Icons.download_outlined,
+              variant: LLButtonVariant.outline,
+              onPressed: _requestDemoExport,
+            ),
+            const SizedBox(height: LLSpacing.unit),
+            OutlinedButton.icon(
+              onPressed: () => context.go(LLRoutePaths.mobileScreen('G-14')),
+              icon: const Icon(Icons.delete_outline),
+              label: Text(
+                _copy('Review account deletion', 'اکاؤنٹ حذف کرنے کی تفصیل'),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Widget _helpCentreScreen() {
     final topics = <(String, String, IconData)>[

@@ -55,6 +55,8 @@ class DemoStore extends ChangeNotifier {
     'systemMessagesEnabled': true,
     'exportRequestedDemo': false,
     'deletionRequestedDemo': false,
+    'smsConsent': false,
+    'analyticsConsent': false,
     'bloodGroupChangeRequestedDemo': false,
     'phoneChangeRequestedDemo': false,
     'notificationsEnabled': false,
