@@ -2728,51 +2728,46 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: LLSpacing.unit),
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _birthMonth,
-                          decoration: InputDecoration(
-                            labelText: _copy('Month', 'مہینہ'),
-                          ),
-                          items: [
-                            for (var month = 1; month <= 12; month++)
-                              DropdownMenuItem(
-                                value: month.toString().padLeft(2, '0'),
-                                child: Text(_monthLabel(month)),
-                              ),
-                          ],
-                          onChanged: (value) => setState(() {
-                            if (value != null) _birthMonth = value;
-                          }),
+                      DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        initialValue: _birthMonth,
+                        decoration: InputDecoration(
+                          labelText: _copy('Month', 'مہینہ'),
                         ),
-                      ),
-                      const SizedBox(width: LLSpacing.unit * 2),
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('profileBirthYear'),
-                          keyboardType: TextInputType.number,
-                          textDirection: TextDirection.ltr,
-                          decoration: InputDecoration(
-                            labelText: _copy('Year', 'سال'),
-                            helperText: _copy(
-                              'Private to you',
-                              'صرف آپ کے لیے',
+                        items: [
+                          for (var month = 1; month <= 12; month++)
+                            DropdownMenuItem(
+                              value: month.toString().padLeft(2, '0'),
+                              child: Text(_monthLabel(month)),
                             ),
-                            errorText: _profileYearInvalid
-                                ? _copy(
-                                    'Enter a valid year.',
-                                    'درست سال درج کریں۔',
-                                  )
-                                : null,
-                          ),
-                          controller: _profileBirthYearController,
-                          onChanged: (value) => setState(() {
-                            _birthYear = value;
-                            _profileYearInvalid = false;
-                          }),
+                        ],
+                        onChanged: (value) => setState(() {
+                          if (value != null) _birthMonth = value;
+                        }),
+                      ),
+                      const SizedBox(height: LLSpacing.cardGap),
+                      TextField(
+                        key: const ValueKey('profileBirthYear'),
+                        keyboardType: TextInputType.number,
+                        textDirection: TextDirection.ltr,
+                        decoration: InputDecoration(
+                          labelText: _copy('Year', 'سال'),
+                          helperText: _copy('Private to you', 'صرف آپ کے لیے'),
+                          errorText: _profileYearInvalid
+                              ? _copy(
+                                  'Enter a valid year.',
+                                  'درست سال درج کریں۔',
+                                )
+                              : null,
                         ),
+                        controller: _profileBirthYearController,
+                        onChanged: (value) => setState(() {
+                          _birthYear = value;
+                          _profileYearInvalid = false;
+                        }),
                       ),
                     ],
                   ),
@@ -2811,16 +2806,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           ),
                       ],
                     ),
-                    LLListTile(
+                    _profileActionRow(
+                      icon: Icons.lock_outline,
                       title: _copy('Blood group', 'بلڈ گروپ'),
                       subtitle: '$bloodGroup · $bloodGroupStatus',
-                      leading: const Icon(Icons.lock_outline),
-                      trailing: TextButton(
-                        onPressed: _showBloodGroupRequest,
-                        child: Text(
-                          _copy('Request change', 'تبدیلی کی درخواست'),
-                        ),
-                      ),
+                      actionLabel: _copy('Request change', 'تبدیلی کی درخواست'),
+                      onPressed: _showBloodGroupRequest,
                     ),
                     TextField(
                       controller: _profileWeightController,
@@ -2867,20 +2858,15 @@ class _GeneralScreenState extends State<GeneralScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.phone_iphone_outlined),
-                    title: Text(_copy('Phone number', 'فون نمبر')),
-                    subtitle: Text(
-                      _copy(
-                        'Hidden in this Demo preview',
-                        'اس ڈیمو میں پوشیدہ',
-                      ),
+                  _profileActionRow(
+                    icon: Icons.phone_iphone_outlined,
+                    title: _copy('Phone number', 'فون نمبر'),
+                    subtitle: _copy(
+                      'Hidden in this Demo preview',
+                      'اس ڈیمو میں پوشیدہ',
                     ),
-                    trailing: TextButton(
-                      onPressed: _showPhoneChangeNotice,
-                      child: Text(_copy('Change', 'تبدیل کریں')),
-                    ),
+                    actionLabel: _copy('Change', 'تبدیل کریں'),
+                    onPressed: _showPhoneChangeNotice,
                   ),
                   TextField(
                     controller: _profileEmailController,
@@ -2917,7 +2903,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   'Save changes · this device only',
                   'تبدیلیاں محفوظ کریں · صرف یہ آلہ',
                 ),
-                icon: Icons.check_rounded,
                 onPressed: _profileHasChanges ? _saveEditedProfile : null,
               ),
               TextButton(
@@ -3605,6 +3590,41 @@ class _GeneralScreenState extends State<GeneralScreen> {
     );
   }
 
+  Widget _profileActionRow({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String actionLabel,
+    required VoidCallback onPressed,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: LLSpacing.unit),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(icon),
+            const SizedBox(width: LLSpacing.cardGap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(title), Text(subtitle)],
+              ),
+            ),
+          ],
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: onPressed,
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(actionLabel),
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget _guideRouteRow(IconData icon, String label, String topic) => Material(
     color: Colors.transparent,
     child: ListTile(
@@ -3617,12 +3637,15 @@ class _GeneralScreenState extends State<GeneralScreen> {
   );
 
   Widget _settingsRouteRow(IconData icon, String label, String screenId) =>
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon),
-        title: Text(label),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.go(LLRoutePaths.mobileScreen(screenId)),
+      Material(
+        color: Colors.transparent,
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(icon),
+          title: Text(label),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go(LLRoutePaths.mobileScreen(screenId)),
+        ),
       );
 
   Widget _settingsPendingBanner(String message, {Widget? action}) =>

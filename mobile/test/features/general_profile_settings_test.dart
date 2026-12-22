@@ -30,7 +30,7 @@ void main() {
     final store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
     expect(store.boolValue('approximateLocation'), isTrue);
     expect(store.boolValue('liveLocationConsent'), isFalse);
-    expect(find.textContaining('does not read GPS'), findsOneWidget);
+    expect(find.textContaining('does not access GPS'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -95,6 +95,24 @@ void main() {
       );
       await tester.enterText(nameField, 'Ayesha Malik');
       expect(find.text('Ayesha Malik'), findsOneWidget);
+      for (
+        var scroll = 0;
+        scroll < 5 && find.text('Request change').evaluate().isEmpty;
+        scroll++
+      ) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -480));
+        await pumpBounded(tester);
+      }
+      for (
+        var scroll = 0;
+        scroll < 5 && find.text('Request change').evaluate().isEmpty;
+        scroll++
+      ) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -480));
+        await pumpBounded(tester);
+      }
+      await tester.ensureVisible(find.text('Request change'));
+      await pumpBounded(tester);
       await tester.tap(find.text('Request change'));
       await pumpBounded(tester);
       expect(find.text('Request a blood-group change?'), findsOneWidget);
@@ -144,15 +162,33 @@ void main() {
       );
       await pumpBounded(tester);
 
-      await tester.ensureVisible(find.text('Urgent requests'));
-      await tester.tap(find.text('Urgent requests'));
+      final urgentAlertsSwitch = find.byType(SwitchListTile).first;
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, -420),
+      );
+      await pumpBounded(tester);
+      await tester.ensureVisible(urgentAlertsSwitch);
+      await tester.tap(urgentAlertsSwitch);
       await pumpBounded(tester);
       final store = DemoStoreScope.of(
         tester.element(find.byType(GeneralScreen)),
       );
       expect(store.boolValue('urgentAlertsEnabled', fallback: true), isFalse);
 
+      for (
+        var scroll = 0;
+        scroll < 8 && find.text('Request a data export').evaluate().isEmpty;
+        scroll++
+      ) {
+        await tester.drag(
+          find.byType(CustomScrollView).first,
+          const Offset(0, -420),
+        );
+        await pumpBounded(tester);
+      }
       await tester.ensureVisible(find.text('Request a data export'));
+      await pumpBounded(tester);
       await tester.tap(find.text('Request a data export'));
       await pumpBounded(tester);
       expect(store.boolValue('exportRequestedDemo'), isTrue);
