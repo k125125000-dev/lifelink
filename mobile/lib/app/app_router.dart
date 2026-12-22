@@ -99,6 +99,7 @@ GoRouter createLifeLinkRouter({
         return GeneralScreen(
           screenId: screenId,
           state: screenState,
+          topic: state.uri.queryParameters['topic'] ?? 'don',
           onLocaleChanged: onLocaleChanged,
           onThemeChanged: onThemeChanged,
           themeMode: themeMode,

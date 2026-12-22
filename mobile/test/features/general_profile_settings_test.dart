@@ -191,6 +191,23 @@ void main() {
     }
   });
 
+  for (final topic in ['don', 'elig', 'disc', 'terms', 'privacy']) {
+    testWidgets('G-18 renders the $topic guide from local content', (
+      tester,
+    ) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LifeLinkApp(initialLocation: '/screen/G-18?topic=$topic'),
+      );
+      await pumpBounded(tester);
+      expect(find.byType(GeneralScreen), findsOneWidget);
+      expect(find.byType(Text), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final state in [
     'conflict',
     'bloodGroupPending',

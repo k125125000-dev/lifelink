@@ -26,6 +26,7 @@ class GeneralScreen extends StatefulWidget {
     required this.onLargeSimpleChanged,
     required this.largeSimpleMode,
     this.state = 'success',
+    this.topic = 'don',
   });
 
   final String screenId;
@@ -35,6 +36,7 @@ class GeneralScreen extends StatefulWidget {
   final ValueChanged<bool> onLargeSimpleChanged;
   final bool largeSimpleMode;
   final String state;
+  final String topic;
 
   @override
   State<GeneralScreen> createState() => _GeneralScreenState();
@@ -3405,15 +3407,15 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           _copy('Do not contact', 'رابطہ نہ کریں'),
                           'D-19',
                         ),
-                        _settingsRouteRow(
+                        _guideRouteRow(
                           Icons.description_outlined,
                           _copy('Terms', 'شرائط'),
-                          'G-18',
+                          'terms',
                         ),
-                        _settingsRouteRow(
+                        _guideRouteRow(
                           Icons.policy_outlined,
                           _copy('Privacy policy', 'پرائیویسی پالیسی'),
-                          'G-18',
+                          'privacy',
                         ),
                       ],
                     ),
@@ -3473,15 +3475,15 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           _copy('Help centre', 'مدد کا مرکز'),
                           'G-17',
                         ),
-                        _settingsRouteRow(
+                        _guideRouteRow(
                           Icons.description_outlined,
                           _copy('Terms', 'شرائط'),
-                          'G-18',
+                          'terms',
                         ),
-                        _settingsRouteRow(
+                        _guideRouteRow(
                           Icons.policy_outlined,
                           _copy('Privacy policy', 'پرائیویسی پالیسی'),
-                          'G-18',
+                          'privacy',
                         ),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -3602,6 +3604,17 @@ class _GeneralScreenState extends State<GeneralScreen> {
       onChanged: (value) => store.setValue(keyName, value),
     );
   }
+
+  Widget _guideRouteRow(IconData icon, String label, String topic) => Material(
+    color: Colors.transparent,
+    child: ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(label),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _openGuide(topic),
+    ),
+  );
 
   Widget _settingsRouteRow(IconData icon, String label, String screenId) =>
       ListTile(
@@ -3736,6 +3749,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
     final store = DemoStoreScope.of(context)
       ..setValue('deletionRequestedDemo', true);
     await store.flush();
+  }
+
+  void _openGuide(String topic) {
+    final path = LLRoutePaths.mobileScreen('G-18');
+    context.go('$path?topic=${Uri.encodeQueryComponent(topic)}');
   }
 
   Widget _languageThemeScreen() {
@@ -4272,23 +4290,23 @@ class _GeneralScreenState extends State<GeneralScreen> {
               LLGlassCard(
                 child: Column(
                   children: [
-                    _settingsRouteRow(
+                    _guideRouteRow(
                       Icons.volunteer_activism_outlined,
                       _copy('Donation guide', 'عطیہ دینے کی رہنمائی'),
-                      'G-18',
+                      'don',
                     ),
-                    _settingsRouteRow(
+                    _guideRouteRow(
                       Icons.fact_check_outlined,
                       _copy(
                         'Eligibility and centre screening',
                         'اہلیت اور مرکز کی جانچ',
                       ),
-                      'G-18',
+                      'elig',
                     ),
-                    _settingsRouteRow(
+                    _guideRouteRow(
                       Icons.policy_outlined,
                       _copy('Terms and privacy', 'شرائط اور رازداری'),
-                      'G-18',
+                      'privacy',
                     ),
                   ],
                 ),
@@ -4325,87 +4343,238 @@ class _GeneralScreenState extends State<GeneralScreen> {
     );
   }
 
-  Widget _guideDetailScreen() => Scaffold(
-    appBar: LLAppBar(
-      title: _title,
-      leading: IconButton(
-        tooltip: _copy('Back', 'واپس'),
-        onPressed: () => context.go(LLRoutePaths.mobileScreen('G-17')),
-        icon: const Icon(Icons.arrow_back),
-      ),
-    ),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(LLSpacing.screen),
-        children: [
-          _demoNotice(),
-          const SizedBox(height: 18),
-          _heroMark(
-            Icons.menu_book_outlined,
-            _copy('How LifeLink coordinates', 'LifeLink کیسے تعاون کرتا ہے'),
-            size: 160,
-          ),
-          const SizedBox(height: 14),
-          _guideStep(
-            '1',
+  Widget _guideDetailScreen() {
+    final guides = <String, (String, String, List<(String, String, String, String)>)>{
+      'don': (
+        _copy('Donation guide', 'عطیہ گائیڈ'),
+        _copy(
+          'A general orientation; follow your blood bank’s instructions.',
+          'عمومی رہنمائی؛ اپنے بلڈ بینک کی ہدایات پر عمل کریں۔',
+        ),
+        [
+          (
+            _copy('Before you go', 'جانے سے پہلے'),
             _copy(
-              'Share the request details.',
-              'درخواست کی تفصیلات فراہم کریں۔',
+              'Confirm the request and participating centre details with the blood bank.',
+              'درخواست اور شریک مرکز کی تفصیلات بلڈ بینک سے تصدیق کریں۔',
             ),
-          ),
-          _guideStep(
-            '2',
             _copy(
-              'LifeLink coordinates with participating centres and alerts.',
-              'LifeLink شریک مراکز کے ساتھ رابطہ کرتا اور الرٹس بھیجتا ہے۔',
+              'Bring any identification the centre requests and ask about its process.',
+              'مرکز کی مطلوبہ شناخت ساتھ لائیں اور طریقۂ کار پوچھیں۔',
             ),
+            _copy('مواد طبی جائزے کا منتظر ہے۔', 'مواد طبی جائزے کا منتظر ہے۔'),
           ),
-          _guideStep(
-            '3',
+          (
+            _copy('At the centre', 'مرکز پر'),
             _copy(
-              'A donor chooses whether to respond.',
-              'عطیہ دہندہ خود فیصلہ کرتا ہے کہ جواب دینا ہے یا نہیں۔',
+              'Centre staff will explain the process and complete screening.',
+              'مرکز کا عملہ طریقہ سمجھائے گا اور اسکریننگ کرے گا۔',
             ),
-          ),
-          _guideStep(
-            '4',
             _copy(
-              'Final screening takes place at the '
-                  'centre.',
-              'حتمی اسکریننگ مرکز پر ہوتی ہے۔',
+              'Answer screening questions honestly; staff decide whether donation can proceed.',
+              'اسکریننگ سوالات کے سچے جواب دیں؛ عطیہ آگے بڑھانے کا فیصلہ عملہ کرے گا۔',
             ),
+            _copy('حتمی فیصلہ مرکز کرتا ہے۔', 'حتمی فیصلہ مرکز کرتا ہے۔'),
           ),
-          const SizedBox(height: 12),
-          LLBanner(
-            message: _copy(
-              'LifeLink does not determine medical fitness.',
-              'LifeLink طبی اہلیت کا فیصلہ نہیں کرتا۔',
+          (
+            _copy('After donation', 'عطیے کے بعد'),
+            _copy(
+              'Follow the after-care instructions provided by qualified staff.',
+              'اہل عملے کی دی گئی بعد از عطیہ ہدایات پر عمل کریں۔',
             ),
-            kind: LLBannerKind.info,
-          ),
-          const SizedBox(height: 16),
-          _continueButton(
-            label: _copy('Back to help', 'مدد پر واپس'),
-            onPressed: () => context.go(LLRoutePaths.mobileScreen('G-17')),
+            _copy(
+              'Contact your blood bank or clinician if you have concerns.',
+              'فکر ہو تو بلڈ بینک یا معالج سے رابطہ کریں۔',
+            ),
+            _copy(
+              'اپنے مرکز کی ہدایات پر عمل کریں۔',
+              'اپنے مرکز کی ہدایات پر عمل کریں۔',
+            ),
           ),
         ],
       ),
-    ),
-  );
-
-  Widget _guideStep(String number, String text) => LLCard(
-    child: Row(
-      children: [
-        CircleAvatar(
-          backgroundColor: LLColors.pearlMist,
-          foregroundColor: LLColors.deepCrimson,
-          child: Text(number),
+      'elig': (
+        _copy('Eligibility guide', 'اہلیت گائیڈ'),
+        _copy(
+          'App information is not a medical decision or a promise of eligibility.',
+          'ایپ کی معلومات طبی فیصلہ یا اہلیت کی ضمانت نہیں۔',
         ),
-        const SizedBox(width: 12),
-        Expanded(child: Text(text)),
-      ],
-    ),
-  );
+        [
+          (
+            _copy('Before you check', 'چیک سے پہلے'),
+            _copy(
+              'Requirements can differ by blood bank and may change.',
+              'ضروریات بلڈ بینک کے مطابق مختلف اور تبدیل ہو سکتی ہیں۔',
+            ),
+            _copy(
+              'Ask the participating centre for current requirements.',
+              'موجودہ تقاضے شریک مرکز سے پوچھیں۔',
+            ),
+            _copy('حتمی رہنمائی مرکز دے گا۔', 'حتمی رہنمائی مرکز دے گا۔'),
+          ),
+          (
+            _copy('What the app checks', 'ایپ کیا دیکھتی ہے'),
+            _copy(
+              'Demo may show sample information only; it does not verify your health.',
+              'ڈیمو صرف نمونہ معلومات دکھا سکتا ہے؛ صحت کی تصدیق نہیں کرتا۔',
+            ),
+            _copy(
+              'Do not rely on a sample result to decide whether to donate.',
+              'عطیہ کرنے کا فیصلہ نمونہ نتیجے پر نہ کریں۔',
+            ),
+            _copy('نمونہ نتیجہ طبی مشورہ نہیں۔', 'نمونہ نتیجہ طبی مشورہ نہیں۔'),
+          ),
+          (
+            _copy('What the centre confirms', 'مرکز کیا تصدیق کرتا ہے'),
+            _copy(
+              'Qualified centre staff conduct final screening.',
+              'مرکز کا اہل عملہ حتمی اسکریننگ کرتا ہے۔',
+            ),
+            _copy(
+              'Follow their advice and ask them about any concerns.',
+              'ان کے مشورے پر عمل کریں اور خدشات پوچھیں۔',
+            ),
+            _copy('مرکز کا فیصلہ حتمی ہے۔', 'مرکز کا فیصلہ حتمی ہے۔'),
+          ),
+        ],
+      ),
+      'disc': (
+        _copy('Medical disclaimer', 'طبی دستبرداری'),
+        _copy(
+          'LifeLink coordinates donors and blood banks. It does not give medical advice.',
+          'LifeLink عطیہ دہندگان اور بلڈ بینکوں کو جوڑتا ہے۔ یہ طبی مشورہ نہیں دیتا۔',
+        ),
+        [
+          (
+            _copy('What LifeLink does', 'LifeLink کیا کرتا ہے'),
+            _copy(
+              'It can share requests and help coordinate with participating centres.',
+              'یہ درخواستیں بانٹتا اور شریک مراکز سے رابطہ میں مدد کرتا ہے۔',
+            ),
+            _copy(
+              'Demo content is illustrative and may not be current.',
+              'ڈیمو مواد صرف مثال ہے اور تازہ نہ بھی ہو۔',
+            ),
+            _copy('معلومات نمونہ ہیں۔', 'معلومات نمونہ ہیں۔'),
+          ),
+          (
+            _copy('What it does not do', 'LifeLink کیا نہیں کرتا'),
+            _copy(
+              'It does not diagnose, assess fitness, or replace a clinician or blood bank.',
+              'یہ تشخیص یا اہلیت کا فیصلہ نہیں کرتا اور معالج یا بلڈ بینک کا متبادل نہیں۔',
+            ),
+            _copy(
+              'Seek qualified medical help for health questions or urgent care.',
+              'صحت یا فوری نگہداشت کے لیے اہل طبی مدد لیں۔',
+            ),
+            _copy('طبی فیصلہ اہل عملہ کرتا ہے۔', 'طبی فیصلہ اہل عملہ کرتا ہے۔'),
+          ),
+        ],
+      ),
+      'terms': (
+        _copy('Terms', 'شرائط'),
+        _copy(
+          'Sample terms summary — legal review is pending.',
+          'شرائط کا نمونہ خلاصہ — قانونی جائزہ باقی ہے۔',
+        ),
+        [
+          (
+            _copy('Demo use', 'ڈیمو کا استعمال'),
+            _copy(
+              'This demonstration uses sample content and does not submit real requests.',
+              'یہ ڈیمو نمونہ مواد استعمال کرتا ہے اور حقیقی درخواست نہیں بھیجتا۔',
+            ),
+            _copy(
+              'Do not use it for urgent medical needs.',
+              'فوری طبی ضرورت کے لیے استعمال نہ کریں۔',
+            ),
+            _copy('قانونی جائزہ باقی ہے۔', 'قانونی جائزہ باقی ہے۔'),
+          ),
+        ],
+      ),
+      'privacy': (
+        _copy('Privacy policy', 'رازداری پالیسی'),
+        _copy(
+          'Sample privacy summary — review and partner configuration are pending.',
+          'رازداری کا نمونہ خلاصہ — جائزہ اور پارٹنر ترتیب باقی ہے۔',
+        ),
+        [
+          (
+            _copy('Demo data', 'ڈیمو ڈیٹا'),
+            _copy(
+              'Demo preferences are stored on this phone. Demo does not read GPS or send SMS or analytics.',
+              'ڈیمو ترجیحات اسی فون پر محفوظ ہیں۔ ڈیمو GPS نہیں پڑھتا اور SMS یا تجزیاتی ڈیٹا نہیں بھیجتا۔',
+            ),
+            _copy(
+              'Do not enter sensitive real-world information into the demonstration.',
+              'ڈیمو میں حساس حقیقی معلومات درج نہ کریں۔',
+            ),
+            _copy('تفصیلات جائزے کے منتظر ہیں۔', 'تفصیلات جائزے کے منتظر ہیں۔'),
+          ),
+        ],
+      ),
+    };
+    final guide = guides[widget.topic] ?? guides['don']!;
+    final chapters = guide.$3;
+    return Scaffold(
+      appBar: LLAppBar(
+        title: guide.$1,
+        leading: IconButton(
+          tooltip: _copy('Back', 'واپس'),
+          onPressed: () => context.go(LLRoutePaths.mobileScreen('G-17')),
+          icon: const Icon(Icons.arrow_back),
+        ),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(LLSpacing.screen),
+          children: [
+            _demoNotice(),
+            const SizedBox(height: 12),
+            LLBanner(message: guide.$2, kind: LLBannerKind.info),
+            const SizedBox(height: 12),
+            for (var i = 0; i < chapters.length; i++)
+              Card(
+                child: ExpansionTile(
+                  leading: CircleAvatar(child: Text('${i + 1}')),
+                  title: Text(chapters[i].$1),
+                  childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    0,
+                    16,
+                    16,
+                  ),
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(chapters[i].$2),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(chapters[i].$3),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        chapters[i].$4,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            _continueButton(
+              label: _copy('Back to help', 'مدد پر واپس'),
+              onPressed: () => context.go(LLRoutePaths.mobileScreen('G-17')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _reportProblemScreen() => Scaffold(
     appBar: LLAppBar(title: _title),
