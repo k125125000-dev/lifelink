@@ -4658,6 +4658,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 ? null
                 : _submitDemoReport,
           ),
+          if (_reportSubmitted) ...[
+            const SizedBox(height: 8),
+            _continueButton(
+              label: _copy('View my reports', 'میری رپورٹس دیکھیں'),
+              onPressed: () => context.go(LLRoutePaths.mobileScreen('G-20')),
+            ),
+          ],
         ],
       ),
     ),

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/features/general/general_screen.dart';
@@ -34,7 +33,7 @@ void main() {
       'Sample issue details',
     );
 
-    GoRouter.of(tester.element(find.byType(GeneralScreen))).go('/screen/G-20');
+    await tester.tap(find.text('View my reports'));
     await pumpBounded(tester);
     expect(find.textContaining('Sample report · bug'), findsOneWidget);
     expect(find.textContaining('Saved locally in Demo'), findsOneWidget);
