@@ -50,6 +50,13 @@ class DemoStore extends ChangeNotifier {
     'emergencyOverride': false,
     'dailyAlertCap': 3,
     'doNotContact': false,
+    'urgentAlertsEnabled': true,
+    'remindersEnabled': true,
+    'systemMessagesEnabled': true,
+    'exportRequestedDemo': false,
+    'deletionRequestedDemo': false,
+    'bloodGroupChangeRequestedDemo': false,
+    'phoneChangeRequestedDemo': false,
     'notificationsEnabled': false,
     'networkOnline': null,
     'inbox': [

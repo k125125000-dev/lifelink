@@ -1,0 +1,181 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelink_mobile/app.dart';
+import 'package:lifelink_mobile/data/demo_store.dart';
+import 'package:lifelink_mobile/features/general/general_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test_pump.dart';
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets(
+    'G-13 edits and persists a local profile without changing blood group',
+    (tester) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const LifeLinkApp(initialLocation: '/screen/G-13'),
+      );
+      await pumpBounded(tester);
+
+      final nameField = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == 'Full name',
+      );
+      await tester.enterText(nameField, 'Ayesha Malik');
+      expect(find.text('Ayesha Malik'), findsOneWidget);
+      await tester.tap(find.text('Request change'));
+      await pumpBounded(tester);
+      expect(find.text('Request a blood-group change?'), findsOneWidget);
+      await tester.tap(find.text('Save local request'));
+      await pumpBounded(tester);
+
+      await tester.tap(find.text('Save changes · this device only'));
+      await pumpBounded(tester);
+      final store = DemoStoreScope.of(
+        tester.element(find.byType(GeneralScreen)),
+      );
+      await store.flush();
+      final profile = store.mapValue('profile');
+      expect(profile['name'], 'Ayesha Malik');
+      expect(profile['bloodGroup'], 'A+');
+      expect(store.boolValue('bloodGroupChangeRequestedDemo'), isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('G-13 requester view hides donor-only health fields', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const LifeLinkApp(initialLocation: '/screen/G-13?state=requester'),
+    );
+    await pumpBounded(tester);
+    expect(
+      find.text('Requester profile view. Donor-only details are hidden.'),
+      findsOneWidget,
+    );
+    expect(find.text('Weight · kg'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'G-14 alert preferences persist locally and export stays Demo-only',
+    (tester) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const LifeLinkApp(initialLocation: '/screen/G-14'),
+      );
+      await pumpBounded(tester);
+
+      await tester.ensureVisible(find.text('Urgent requests'));
+      await tester.tap(find.text('Urgent requests'));
+      await pumpBounded(tester);
+      final store = DemoStoreScope.of(
+        tester.element(find.byType(GeneralScreen)),
+      );
+      expect(store.boolValue('urgentAlertsEnabled', fallback: true), isFalse);
+
+      await tester.ensureVisible(find.text('Request a data export'));
+      await tester.tap(find.text('Request a data export'));
+      await pumpBounded(tester);
+      expect(store.boolValue('exportRequestedDemo'), isTrue);
+      expect(
+        find.textContaining('No export file or link was generated.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('G-13 and G-14 honor Urdu RTL, dark mode and 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    for (final screenId in ['G-13', 'G-14']) {
+      await tester.pumpWidget(
+        LifeLinkApp(initialLocation: '/screen/$screenId'),
+      );
+      await pumpBounded(tester);
+      expect(
+        Directionality.of(tester.element(find.byType(GeneralScreen))),
+        TextDirection.rtl,
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  for (final state in [
+    'conflict',
+    'bloodGroupPending',
+    'phonePending',
+    'requester',
+  ]) {
+    testWidgets('G-13 renders $state variant', (tester) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LifeLinkApp(initialLocation: '/screen/G-13?state=$state'),
+      );
+      await pumpBounded(tester);
+      expect(find.byType(GeneralScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final state in [
+    'permissionDenied',
+    'availabilityOff',
+    'exportPending',
+    'deletionPending',
+  ]) {
+    testWidgets('G-14 renders $state variant', (tester) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LifeLinkApp(initialLocation: '/screen/G-14?state=$state'),
+      );
+      await pumpBounded(tester);
+      expect(find.byType(GeneralScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final screenId in ['G-13', 'G-14']) {
+    for (final state in ['loading', 'empty', 'error', 'offline', 'success']) {
+      testWidgets('$screenId renders $state state', (tester) async {
+        disableMotionForTest();
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          LifeLinkApp(initialLocation: '/screen/$screenId?state=$state'),
+        );
+        await pumpBounded(tester);
+        expect(find.byType(GeneralScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+}
