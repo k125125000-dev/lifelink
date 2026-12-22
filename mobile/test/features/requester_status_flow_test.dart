@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
+import 'package:lifelink_mobile/features/requester/need_blood_screen.dart';
 import 'package:lifelink_mobile/features/requester/request_review_screen.dart';
 import 'package:lifelink_mobile/features/requester/request_status_timeline_screen.dart';
 import 'package:lifelink_mobile/features/requester/verification_wait_screen.dart';
@@ -55,6 +56,86 @@ void main() {
         : find.byType(RequestStatusTimelineScreen);
     return DemoStoreScope.of(tester.element(screen));
   }
+
+  testWidgets('deep link to a closed request stays terminal in Urdu at 200%', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const LifeLinkApp(initialLocation: '/screen/R-07?state=closed'),
+    );
+    await pumpBounded(tester);
+
+    expect(find.byType(RequestStatusTimelineScreen), findsOneWidget);
+    expect(find.text('بند'), findsWidgets);
+    expect(find.text('مکمل'), findsNothing);
+    expect(find.text('اگلی نمونہ تازہ کاری دکھائیں'), findsNothing);
+    expect(find.text('درخواست منسوخ کریں'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pre-verification edit returns to the saved request form', (
+    tester,
+  ) async {
+    final draft = sampleDraft();
+    await prepare(tester, route: '/screen/R-05', draft: draft);
+    await tester.ensureVisible(find.text('Edit'));
+    await pumpBounded(tester);
+    await tester.tap(find.text('Edit'));
+    await pumpBounded(tester);
+
+    expect(find.byType(NeedBloodScreen), findsOneWidget);
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(NeedBloodScreen)),
+    );
+    expect(store.mapValue('requestDraft')['bloodGroup'], 'A+');
+    expect(store.mapValue('requestDraft')['hospital'], 'Sample Hospital 1');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('possible duplicate requires explicit confirmation', (
+    tester,
+  ) async {
+    final draft = sampleDraft();
+    final recent = {
+      ...sampleDraft(),
+      'idempotencyKey': 'recent-other-request',
+      'state': 'waiting',
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+    };
+    final store = await prepare(
+      tester,
+      route: '/screen/R-05',
+      draft: draft,
+      request: recent,
+    );
+
+    await tester.tap(find.text('Send request'));
+    await pumpBounded(tester);
+    expect(find.textContaining('similar sample request'), findsOneWidget);
+    expect(find.byType(VerificationWaitScreen), findsNothing);
+    final confirmAction = find.text('Send anyway');
+    await tester.scrollUntilVisible(
+      confirmAction,
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpBounded(tester);
+    await tester.tap(confirmAction);
+    await pumpBounded(tester);
+    expect(find.byType(VerificationWaitScreen), findsOneWidget);
+    expect(store.listValue('requests'), hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('R-05 sends locally and opens R-06 with the saved request', (
     tester,

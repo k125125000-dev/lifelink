@@ -177,6 +177,11 @@ class _RequestStatusTimelineScreenState
                 message: l10n.text('verificationRejected'),
                 kind: LLBannerKind.error,
               )
+            else if (activeState == 'closed' || activeState == 'expired')
+              LLBanner(
+                message: l10n.text('activityRequestClosed'),
+                kind: LLBannerKind.error,
+              )
             else
               LLBanner(
                 message: l10n.text('statusFulfilled'),
@@ -380,6 +385,8 @@ class _RequestStatusTimelineScreenState
     'arrived' => l10n.text('statusArrived'),
     'fulfilled' => l10n.text('statusFulfilled'),
     'cancelled' => l10n.text('statusCancelled'),
+    'closed' || 'expired' => l10n.text('activityRequestClosed'),
+    'rejected' => l10n.text('verificationRejected'),
     _ => l10n.text('statusSubmitted'),
   };
 
