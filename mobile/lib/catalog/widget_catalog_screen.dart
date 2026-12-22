@@ -370,6 +370,43 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
           ),
           _section(
             context,
+            'LLPushNotificationCard · local preview variants',
+            const Column(
+              children: [
+                LLPushNotificationCard(
+                  kind: LLPushCardKind.urgentRequest,
+                  categoryLabel: 'Urgent request · sample',
+                  title: 'A nearby request may match your blood group',
+                  body: 'Review the sample details before choosing to respond.',
+                  timestamp: '2m',
+                  unread: true,
+                ),
+                LLPushNotificationCard(
+                  kind: LLPushCardKind.responseAccepted,
+                  categoryLabel: 'Response update · sample',
+                  title: 'Your response was recorded',
+                  body: 'The blood bank confirms the next steps.',
+                  timestamp: '10m',
+                ),
+                LLPushNotificationCard(
+                  kind: LLPushCardKind.centreUpdate,
+                  categoryLabel: 'Centre update · sample',
+                  title: 'Centre details changed',
+                  body: 'Check the participating centre before travelling.',
+                  timestamp: '1h',
+                ),
+                LLPushNotificationCard(
+                  kind: LLPushCardKind.safetyNotice,
+                  categoryLabel: 'Safety notice · sample',
+                  title: 'Keep your contact details private',
+                  body: 'LifeLink does not reveal a donor’s phone number.',
+                  timestamp: '1d',
+                ),
+              ],
+            ),
+          ),
+          _section(
+            context,
             'LLSwitchTile · LLConsentTile · LLSegmented',
             Column(
               children: [

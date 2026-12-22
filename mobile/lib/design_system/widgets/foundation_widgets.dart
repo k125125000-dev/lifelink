@@ -1,5 +1,5 @@
 import 'dart:math' show max;
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' show FontFeature, ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -909,6 +909,178 @@ class _RoutePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+enum LLPushCardKind {
+  urgentRequest,
+  responseAccepted,
+  centreUpdate,
+  safetyNotice,
+}
+
+/// Rich, in-app preview of the compact push notification payload.
+/// It is presentation-only; no push delivery is triggered by this widget.
+class LLPushNotificationCard extends StatelessWidget {
+  const LLPushNotificationCard({
+    super.key,
+    required this.kind,
+    required this.categoryLabel,
+    required this.title,
+    required this.body,
+    required this.timestamp,
+    this.unread = false,
+    this.onTap,
+  });
+
+  final LLPushCardKind kind;
+  final String categoryLabel;
+  final String title;
+  final String body;
+  final String timestamp;
+  final bool unread;
+  final VoidCallback? onTap;
+
+  IconData get _icon => switch (kind) {
+    LLPushCardKind.urgentRequest => Icons.water_drop_outlined,
+    LLPushCardKind.responseAccepted => Icons.check_circle_outline,
+    LLPushCardKind.centreUpdate => Icons.local_hospital_outlined,
+    LLPushCardKind.safetyNotice => Icons.shield_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [
+                LLColors.pureWhite,
+                LLColors.redTint50.withValues(alpha: .16),
+              ],
+            ),
+            border: BorderDirectional(
+              start: BorderSide(
+                color: unread ? LLColors.lifeRed : LLColors.redTint50,
+                width: unread ? 4 : 2,
+              ),
+            ),
+            borderRadius: BorderRadius.circular(LLRadii.card),
+            boxShadow: const [
+              BoxShadow(
+                color: LLColors.redGlowShadow,
+                blurRadius: 18,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      LLColors.redTint50,
+                      LLColors.lifeRed,
+                      LLColors.deepCrimson,
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: LLColors.redGlowShadow,
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Icon(_icon, color: LLColors.pureWhite, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'LifeLink · Demo',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: LLColors.deepCrimson,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          timestamp,
+                          maxLines: 1,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: LLColors.deepCrimson,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Icon(_icon, size: 15, color: LLColors.lifeRed),
+                        Text(
+                          categoryLabel,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: LLColors.deepCrimson,
+                          ),
+                        ),
+                        if (unread)
+                          const Icon(
+                            Icons.circle,
+                            size: 8,
+                            color: LLColors.lifeRed,
+                            semanticLabel: 'Unread',
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: unread ? FontWeight.w800 : FontWeight.w600,
+                        color: LLColors.deepShadow,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      body,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: LLColors.deepShadow,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class LLNotificationTile extends StatelessWidget {
