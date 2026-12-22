@@ -34,6 +34,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('G-17 searches offline sample FAQs without medical advice', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-17'));
+    await pumpBounded(tester);
+    final search = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField && widget.decoration?.labelText == 'Search help',
+    );
+    await tester.enterText(search, 'location');
+    await pumpBounded(tester);
+    expect(find.text('Does Demo use my location?'), findsOneWidget);
+    await tester.tap(find.text('Does Demo use my location?'));
+    await pumpBounded(tester);
+    expect(find.textContaining('No GPS is read in Demo.'), findsOneWidget);
+    expect(find.textContaining('No verified emergency number'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('G-15 previews and persists language and theme selections', (
     tester,
   ) async {
@@ -156,7 +178,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    for (final screenId in ['G-13', 'G-14', 'G-15', 'G-16']) {
+    for (final screenId in ['G-13', 'G-14', 'G-15', 'G-16', 'G-17']) {
       await tester.pumpWidget(
         LifeLinkApp(initialLocation: '/screen/$screenId'),
       );
@@ -207,7 +229,7 @@ void main() {
     });
   }
 
-  for (final screenId in ['G-13', 'G-14', 'G-15', 'G-16']) {
+  for (final screenId in ['G-13', 'G-14', 'G-15', 'G-16', 'G-17']) {
     for (final state in ['loading', 'empty', 'error', 'offline', 'success']) {
       testWidgets('$screenId renders $state state', (tester) async {
         disableMotionForTest();

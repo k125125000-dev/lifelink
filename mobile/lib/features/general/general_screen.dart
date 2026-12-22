@@ -4143,65 +4143,159 @@ class _GeneralScreenState extends State<GeneralScreen> {
   }
 
   Widget _helpCentreScreen() {
-    final topics = <(String, String, IconData)>[
+    final faqs = <(String, String, String, String)>[
       (
-        'Frequently asked questions',
-        'اکثر پوچھے گئے سوالات',
-        Icons.quiz_outlined,
+        'Where are my Demo preferences saved?',
+        'ڈیمو ترجیحات کہاں محفوظ ہوتی ہیں؟',
+        'Preferences stay on this device in the Demo. They are not sent to a service.',
+        'ڈیمو ترجیحات اسی آلے پر رہتی ہیں۔ وہ کسی سروس کو نہیں بھیجی جاتیں۔',
       ),
-      ('Donation guide', 'عطیہ دینے کی رہنمائی', Icons.menu_book_outlined),
-      ('Eligibility guide', 'اہلیت کی رہنمائی', Icons.fact_check_outlined),
+      (
+        'Does LifeLink decide if I can donate?',
+        'کیا LifeLink فیصلہ کرتا ہے کہ میں عطیہ دے سکتا ہوں؟',
+        'No. The blood bank performs final screening. This app does not decide medical fitness.',
+        'نہیں۔ بلڈ بینک حتمی جانچ کرتا ہے۔ ایپ طبی اہلیت کا فیصلہ نہیں کرتی۔',
+      ),
+      (
+        'Does Demo use my location?',
+        'کیا ڈیمو میرا مقام استعمال کرتا ہے؟',
+        'No GPS is read in Demo. Location choices are separate and default off.',
+        'ڈیمو میں GPS نہیں پڑھا جاتا۔ مقام کے الگ اختیارات ابتدا میں بند ہیں۔',
+      ),
+      (
+        'How can I pause donor requests?',
+        'میں عطیہ درخواستیں کیسے روک سکتا ہوں؟',
+        'Open Availability and quiet hours and switch availability off. Demo sends no alerts.',
+        'دستیابی اور خاموش اوقات کھول کر دستیابی بند کریں۔ ڈیمو الرٹس نہیں بھیجتا۔',
+      ),
     ];
-    final filtered = topics.where((topic) {
-      final query = _helpQuery.toLowerCase();
-      return query.isEmpty ||
-          topic.$1.toLowerCase().contains(query) ||
-          topic.$2.contains(query);
-    });
+    final query = _helpQuery.trim().toLowerCase();
+    final filteredFaqs = faqs.where((faq) {
+      if (query.isEmpty) return true;
+      return [
+        faq.$1,
+        faq.$2,
+        faq.$3,
+        faq.$4,
+      ].any((text) => text.toLowerCase().contains(query));
+    }).toList();
+    final showGuides =
+        query.isEmpty ||
+        'donation guide eligibility guide terms privacy'.contains(query);
+
     return Scaffold(
-      appBar: LLAppBar(title: _title),
+      appBar: LLAppBar(
+        title: _title,
+        leading: IconButton(
+          tooltip: _copy('Back', 'واپس'),
+          onPressed: () => context.go(LLRoutePaths.mobileScreen('G-14')),
+          icon: const Icon(Icons.arrow_back),
+        ),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(LLSpacing.screen),
           children: [
             _demoNotice(),
-            const SizedBox(height: 14),
+            const SizedBox(height: LLSpacing.cardGap),
+            _heroMark(
+              Icons.lightbulb_outline,
+              _copy('Help, clearly explained', 'مدد، آسان وضاحت کے ساتھ'),
+              size: 144,
+            ),
+            const SizedBox(height: LLSpacing.cardGap),
             TextField(
               controller: _helpSearchController,
               onChanged: (value) => setState(() => _helpQuery = value),
+              textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 labelText: _copy('Search help', 'مدد تلاش کریں'),
                 prefixIcon: const Icon(Icons.search),
+                suffixIcon: _helpQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: _copy('Clear search', 'تلاش صاف کریں'),
+                        onPressed: () {
+                          _helpSearchController.clear();
+                          setState(() => _helpQuery = '');
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: LLSpacing.cardGap),
             LLBanner(
               message: _copy(
-                'Available offline · sample help content',
-                'آف لائن دستیاب · نمونہ مدد مواد',
+                'Saved sample help is available offline. It is not medical or emergency advice.',
+                'محفوظ نمونہ مدد آف لائن دستیاب ہے۔ یہ طبی یا ہنگامی مشورہ نہیں۔',
               ),
               kind: LLBannerKind.info,
             ),
-            const SizedBox(height: 12),
-            for (final topic in filtered)
-              LLListTile(
-                title: _copy(topic.$1, topic.$2),
-                leading: Icon(topic.$3),
-                onTap: () => context.go(LLRoutePaths.mobileScreen('G-18')),
-              ),
-            if (filtered.isEmpty)
+            const SizedBox(height: LLSpacing.cardGap),
+            _profileSectionHeading(
+              _copy('Frequently asked questions', 'اکثر پوچھے گئے سوالات'),
+            ),
+            if (filteredFaqs.isEmpty)
               LLEmptyState(
                 title: _copy(
                   'No matching help topics',
                   'مدد کا کوئی متعلقہ موضوع نہیں',
                 ),
                 message: _copy(
-                  'Try another search.',
-                  'کوئی اور لفظ تلاش کریں۔',
+                  'Try another search or report a problem.',
+                  'کوئی اور لفظ تلاش کریں یا مسئلے کی اطلاع دیں۔',
+                ),
+              )
+            else
+              for (final faq in filteredFaqs)
+                Card(
+                  child: ExpansionTile(
+                    leading: const Icon(Icons.help_outline),
+                    title: Text(_copy(faq.$1, faq.$2)),
+                    childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+                      LLSpacing.screen,
+                      0,
+                      LLSpacing.screen,
+                      LLSpacing.cardGap,
+                    ),
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(_copy(faq.$3, faq.$4)),
+                      ),
+                    ],
+                  ),
+                ),
+            if (showGuides) ...[
+              const SizedBox(height: LLSpacing.cardGap),
+              _profileSectionHeading(_copy('Guides', 'رہنمائیاں')),
+              LLGlassCard(
+                child: Column(
+                  children: [
+                    _settingsRouteRow(
+                      Icons.volunteer_activism_outlined,
+                      _copy('Donation guide', 'عطیہ دینے کی رہنمائی'),
+                      'G-18',
+                    ),
+                    _settingsRouteRow(
+                      Icons.fact_check_outlined,
+                      _copy(
+                        'Eligibility and centre screening',
+                        'اہلیت اور مرکز کی جانچ',
+                      ),
+                      'G-18',
+                    ),
+                    _settingsRouteRow(
+                      Icons.policy_outlined,
+                      _copy('Terms and privacy', 'شرائط اور رازداری'),
+                      'G-18',
+                    ),
+                  ],
                 ),
               ),
-            const SizedBox(height: 12),
-            LLCard(
+            ],
+            const SizedBox(height: LLSpacing.cardGap),
+            LLGlassCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -4209,22 +4303,21 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     _copy('Emergency numbers', 'ہنگامی نمبرز'),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: LLSpacing.unit),
                   Text(
                     _copy(
-                      'Sample configuration · numbers pending '
-                          'approval (OQ-09).',
-                      'نمونہ ترتیب · نمبرز کی منظوری باقی ہے (OQ-09).',
+                      'No verified emergency number is configured. Number review remains open (OQ-09).',
+                      'تصدیق شدہ ہنگامی نمبر ترتیب نہیں دیا گیا۔ نمبر کا جائزہ باقی ہے (OQ-09)۔',
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            LLListTile(
-              title: _copy('Report a problem', 'مسئلے کی اطلاع دیں'),
-              leading: const Icon(Icons.flag_outlined),
-              onTap: () => context.go(LLRoutePaths.mobileScreen('G-19')),
+            const SizedBox(height: LLSpacing.unit),
+            _settingsRouteRow(
+              Icons.flag_outlined,
+              _copy('Report a problem', 'مسئلے کی اطلاع دیں'),
+              'G-19',
             ),
           ],
         ),
