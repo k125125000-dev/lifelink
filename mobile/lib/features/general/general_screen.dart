@@ -4268,6 +4268,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
         'Open Availability and quiet hours and switch availability off. Demo sends no alerts.',
         'دستیابی اور خاموش اوقات کھول کر دستیابی بند کریں۔ ڈیمو الرٹس نہیں بھیجتا۔',
       ),
+      (
+        'Can phone settings delay alerts?',
+        'کیا فون کی ترتیبات الرٹس میں تاخیر کر سکتی ہیں؟',
+        'If Live alerts are delayed, check that LifeLink notifications are allowed and review your phone’s battery or background-activity settings. Menu names vary by device. Demo sends no alerts.',
+        'اگر لائیو الرٹس دیر سے آئیں تو دیکھیں کہ LifeLink کی اطلاعات کی اجازت ہے، اور فون کی بیٹری یا پس منظر سرگرمی کی ترتیبات دیکھیں۔ مینو کے نام ہر فون میں مختلف ہو سکتے ہیں۔ ڈیمو الرٹس نہیں بھیجتا۔',
+      ),
     ];
     final query = _helpQuery.trim().toLowerCase();
     final filteredFaqs = faqs.where((faq) {

@@ -56,6 +56,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final language in ['en', 'ur']) {
+    testWidgets('G-17 battery guidance is searchable in $language at 200%', (
+      tester,
+    ) async {
+      disableMotionForTest();
+      SharedPreferences.setMockInitialValues({
+        DemoStore.storageKey: jsonEncode({
+          'language': language,
+          'theme': 'dark',
+        }),
+      });
+      tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(
+        tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+      );
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const LifeLinkApp(initialLocation: '/screen/G-17'),
+      );
+      await pumpBounded(tester);
+
+      final searchLabel = language == 'ur' ? 'مدد تلاش کریں' : 'Search help';
+      final search = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == searchLabel,
+      );
+      await tester.enterText(search, language == 'ur' ? 'بیٹری' : 'battery');
+      await pumpBounded(tester);
+      final question = language == 'ur'
+          ? 'کیا فون کی ترتیبات الرٹس میں تاخیر کر سکتی ہیں؟'
+          : 'Can phone settings delay alerts?';
+      await tester.scrollUntilVisible(
+        find.text(question),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pumpBounded(tester);
+      expect(find.text(question), findsOneWidget);
+      await tester.tap(find.text(question));
+      await pumpBounded(tester);
+      expect(
+        find.textContaining(
+          language == 'ur'
+              ? 'مینو کے نام ہر فون میں مختلف ہو سکتے ہیں۔'
+              : 'Menu names vary by device.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('G-15 previews and persists language and theme selections', (
     tester,
   ) async {
