@@ -24,7 +24,18 @@ class DonorLibraryScreen extends StatefulWidget {
   State<DonorLibraryScreen> createState() => _DonorLibraryScreenState();
 }
 
-enum DonorLibraryState { loading, empty, error, offline, success }
+enum DonorLibraryState {
+  loading,
+  empty,
+  error,
+  offline,
+  success,
+  locationOff,
+  noCentres,
+  stockUnverified,
+  centreClosed,
+  mapsDown,
+}
 
 class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   late DonorLibraryState _state = widget.state ?? DonorLibraryState.success;
@@ -45,6 +56,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   final Set<String> _newlyUnlockedBadgeIds = <String>{};
   final Set<String> _campaignFilters = <String>{};
   String? _historyYear;
+  int _selectedCentreIndex = 0;
+  bool _filterOpenNow = false;
+  bool _filterAccepting = false;
+  bool _filterCampaignToday = false;
 
   @override
   void didChangeDependencies() {
@@ -1637,30 +1652,343 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     DemoStoreScope.of(context).setValue('doNotContact', true);
   }
 
-  Widget _centres() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        _c('Nearby centres', 'قریبی مراکز'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        _c(
-          'Centre directory and location access are not configured in this '
-              'demo.',
-          'اس ڈیمو میں مرکز ڈائریکٹری اور مقام تک رسائی ترتیب نہیں دی گئی۔',
+  static const _demoCentres = <_DemoCentre>[
+    _DemoCentre(
+      name: 'St. Mary\'s Blood Bank',
+      distance: '2.0 km',
+      accepting: true,
+      openUntil: '8:00 PM',
+      campaignToday: true,
+    ),
+    _DemoCentre(
+      name: 'Lakeside Blood Center',
+      distance: '4.6 km',
+      accepting: true,
+      openUntil: '6:00 PM',
+      campaignToday: false,
+    ),
+    _DemoCentre(
+      name: 'City Donor Center',
+      distance: '6.1 km',
+      accepting: false,
+      openUntil: '',
+      campaignToday: false,
+      nextOpen: '9:00 AM',
+    ),
+  ];
+
+  Widget _centres() {
+    if (_state == DonorLibraryState.noCentres) {
+      return Column(
+        children: [
+          const SizedBox(height: LLSpacing.screen),
+          const Icon(Icons.location_off_outlined, size: LLSpacing.heroIcon),
+          Text(
+            _c(
+              'No centres nearby right now. Try again later.',
+              'ابھی قریب کوئی مرکز نہیں۔ بعد میں دوبارہ کوشش کریں۔',
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: LLSpacing.cardGap),
+          LLButton(
+            label: _c('Try again', 'دوبارہ کوشش کریں'),
+            variant: LLButtonVariant.outline,
+            onPressed: () => setState(() => _state = DonorLibraryState.success),
+          ),
+        ],
+      );
+    }
+
+    final filtered = _demoCentres.indexed.where((entry) {
+      final centre = entry.$2;
+      if (_filterOpenNow && centre.openUntil.isEmpty) return false;
+      if (_filterAccepting && !centre.accepting) return false;
+      if (_filterCampaignToday && !centre.campaignToday) return false;
+      return true;
+    }).toList();
+    final selectedIsVisible = filtered.any(
+      (entry) => entry.$1 == _selectedCentreIndex,
+    );
+    final activeCentreIndex = selectedIsVisible
+        ? _selectedCentreIndex
+        : (filtered.isEmpty ? 0 : filtered.first.$1);
+    final activeCentre = _demoCentres[activeCentreIndex];
+    final locationOff = _state == DonorLibraryState.locationOff;
+    final unverified = _state == DonorLibraryState.stockUnverified;
+    final closed = _state == DonorLibraryState.centreClosed;
+    final mapsDown = _state == DonorLibraryState.mapsDown;
+    final stockGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          image: true,
+          label: _c(
+            'Illustrative map with three sample centre pins. Map positions and distances are not live.',
+            'تین نمونہ مراکز والا نمائشی نقشہ۔ مقامات اور فاصلے براہ راست نہیں۔',
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(LLRadii.card),
+            child: CustomPaint(
+              painter: _CentreMapPainter(
+                selectedIndex: activeCentreIndex,
+                darkMode: Theme.of(context).brightness == Brightness.dark,
+              ),
+              child: const SizedBox(height: 210),
+            ),
+          ),
         ),
-      ),
-      const SizedBox(height: 12),
-      _empty(
-        _c(
-          'No verified centre locations to show.',
-          'دکھانے کے لیے کوئی تصدیق شدہ مرکز مقام نہیں۔',
+        const SizedBox(height: LLSpacing.cardGap),
+        if (locationOff)
+          LLBanner(
+            kind: LLBannerKind.info,
+            message: _c(
+              'Location is off. Showing sample centres by district; no device location is used.',
+              'مقام بند ہے۔ ضلع کے مطابق نمونہ مراکز دکھائے گئے ہیں؛ آلے کا مقام استعمال نہیں ہوتا۔',
+            ),
+          ),
+        if (mapsDown) ...[
+          LLBanner(
+            kind: LLBannerKind.error,
+            message: _c(
+              'Directions are unavailable in this Demo preview. You can still view the sample centre details.',
+              'اس ڈیمو میں راستے دستیاب نہیں۔ نمونہ مرکز کی تفصیل دیکھی جا سکتی ہے۔',
+            ),
+          ),
+          const SizedBox(height: LLSpacing.cardGap),
+        ],
+        Text(
+          _c('Filter sample centres', 'نمونہ مراکز فلٹر کریں'),
+          style: Theme.of(context).textTheme.titleMedium,
         ),
-      ),
-    ],
+        Wrap(
+          spacing: LLSpacing.unit,
+          runSpacing: LLSpacing.unit,
+          children: [
+            _centreFilter(
+              _c('Open now', 'ابھی کھلا'),
+              _filterOpenNow,
+              (value) => setState(() => _filterOpenNow = value),
+            ),
+            _centreFilter(
+              _c('Accepting donors', 'عطیات قبول'),
+              _filterAccepting,
+              (value) => setState(() => _filterAccepting = value),
+            ),
+            _centreFilter(
+              _c('Campaign today', 'آج مہم'),
+              _filterCampaignToday,
+              (value) => setState(() => _filterCampaignToday = value),
+            ),
+          ],
+        ),
+        if (filtered.isEmpty)
+          _empty(
+            _c(
+              'No sample centres match these filters.',
+              'ان فلٹرز سے کوئی نمونہ مرکز نہیں ملا۔',
+            ),
+          )
+        else
+          for (final entry in filtered)
+            Padding(
+              padding: const EdgeInsets.only(bottom: LLSpacing.cardGap),
+              child: _centreCard(
+                entry.$1,
+                entry.$2,
+                active: entry.$1 == activeCentreIndex,
+                unverified: unverified,
+                closedOverride: closed,
+              ),
+            ),
+        LLGlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _c('Sample blood-group stock', 'نمونہ بلڈ گروپ اسٹاک'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: LLSpacing.unit),
+              Text(
+                activeCentre.name,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: LLSpacing.cardGap),
+              Wrap(
+                spacing: LLSpacing.unit,
+                runSpacing: LLSpacing.unit,
+                children: [
+                  for (var i = 0; i < stockGroups.length; i++)
+                    _stockPill(
+                      stockGroups[i],
+                      i,
+                      activeCentreIndex,
+                      unverified,
+                    ),
+                ],
+              ),
+              const SizedBox(height: LLSpacing.cardGap),
+              Text(
+                unverified
+                    ? _c(
+                        'Sample status unverified · older than 24 hours.',
+                        'نمونہ حالت کی تصدیق نہیں · 24 گھنٹے سے پرانی۔',
+                      )
+                    : _c(
+                        'Sample status only · sample update age 12 minutes.',
+                        'صرف نمونہ حالت · نمونہ اپڈیٹ کی عمر 12 منٹ۔',
+                      ),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: LLSpacing.cardGap),
+        Text(
+          _c(
+            'All names, distances, hours, campaigns, and stock shown here are illustrative sample data, not live centre information.',
+            'تمام نام، فاصلے، اوقات، مہمات اور اسٹاک نمائشی نمونہ ڈیٹا ہیں، براہ راست مرکز کی معلومات نہیں۔',
+          ),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  Widget _centreFilter(
+    String label,
+    bool selected,
+    ValueChanged<bool> onSelected,
+  ) => FilterChip(
+    label: Text(label),
+    selected: selected,
+    onSelected: onSelected,
   );
+
+  Widget _centreCard(
+    int index,
+    _DemoCentre centre, {
+    required bool active,
+    required bool unverified,
+    required bool closedOverride,
+  }) => Semantics(
+    button: true,
+    selected: active,
+    child: LLGlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  centre.name,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(centre.distance, textDirection: TextDirection.ltr),
+            ],
+          ),
+          const SizedBox(height: LLSpacing.unit),
+          Text(
+            closedOverride || centre.openUntil.isEmpty
+                ? _c('Closed · opens ', 'بند · کھلے گا ') +
+                      (centre.nextOpen.isEmpty ? '9:00 AM' : centre.nextOpen)
+                : _c('Open now until ', 'ابھی کھلا ہے تا ') + centre.openUntil,
+            textDirection: TextDirection.ltr,
+          ),
+          Text(
+            centre.accepting
+                ? _c('Accepting donors', 'عطیات قبول')
+                : _c('Not accepting today', 'آج قبول نہیں'),
+          ),
+          if (centre.campaignToday)
+            Text(_c('Campaign today · sample', 'آج مہم · نمونہ')),
+          if (unverified)
+            Text(
+              _c('Stock unverified', 'اسٹاک کی تصدیق نہیں'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          const SizedBox(height: LLSpacing.unit),
+          Wrap(
+            spacing: LLSpacing.unit,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _showCentreAction(
+                  _c(
+                    'Directions are a Demo preview only; no map was opened.',
+                    'راستہ صرف ڈیمو پیش نظارہ ہے؛ کوئی نقشہ نہیں کھولا گیا۔',
+                  ),
+                ),
+                icon: const Icon(Icons.directions_outlined),
+                label: Text(_c('Directions', 'راستہ')),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _showCentreAction(
+                  _c(
+                    'Demo only; no call was placed.',
+                    'صرف ڈیمو؛ کوئی کال نہیں کی گئی۔',
+                  ),
+                ),
+                icon: const Icon(Icons.call_outlined),
+                label: Text(_c('Call', 'کال')),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _selectedCentreIndex = index),
+                child: Text(
+                  active
+                      ? _c('Selected', 'منتخب')
+                      : _c('Show stock', 'اسٹاک دیکھیں'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _stockPill(
+    String group,
+    int groupIndex,
+    int centreIndex,
+    bool unverified,
+  ) {
+    final statusIndex = (groupIndex * 7 + centreIndex) % 5;
+    final status = unverified
+        ? _c('Unverified', 'غیر تصدیق شدہ')
+        : statusIndex < 3
+        ? _c('OK', 'ٹھیک')
+        : statusIndex < 4
+        ? _c('LOW', 'کم')
+        : _c('OUT', 'ختم');
+    final icon = unverified
+        ? Icons.help_outline
+        : statusIndex < 3
+        ? Icons.check_circle_outline
+        : statusIndex < 4
+        ? Icons.remove_circle_outline
+        : Icons.cancel_outlined;
+    return Semantics(
+      label: '$group · $status',
+      child: Chip(
+        avatar: Icon(icon, size: 16),
+        label: Text('$group  $status', textDirection: TextDirection.ltr),
+      ),
+    );
+  }
+
+  void _showCentreAction(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
   String get _emptyMessage => switch (widget.screenId) {
     'D-16' => _c(
@@ -1710,6 +2038,142 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   );
 
   void _open(String id) => context.go(LLRoutePaths.donorJourney(id));
+}
+
+class _DemoCentre {
+  const _DemoCentre({
+    required this.name,
+    required this.distance,
+    required this.accepting,
+    required this.openUntil,
+    required this.campaignToday,
+    this.nextOpen = '',
+  });
+
+  final String name;
+  final String distance;
+  final bool accepting;
+  final String openUntil;
+  final bool campaignToday;
+  final String nextOpen;
+}
+
+class _CentreMapPainter extends CustomPainter {
+  const _CentreMapPainter({
+    required this.selectedIndex,
+    required this.darkMode,
+  });
+
+  final int selectedIndex;
+  final bool darkMode;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..color = darkMode ? const Color(0xFF26352F) : const Color(0xFFE9F0E8),
+    );
+    final parkPaint = Paint()
+      ..color = darkMode ? const Color(0xFF354D3E) : const Color(0xFFD0E4CF);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          size.width * .04,
+          size.height * .08,
+          size.width * .28,
+          size.height * .28,
+        ),
+        const Radius.circular(24),
+      ),
+      parkPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          size.width * .68,
+          size.height * .58,
+          size.width * .26,
+          size.height * .28,
+        ),
+        const Radius.circular(28),
+      ),
+      parkPaint,
+    );
+    final roadPaint = Paint()
+      ..color = darkMode ? const Color(0xFF68756D) : const Color(0xFFFAFCF8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 17
+      ..strokeCap = StrokeCap.round;
+    final road = Path()
+      ..moveTo(size.width * -.05, size.height * .72)
+      ..cubicTo(
+        size.width * .25,
+        size.height * .32,
+        size.width * .57,
+        size.height * .92,
+        size.width * 1.05,
+        size.height * .2,
+      );
+    canvas.drawPath(road, roadPaint);
+    final minorRoad = Paint()
+      ..color = darkMode ? const Color(0xFF68756D) : const Color(0xFFFAFCF8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9;
+    canvas.drawLine(
+      Offset(size.width * .14, size.height * .05),
+      Offset(size.width * .83, size.height * .95),
+      minorRoad,
+    );
+    final routePaint = Paint()
+      ..color = LLColors.lifeRed.withValues(alpha: .58)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    final route = Path()
+      ..moveTo(size.width * .44, size.height * .38)
+      ..cubicTo(
+        size.width * .35,
+        size.height * .31,
+        size.width * .28,
+        size.height * .28,
+        size.width * .22,
+        size.height * .25,
+      )
+      ..cubicTo(
+        size.width * .49,
+        size.height * .52,
+        size.width * .61,
+        size.height * .61,
+        size.width * .67,
+        size.height * .71,
+      );
+    canvas.drawPath(route, routePaint);
+    const points = [Offset(.44, .38), Offset(.22, .25), Offset(.67, .71)];
+    for (var i = 0; i < points.length; i++) {
+      final point = Offset(
+        points[i].dx * size.width,
+        points[i].dy * size.height,
+      );
+      final selected = i == selectedIndex;
+      canvas.drawCircle(
+        point,
+        selected ? 17 : 13,
+        Paint()..color = LLColors.deepCrimson,
+      );
+      canvas.drawCircle(
+        point,
+        selected ? 7 : 5,
+        Paint()..color = LLColors.pureWhite,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CentreMapPainter oldDelegate) =>
+      selectedIndex != oldDelegate.selectedIndex ||
+      darkMode != oldDelegate.darkMode;
 }
 
 class _AvailabilityDialPainter extends CustomPainter {

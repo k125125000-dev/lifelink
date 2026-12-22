@@ -199,6 +199,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('D-20 filters sample centres and shows sample stock', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-20'));
+    await pumpBounded(tester);
+    expect(find.text('St. Mary\'s Blood Bank'), findsWidgets);
+    expect(find.textContaining('not live centre information'), findsOneWidget);
+    expect(find.text('Sample blood-group stock'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Open now'));
+    await tester.tap(find.text('Open now'));
+    await pumpBounded(tester);
+    expect(find.text('City Donor Center'), findsNothing);
+    expect(find.text('Lakeside Blood Center'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('D-20 states render in Urdu RTL dark mode at 200%', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-20'));
+    await pumpBounded(tester);
+    expect(
+      Directionality.of(tester.element(find.byType(DonorLibraryScreen))),
+      TextDirection.rtl,
+    );
+    expect(find.text('قریبی مراکز'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('D-19 persists availability and quiet-hour preferences', (
     tester,
   ) async {
@@ -255,7 +298,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final screenId in ['D-16', 'D-17', 'D-18', 'D-19']) {
+  for (final screenId in ['D-16', 'D-17', 'D-18', 'D-19', 'D-20']) {
     for (final state in ['loading', 'empty', 'error', 'offline', 'success']) {
       testWidgets('$screenId renders $state state', (tester) async {
         disableMotionForTest();
@@ -269,5 +312,25 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  }
+
+  for (final state in [
+    'locationOff',
+    'noCentres',
+    'stockUnverified',
+    'centreClosed',
+    'mapsDown',
+  ]) {
+    testWidgets('D-20 renders $state sample state', (tester) async {
+      disableMotionForTest();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LifeLinkApp(initialLocation: '/donor/D-20?state=$state'),
+      );
+      await pumpBounded(tester);
+      expect(find.byType(DonorLibraryScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 }
