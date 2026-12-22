@@ -215,10 +215,43 @@ class _GeneralScreenState extends State<GeneralScreen> {
   Widget _stateScaffold() => Scaffold(
     appBar: LLAppBar(title: _title),
     body: SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(LLSpacing.screen),
-          child: switch (widget.state) {
+      child: ListView(
+        padding: const EdgeInsets.all(LLSpacing.screen),
+        children: [
+          switch (widget.state) {
+            'sessionExpired' => _accessState(
+              Icons.lock_clock_outlined,
+              _copy('Your session ended', 'آپ کا سیشن ختم ہو گیا'),
+              _copy(
+                'Sign in again to continue. No unsaved sample changes were sent.',
+                'جاری رکھنے کے لیے دوبارہ سائن اِن کریں۔ کوئی غیر محفوظ نمونہ تبدیلی نہیں بھیجی گئی۔',
+              ),
+              _copy('Sign in again', 'دوبارہ سائن اِن کریں'),
+              'G-05',
+            ),
+            'accountSuspended' => _accessState(
+              Icons.pause_circle_outline,
+              _copy(
+                'Account access is paused',
+                'اکاؤنٹ تک رسائی عارضی طور پر رکی ہے',
+              ),
+              _copy(
+                'This is a sample account state in Demo. Open Help if you need guidance.',
+                'یہ ڈیمو میں اکاؤنٹ کی نمونہ حالت ہے۔ رہنمائی کے لیے مدد کھولیں۔',
+              ),
+              _copy('Open Help', 'مدد کھولیں'),
+              'G-17',
+            ),
+            'accountUnderReview' => _accessState(
+              Icons.hourglass_top,
+              _copy('Account review is pending', 'اکاؤنٹ کا جائزہ باقی ہے'),
+              _copy(
+                'This sample account cannot continue until the review step is complete. Demo does not create a real case.',
+                'جائزہ مکمل ہونے تک یہ نمونہ اکاؤنٹ آگے نہیں بڑھ سکتا۔ ڈیمو حقیقی کیس نہیں بناتا۔',
+              ),
+              _copy('Open Help', 'مدد کھولیں'),
+              'G-17',
+            ),
             'loading' => const LLSkeleton(height: 240, radius: LLRadii.card),
             'empty' => LLEmptyState(
               title: _copy('No information yet', 'ابھی معلومات دستیاب نہیں'),
@@ -266,9 +299,35 @@ class _GeneralScreenState extends State<GeneralScreen> {
               ),
             ),
           },
-        ),
+        ],
       ),
     ),
+  );
+
+  Widget _accessState(
+    IconData icon,
+    String title,
+    String message,
+    String actionLabel,
+    String destination,
+  ) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _heroMark(icon, title, size: 132),
+      const SizedBox(height: LLSpacing.cardGap),
+      Text(
+        title,
+        style: Theme.of(context).textTheme.headlineSmall,
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: LLSpacing.unit),
+      Text(message, textAlign: TextAlign.center),
+      const SizedBox(height: LLSpacing.cardGap),
+      _continueButton(
+        label: actionLabel,
+        onPressed: () => context.go(LLRoutePaths.mobileScreen(destination)),
+      ),
+    ],
   );
 
   Widget _stateMessage(IconData icon, String title, String message) => Column(

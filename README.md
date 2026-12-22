@@ -1,12 +1,10 @@
 # LifeLink
 
-Flutter Android client for LifeLink donor, requester and partner-bank workflows.
-The project includes English and Urdu RTL support, light/dark themes, a built-in illustrative map, and Demo mode.
+Flutter Android client for donor, requester and partner-bank workflows. English/Urdu RTL, light/dark themes and Demo mode are included.
 
-## Build
+## Android build
 
-Requires Flutter stable, Java 17+, and Android SDK/build tools supported by the checked-in Gradle wrapper.
-Create `mobile/env.json` from `mobile/env.example.json`. It may contain only `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or a publishable key in place of the anon key). Leave both values empty for Demo mode. Never add a service-role key.
+Requires Flutter stable, Java 17+ and the Android SDK/build tools supported by the Gradle wrapper. Create `mobile/env.json` from `mobile/env.example.json`; it may contain only `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `MAPS_KEY`, and `APP_MODE`. Leave backend values empty for Demo mode. Never add a service-role key. `env.json` is Git-ignored.
 
 ```sh
 cd mobile
@@ -22,34 +20,20 @@ Without `mobile/android/key.properties`, release builds use Android's debug sign
 keytool -genkey -v -keystore ~/lifelink-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias lifelink
 ```
 
-Set `storeFile` to the keystore path and add `storePassword`, `keyAlias`, and `keyPassword` in `key.properties`. Back up the keystore securely; never commit it or the properties file.
+Set `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `key.properties`. Back up the keystore securely; never commit either file.
 
 ## Runtime notes
 
-Demo mode uses clearly labelled synthetic examples. Live mode uses the configured Supabase URL and public anon/publishable key. SMS delivery, push notifications, and external map services are not required to build; push is off and maps are illustrative. Phone OTP delivery requires a configured Supabase SMS provider. Do not put credentials or personal data in logs.
-
+Demo mode uses labelled synthetic examples. Live mode uses configured Supabase URL and public anon/publishable key. SMS, push and external maps are not required to build; maps are illustrative. Phone OTP delivery requires a configured Supabase SMS provider. Keep credentials and personal data out of logs.
 
 ## Check-in QR functions
 
-The `issue-checkin-qr` and `verify-checkin-qr` Edge Functions require a server-only
-`QR_SIGNING_SECRET` containing at least 32 random bytes. Set it through the Supabase
-secret manager in deployed environments, or in the ignored local
-`supabase/functions/.env` file for local development. Never place it in Flutter,
-`mobile/env.json`, or source control. The functions use the caller's authenticated
-JWT and the project's anon/publishable key; they do not use a service-role key.
-
-For a deployment, generate a secret and provide it directly to the CLI (do not print
-or commit it):
+`issue-checkin-qr` and `verify-checkin-qr` require server-only `QR_SIGNING_SECRET` (at least 32 random bytes), configured in Supabase secrets or ignored `supabase/functions/.env`. Never place it in Flutter or source control. Functions use the caller's authenticated JWT and anon/publishable key, not a service-role key.
 
 ```sh
 supabase secrets set QR_SIGNING_SECRET="$(openssl rand -hex 32)"
 ```
 
-A platform admin must also set the private `qr_ttl_seconds` workflow setting, for
-example to 300 seconds, using `public.set_workflow_setting`. The setting is required;
-QR issuance fails closed until it exists. Function request contracts:
+Set private workflow setting `qr_ttl_seconds` to **600** via `public.set_workflow_setting`; QR issuance fails closed if it is missing. `POST /functions/v1/issue-checkin-qr` accepts `{"response_id":"<uuid>"}`. `POST /functions/v1/verify-checkin-qr` accepts `{"token":"<token>","blood_bank_id":"<uuid>"}` and consumes the token once; authenticated staff must belong to that bank.
 
-- `POST /functions/v1/issue-checkin-qr` with `{ "response_id": "<uuid>" }` returns a signed `token` and `expires_at`.
-- `POST /functions/v1/verify-checkin-qr` with `{ "token": "<token>", "blood_bank_id": "<uuid>" }` consumes it once and marks arrival. The authenticated bank staff membership must match the request's blood bank.
-
-Run the cryptographic unit tests with `deno test supabase/functions/_shared/qr_test.ts` when Deno is installed. Database integration tests are in `supabase/tests/database/checkin_qr.test.sql`.
+Run function unit tests with `deno test supabase/functions/_shared/qr_test.ts`; database integration tests are in `supabase/tests/database/checkin_qr.test.sql`.
