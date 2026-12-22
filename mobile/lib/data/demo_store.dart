@@ -43,7 +43,13 @@ class DemoStore extends ChangeNotifier {
       'donorRole': true,
     },
     'availability': false,
+    'availabilityUntil': '',
     'quietHours': true,
+    'quietStartMinutes': 1380,
+    'quietEndMinutes': 360,
+    'emergencyOverride': false,
+    'dailyAlertCap': 3,
+    'doNotContact': false,
     'notificationsEnabled': false,
     'networkOnline': null,
     'inbox': [

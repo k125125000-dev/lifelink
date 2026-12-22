@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:go_router/go_router.dart';
@@ -29,6 +30,14 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   late DonorLibraryState _state = widget.state ?? DonorLibraryState.success;
   bool _available = false;
   bool _quietHours = true;
+  int _quietStartMinutes = 23 * 60;
+  int _quietEndMinutes = 6 * 60;
+  bool _emergencyOverride = false;
+  int _dailyAlertCap = 3;
+  bool _doNotContact = false;
+  final TextEditingController _availableUntilController =
+      TextEditingController();
+  String? _availabilityUntilError;
   bool _preferencesHydrated = false;
   int _selectedCampaignIndex = 0;
   int? _selectedCampaignSlot;
@@ -44,6 +53,15 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
     if (!_preferencesHydrated && store.isLoaded) {
       _available = store.boolValue('availability');
       _quietHours = store.boolValue('quietHours', fallback: true);
+      _quietStartMinutes = store.intValue(
+        'quietStartMinutes',
+        fallback: 23 * 60,
+      );
+      _quietEndMinutes = store.intValue('quietEndMinutes', fallback: 6 * 60);
+      _emergencyOverride = store.boolValue('emergencyOverride');
+      _dailyAlertCap = store.intValue('dailyAlertCap', fallback: 3);
+      _doNotContact = store.boolValue('doNotContact');
+      _availableUntilController.text = store.stringValue('availabilityUntil');
       _preferencesHydrated = true;
     }
     if (widget.screenId == 'D-18' && store.isLoaded && !_badgeAwardsHydrated) {
@@ -63,6 +81,12 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         });
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _availableUntilController.dispose();
+    super.dispose();
   }
 
   bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
@@ -1250,24 +1274,67 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   Widget _availability() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
-        _c('Your preferences', 'آپ کی ترجیحات'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        _c(
-          'These local demo controls do not publish availability or change '
-              'matching.',
-          'یہ مقامی ڈیمو کنٹرول دستیابی شائع یا میچنگ تبدیل نہیں کرتے۔',
+      Semantics(
+        image: true,
+        label: _c(
+          'Quiet hours dial illustration; adjust times with controls below.',
+          'خاموش اوقات کا ڈائل؛ نیچے کنٹرول سے وقت بدلیں۔',
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(LLRadii.card),
+          child: CustomPaint(
+            size: const Size(double.infinity, 190),
+            painter: _AvailabilityDialPainter(
+              startMinutes: _quietStartMinutes,
+              endMinutes: _quietEndMinutes,
+              enabled: _quietHours,
+            ),
+            child: SizedBox(
+              height: 190,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.nightlight_round,
+                      size: LLSpacing.heroIcon,
+                      color: LLColors.pureWhite,
+                    ),
+                    const SizedBox(height: LLSpacing.unit * 2),
+                    Text(
+                      _quietHours
+                          ? '${_formatQuietTime(_quietStartMinutes)} – '
+                                '${_formatQuietTime(_quietEndMinutes)}'
+                          : _c('Quiet hours off', 'خاموش اوقات بند'),
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: LLColors.pureWhite,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: LLSpacing.cardGap),
+      LLBanner(
+        kind: LLBannerKind.info,
+        message: _c(
+          'Demo preferences are saved on this device. They do not publish '
+              'availability or send alerts.',
+          'ڈیمو ترجیحات اس آلے پر محفوظ ہیں۔ دستیابی شائع یا '
+              'الرٹس ارسال نہیں ہوتے۔',
+        ),
+      ),
+      const SizedBox(height: LLSpacing.cardGap),
       LLSwitchTile(
         title: _c('Available for requests', 'درخواستوں کے لیے دستیاب'),
         subtitle: _c(
-          'Demo setting only; no alerts are sent.',
-          'صرف ڈیمو ترتیب؛ کوئی الرٹ نہیں بھیجا جاتا۔',
+          'Turn on or off whenever you choose.',
+          'جب چاہیں دستیابی آن یا آف کریں۔',
         ),
         value: _available,
         onChanged: (value) {
@@ -1275,12 +1342,64 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
           DemoStoreScope.of(context).setValue('availability', value);
         },
       ),
-      const SizedBox(height: 8),
+      LLGlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _c(
+                'Available until · optional',
+                'دستیابی کی آخری تاریخ · اختیاری',
+              ),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: LLSpacing.unit * 2),
+            TextField(
+              controller: _availableUntilController,
+              keyboardType: TextInputType.datetime,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                labelText: _c('Date · YYYY-MM-DD', 'تاریخ · YYYY-MM-DD'),
+                hintText: 'YYYY-MM-DD',
+                errorText: _availabilityUntilError,
+                prefixIcon: const Icon(Icons.event_outlined),
+              ),
+              onChanged: (value) {
+                final parsed = value.trim().isEmpty
+                    ? null
+                    : _parseAvailabilityDate(value.trim());
+                setState(
+                  () => _availabilityUntilError =
+                      value.trim().isNotEmpty && parsed == null
+                      ? _c(
+                          'Enter a date in YYYY-MM-DD format.',
+                          'تاریخ YYYY-MM-DD کی شکل میں درج کریں۔',
+                        )
+                      : null,
+                );
+                DemoStoreScope.of(context).setValue(
+                  'availabilityUntil',
+                  parsed == null ? '' : value.trim(),
+                );
+              },
+            ),
+            const SizedBox(height: LLSpacing.unit),
+            Text(
+              _c(
+                'Leave blank for no end date.',
+                'آخری تاریخ نہ ہو تو خالی چھوڑیں۔',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: LLSpacing.cardGap),
       LLSwitchTile(
         title: _c('Quiet hours', 'خاموش اوقات'),
         subtitle: _c(
-          'Quiet-hour schedule is not configured.',
-          'خاموش اوقات کا شیڈول ترتیب نہیں دیا گیا۔',
+          'Default sample schedule · 23:00 to 06:00.',
+          'نمونہ طے شدہ اوقات · 23:00 سے 06:00۔',
         ),
         value: _quietHours,
         onChanged: (value) {
@@ -1288,18 +1407,235 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
           DemoStoreScope.of(context).setValue('quietHours', value);
         },
       ),
-      const SizedBox(height: 12),
-      LLBanner(
-        kind: LLBannerKind.info,
-        message: _c(
-          'You can change these demo switches at any time. No personal '
-              'schedule is stored.',
-          'آپ یہ ڈیمو سوئچ کسی بھی وقت بدل سکتے ہیں۔ کوئی ذاتی شیڈول محفوظ '
-              'نہیں ہوتا۔',
+      if (_quietHours) ...[
+        LLGlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _quietTimeControl(
+                label: _c('Quiet starts', 'خاموشی شروع'),
+                value: _quietStartMinutes,
+                onChanged: (value) => _setQuietTime(value, start: true),
+              ),
+              const SizedBox(height: LLSpacing.cardGap),
+              _quietTimeControl(
+                label: _c('Quiet ends', 'خاموشی ختم'),
+                value: _quietEndMinutes,
+                onChanged: (value) => _setQuietTime(value, start: false),
+              ),
+            ],
+          ),
         ),
+        LLSwitchTile(
+          title: _c('Emergency override', 'ہنگامی اووررائیڈ'),
+          subtitle: _c(
+            'Only emergency alerts may pass quiet hours if enabled. '
+                'Demo sends none.',
+            'فعال ہونے پر صرف ہنگامی الرٹ خاموش اوقات میں آ سکتا ہے۔ '
+                'ڈیمو کچھ نہیں بھیجتا۔',
+          ),
+          value: _emergencyOverride,
+          onChanged: (value) {
+            setState(() => _emergencyOverride = value);
+            DemoStoreScope.of(context).setValue('emergencyOverride', value);
+          },
+        ),
+      ],
+      LLGlassCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _c('Daily alert cap', 'روزانہ الرٹ حد'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    _c(
+                      'Sample default · 3 · lower as you prefer',
+                      'نمونہ طے شدہ · 3 · اپنی مرضی سے کم کریں',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: _c('Lower daily cap', 'روزانہ حد کم کریں'),
+              onPressed: _dailyAlertCap == 0
+                  ? null
+                  : () => _setDailyAlertCap(_dailyAlertCap - 1),
+              icon: const Icon(Icons.remove_circle_outline),
+            ),
+            Semantics(
+              liveRegion: true,
+              label: _c(
+                'Daily alert cap $_dailyAlertCap',
+                'روزانہ الرٹ حد $_dailyAlertCap',
+              ),
+              child: Text('$_dailyAlertCap', textDirection: TextDirection.ltr),
+            ),
+            IconButton(
+              tooltip: _c(
+                'Raise daily cap to the sample default',
+                'روزانہ حد نمونہ طے شدہ تک بڑھائیں',
+              ),
+              onPressed: _dailyAlertCap >= 3
+                  ? null
+                  : () => _setDailyAlertCap(_dailyAlertCap + 1),
+              icon: const Icon(Icons.add_circle_outline),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: LLSpacing.cardGap),
+      LLGlassCard(
+        child: SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          value: _doNotContact,
+          onChanged: (value) {
+            if (value) {
+              unawaited(_confirmDoNotContact());
+            } else {
+              setState(() => _doNotContact = false);
+              DemoStoreScope.of(context).setValue('doNotContact', false);
+            }
+          },
+          title: Text(_c('Do not contact', 'رابطہ نہ کریں')),
+          subtitle: Text(
+            _c(
+              'Opt out of request contact while keeping your account.',
+              'اکاؤنٹ برقرار رکھتے ہوئے درخواست سے رابطہ بند کریں۔',
+            ),
+          ),
+        ),
+      ),
+      if (_doNotContact) ...[
+        const SizedBox(height: LLSpacing.unit),
+        Text(
+          _c(
+            'Do not contact is on. You can turn it off here at any time.',
+            'رابطہ نہ کریں آن ہے۔ آپ اسے یہاں کسی بھی وقت بند کر سکتے ہیں۔',
+          ),
+        ),
+      ],
+      const SizedBox(height: LLSpacing.cardGap),
+      LLButton(
+        label: _c('Save preferences', 'ترجیحات محفوظ کریں'),
+        icon: Icons.check_rounded,
+        onPressed: _saveAvailabilityPreferences,
       ),
     ],
   );
+
+  Widget _quietTimeControl({
+    required String label,
+    required int value,
+    required ValueChanged<int> onChanged,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('$label · ${_formatQuietTime(value)}'),
+      Slider(
+        value: value.toDouble(),
+        min: 0,
+        max: 1410,
+        divisions: 47,
+        label: _formatQuietTime(value),
+        onChanged: (next) => onChanged(next.round()),
+      ),
+    ],
+  );
+
+  void _setQuietTime(int value, {required bool start}) {
+    final key = start ? 'quietStartMinutes' : 'quietEndMinutes';
+    setState(() {
+      if (start) {
+        _quietStartMinutes = value;
+      } else {
+        _quietEndMinutes = value;
+      }
+    });
+    DemoStoreScope.of(context).setValue(key, value);
+  }
+
+  void _setDailyAlertCap(int value) {
+    final capped = value.clamp(0, 3);
+    setState(() => _dailyAlertCap = capped);
+    DemoStoreScope.of(context).setValue('dailyAlertCap', capped);
+  }
+
+  String _formatQuietTime(int minutes) {
+    final hour = (minutes ~/ 60).toString().padLeft(2, '0');
+    final minute = (minutes % 60).toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  DateTime? _parseAvailabilityDate(String value) {
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return null;
+    final date = DateTime.tryParse(value);
+    if (date == null ||
+        date.year != int.parse(value.substring(0, 4)) ||
+        date.month != int.parse(value.substring(5, 7)) ||
+        date.day != int.parse(value.substring(8, 10))) {
+      return null;
+    }
+    return date;
+  }
+
+  void _saveAvailabilityPreferences() {
+    final until = _availableUntilController.text.trim();
+    if (until.isNotEmpty && _parseAvailabilityDate(until) == null) {
+      setState(
+        () => _availabilityUntilError = _c(
+          'Enter a valid date in YYYY-MM-DD format.',
+          'درست تاریخ YYYY-MM-DD کی شکل میں درج کریں۔',
+        ),
+      );
+      return;
+    }
+    final store = DemoStoreScope.of(context)
+      ..setValue('availability', _available)
+      ..setValue('quietHours', _quietHours)
+      ..setValue('quietStartMinutes', _quietStartMinutes)
+      ..setValue('quietEndMinutes', _quietEndMinutes)
+      ..setValue('emergencyOverride', _emergencyOverride)
+      ..setValue('dailyAlertCap', _dailyAlertCap)
+      ..setValue('doNotContact', _doNotContact)
+      ..setValue('availabilityUntil', _availableUntilController.text.trim());
+    unawaited(store.flush());
+  }
+
+  Future<void> _confirmDoNotContact() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(_c('Turn on Do not contact?', 'رابطہ نہ کریں آن کریں؟')),
+        content: Text(
+          _c(
+            'You will stop receiving request contact. Your account remains '
+                'available for account messages.',
+            'آپ کو درخواست کے رابطے نہیں ملیں گے۔ اکاؤنٹ کے پیغامات '
+                'جاری رہیں گے۔',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(_c('Keep current settings', 'موجودہ ترتیبات رکھیں')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(_c('Turn on', 'آن کریں')),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirm != true) return;
+    setState(() => _doNotContact = true);
+    DemoStoreScope.of(context).setValue('doNotContact', true);
+  }
 
   Widget _centres() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1374,6 +1710,72 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
   );
 
   void _open(String id) => context.go(LLRoutePaths.donorJourney(id));
+}
+
+class _AvailabilityDialPainter extends CustomPainter {
+  const _AvailabilityDialPainter({
+    required this.startMinutes,
+    required this.endMinutes,
+    required this.enabled,
+  });
+
+  final int startMinutes;
+  final int endMinutes;
+  final bool enabled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.deepCrimson, LLColors.lifeRed],
+        ).createShader(bounds),
+    );
+    final center = size.center(Offset.zero);
+    final radius = math.min(size.width * .25, size.height * .39);
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final track = Paint()
+      ..color = LLColors.pureWhite.withValues(alpha: .24)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 12
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0, math.pi * 2, false, track);
+    if (!enabled) return;
+    final startAngle = -math.pi / 2 + startMinutes / 1440 * math.pi * 2;
+    final quietLength = (endMinutes - startMinutes + 1440) % 1440;
+    final sweep = quietLength == 0
+        ? math.pi * 2
+        : quietLength / 1440 * math.pi * 2;
+    canvas.drawArc(
+      rect,
+      startAngle,
+      sweep,
+      false,
+      Paint()
+        ..color = LLColors.redTint50
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12
+        ..strokeCap = StrokeCap.round,
+    );
+    for (final minute in [startMinutes, endMinutes]) {
+      final angle = -math.pi / 2 + minute / 1440 * math.pi * 2;
+      canvas.drawCircle(
+        center.translate(math.cos(angle) * radius, math.sin(angle) * radius),
+        8,
+        Paint()..color = LLColors.pureWhite,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AvailabilityDialPainter oldDelegate) =>
+      startMinutes != oldDelegate.startMinutes ||
+      endMinutes != oldDelegate.endMinutes ||
+      enabled != oldDelegate.enabled;
 }
 
 class _BadgePathPainter extends CustomPainter {

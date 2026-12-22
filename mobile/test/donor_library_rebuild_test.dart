@@ -199,7 +199,63 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final screenId in ['D-16', 'D-17', 'D-18']) {
+  testWidgets('D-19 persists availability and quiet-hour preferences', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-19'));
+    await pumpBounded(tester);
+
+    await tester.ensureVisible(find.text('Available for requests'));
+    await tester.tap(find.text('Available for requests'));
+    await pumpBounded(tester);
+    await tester.ensureVisible(find.text('Save preferences'));
+    await tester.tap(find.text('Save preferences'));
+    await pumpBounded(tester);
+    await DemoStoreScope.of(
+      tester.element(find.byType(DonorLibraryScreen)),
+    ).flush();
+    final saved =
+        jsonDecode(
+              (await SharedPreferences.getInstance()).getString(
+                DemoStore.storageKey,
+              )!,
+            )
+            as Map<String, dynamic>;
+    expect(saved['availability'], isTrue);
+    expect(saved['quietHours'], isTrue);
+    expect(saved['dailyAlertCap'], 3);
+
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-19'));
+    await pumpBounded(tester);
+    expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('D-19 supports Urdu RTL dark mode and 200% text', (tester) async {
+    disableMotionForTest();
+    SharedPreferences.setMockInitialValues({
+      DemoStore.storageKey: jsonEncode({'language': 'ur', 'theme': 'dark'}),
+    });
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-19'));
+    await pumpBounded(tester);
+    expect(
+      Directionality.of(tester.element(find.byType(DonorLibraryScreen))),
+      TextDirection.rtl,
+    );
+    expect(find.text('دستیابی اور خاموش اوقات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final screenId in ['D-16', 'D-17', 'D-18', 'D-19']) {
     for (final state in ['loading', 'empty', 'error', 'offline', 'success']) {
       testWidgets('$screenId renders $state state', (tester) async {
         disableMotionForTest();
