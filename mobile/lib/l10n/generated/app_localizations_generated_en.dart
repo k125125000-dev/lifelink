@@ -881,4 +881,41 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
 
   @override
   String get openDonorContact => 'Open sample donor contact';
+
+  @override
+  String get srsErrorTitle => 'We could not complete that step';
+
+  @override
+  String get srsErrorHelp => 'Open Help';
+
+  @override
+  String get srsErrorBack => 'Return to the previous screen';
+
+  @override
+  String get srsErrorGenericBody =>
+      'No change was made. Review the request status or ask for help before trying again.';
+
+  @override
+  String get srsErrorUnitsExceeded =>
+      'The requested units exceed the limit for this request. Reduce the unit count and try again.';
+
+  @override
+  String get srsErrorAuthLocked =>
+      'Sign-in is temporarily locked. Open Help to review your account access instead of repeatedly retrying.';
+
+  @override
+  String get srsErrorQrInvalid =>
+      'This check-in code could not be verified. Ask blood-bank staff for a fresh code.';
+
+  @override
+  String get srsErrorQrExpired =>
+      'This check-in code has expired. Ask staff to refresh it before scanning again.';
+
+  @override
+  String get srsErrorRateLimited =>
+      'There have been too many attempts in a short time. Pause before trying again.';
+
+  @override
+  String get srsErrorInvalidTransition =>
+      'This request cannot be changed in its current state. Refresh its status before trying again.';
 }

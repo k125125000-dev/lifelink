@@ -879,4 +879,41 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
 
   @override
   String get openDonorContact => 'نمونہ عطیہ دہندہ کا رابطہ کھولیں';
+
+  @override
+  String get srsErrorTitle => 'یہ مرحلہ مکمل نہیں ہو سکا';
+
+  @override
+  String get srsErrorHelp => 'مدد کھولیں';
+
+  @override
+  String get srsErrorBack => 'پچھلی اسکرین پر واپس جائیں';
+
+  @override
+  String get srsErrorGenericBody =>
+      'کوئی تبدیلی نہیں کی گئی۔ دوبارہ کوشش سے پہلے درخواست کی حالت دیکھیں یا مدد لیں۔';
+
+  @override
+  String get srsErrorUnitsExceeded =>
+      'درخواست میں یونٹس کی تعداد مقررہ حد سے زیادہ ہے۔ یونٹس کم کرکے دوبارہ کوشش کریں۔';
+
+  @override
+  String get srsErrorAuthLocked =>
+      'سائن اِن عارضی طور پر بند ہے۔ بار بار کوشش کرنے کے بجائے اکاؤنٹ تک رسائی کے لیے مدد کھولیں۔';
+
+  @override
+  String get srsErrorQrInvalid =>
+      'اس چیک اِن کوڈ کی تصدیق نہیں ہو سکی۔ بلڈ بینک کے عملے سے نیا کوڈ لیں۔';
+
+  @override
+  String get srsErrorQrExpired =>
+      'اس چیک اِن کوڈ کی میعاد ختم ہو گئی ہے۔ دوبارہ اسکین سے پہلے عملے سے کوڈ تازہ کروائیں۔';
+
+  @override
+  String get srsErrorRateLimited =>
+      'مختصر وقت میں بہت سی کوششیں ہوئیں۔ دوبارہ کوشش سے پہلے توقف کریں۔';
+
+  @override
+  String get srsErrorInvalidTransition =>
+      'اس درخواست کو موجودہ حالت میں تبدیل نہیں کیا جا سکتا۔ دوبارہ کوشش سے پہلے اس کی حالت تازہ کریں۔';
 }

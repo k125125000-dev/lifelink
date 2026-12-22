@@ -7,6 +7,7 @@ import '../features/donor/donor_journey_screen.dart';
 import '../features/donor/donor_library_screen.dart';
 import '../features/donor/donor_registration_screen.dart';
 import '../features/general/general_screen.dart';
+import '../features/general/srs_error_screen.dart';
 import '../features/requester/donor_contact_screen.dart';
 import '../features/requester/hospital_map_screen.dart';
 import '../features/requester/need_blood_screen.dart';
@@ -36,6 +37,11 @@ GoRouter createLifeLinkRouter({
   initialLocation: initialLocation,
   routes: [
     GoRoute(path: LLRoutePaths.root, redirect: (_, _) => LLRoutePaths.splash),
+    GoRoute(
+      path: LLRoutePaths.srsErrorPattern,
+      builder: (_, state) =>
+          SrsErrorScreen(code: state.pathParameters['code'] ?? 'UNKNOWN'),
+    ),
     GoRoute(
       name: LLRouteNames.splash,
       path: LLRoutePaths.splash,

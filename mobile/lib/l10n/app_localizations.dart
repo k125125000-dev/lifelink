@@ -286,6 +286,16 @@ class AppLocalizations {
     'closureSaved' => _generated.closureSaved,
     'chooseOutcome' => _generated.chooseOutcome,
     'openDonorContact' => _generated.openDonorContact,
+    'srsErrorTitle' => _generated.srsErrorTitle,
+    'srsErrorHelp' => _generated.srsErrorHelp,
+    'srsErrorBack' => _generated.srsErrorBack,
+    'srsErrorGenericBody' => _generated.srsErrorGenericBody,
+    'srsErrorUnitsExceeded' => _generated.srsErrorUnitsExceeded,
+    'srsErrorAuthLocked' => _generated.srsErrorAuthLocked,
+    'srsErrorQrInvalid' => _generated.srsErrorQrInvalid,
+    'srsErrorQrExpired' => _generated.srsErrorQrExpired,
+    'srsErrorRateLimited' => _generated.srsErrorRateLimited,
+    'srsErrorInvalidTransition' => _generated.srsErrorInvalidTransition,
     _ => throw ArgumentError.value(key, 'key', 'Unknown localization key'),
   };
 }

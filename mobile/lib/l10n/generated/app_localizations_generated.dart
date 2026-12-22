@@ -1711,6 +1711,66 @@ abstract class AppLocalizationsGenerated {
   /// In en, this message translates to:
   /// **'Open sample donor contact'**
   String get openDonorContact;
+
+  /// No description provided for @srsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not complete that step'**
+  String get srsErrorTitle;
+
+  /// No description provided for @srsErrorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Help'**
+  String get srsErrorHelp;
+
+  /// No description provided for @srsErrorBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the previous screen'**
+  String get srsErrorBack;
+
+  /// No description provided for @srsErrorGenericBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No change was made. Review the request status or ask for help before trying again.'**
+  String get srsErrorGenericBody;
+
+  /// No description provided for @srsErrorUnitsExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested units exceed the limit for this request. Reduce the unit count and try again.'**
+  String get srsErrorUnitsExceeded;
+
+  /// No description provided for @srsErrorAuthLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is temporarily locked. Open Help to review your account access instead of repeatedly retrying.'**
+  String get srsErrorAuthLocked;
+
+  /// No description provided for @srsErrorQrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This check-in code could not be verified. Ask blood-bank staff for a fresh code.'**
+  String get srsErrorQrInvalid;
+
+  /// No description provided for @srsErrorQrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This check-in code has expired. Ask staff to refresh it before scanning again.'**
+  String get srsErrorQrExpired;
+
+  /// No description provided for @srsErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'There have been too many attempts in a short time. Pause before trying again.'**
+  String get srsErrorRateLimited;
+
+  /// No description provided for @srsErrorInvalidTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'This request cannot be changed in its current state. Refresh its status before trying again.'**
+  String get srsErrorInvalidTransition;
 }
 
 class _AppLocalizationsGeneratedDelegate
