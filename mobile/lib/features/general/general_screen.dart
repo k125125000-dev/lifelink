@@ -4780,17 +4780,26 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                Text(status),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LLColors.pearlMist,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    status == 'OPEN'
+                        ? _copy('Saved locally · OPEN', 'مقامی محفوظ · کھلی')
+                        : _copy('Status unavailable', 'حالت دستیاب نہیں'),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
             Text(outcome),
-            const SizedBox(height: 10),
-            LinearProgressIndicator(
-              value: status == 'RESOLVED' ? 1 : .35,
-              color: LLColors.lifeRed,
-              backgroundColor: LLColors.pearlMist,
-            ),
           ],
         ),
       );

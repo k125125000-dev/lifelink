@@ -10,6 +10,21 @@ import 'test_pump.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('G-20 empty state does not imply a report status', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-20'));
+    await pumpBounded(tester);
+
+    expect(find.text('No reports yet'), findsOneWidget);
+    expect(find.textContaining('RESOLVED'), findsNothing);
+    expect(find.textContaining('Saved locally'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('G-19 report saves locally and appears in G-20', (tester) async {
     disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(390, 844));
