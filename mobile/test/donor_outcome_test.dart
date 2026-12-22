@@ -16,7 +16,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'test_pump.dart';
 
 void main() {
-  Future<Map<String, Object?>> seedStore({required String gender}) async {
+  Future<Map<String, Object?>> seedStore({
+    required String gender,
+    String language = 'en',
+  }) async {
     final request = {
       'id': 'outcome-request',
       'state': 'arrived',
@@ -28,6 +31,8 @@ void main() {
     final token = DemoQrToken.issue(requestId: 'outcome-request');
     SharedPreferences.setMockInitialValues({
       DemoStore.storageKey: jsonEncode({
+        'language': language,
+        'theme': 'dark',
         'activeDonorRequestId': 'outcome-request',
         'activeRequest': request,
         'requests': [request],
@@ -38,14 +43,18 @@ void main() {
     return request;
   }
 
-  Future<void> scan(WidgetTester tester, String outcome) async {
+  Future<void> scan(
+    WidgetTester tester,
+    String outcome, {
+    String scanLabel = 'Simulate staff scan',
+  }) async {
     await tester.scrollUntilVisible(
-      find.text('Simulate staff scan'),
+      find.text(scanLabel),
       220,
       scrollable: find.byType(Scrollable).first,
     );
     await pumpBounded(tester);
-    await tester.tap(find.text('Simulate staff scan'));
+    await tester.tap(find.text(scanLabel));
     await pumpBounded(tester);
     await tester.tap(find.text(outcome));
     await pumpBounded(tester);
@@ -157,6 +166,110 @@ void main() {
     await tester.tap(find.textContaining('Close request'));
     await pumpBounded(tester);
     expect(find.byType(RequestClosureScreen), findsOneWidget);
+  });
+
+  testWidgets('J1 donor-to-donation journey works in Urdu at 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await seedStore(gender: 'Woman', language: 'ur');
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-11'));
+    await pumpBounded(tester);
+
+    await scan(tester, 'عطیہ کیا', scanLabel: 'اسٹاف اسکین کی نقل کریں');
+    expect(find.text('آنے کا شکریہ'), findsOneWidget);
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(DonorJourneyScreen)),
+    );
+    await store.flush();
+    expect(store.mapValue('activeRequest')['state'], 'fulfilled');
+    expect(store.listValue('donorHistory'), hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('J1 donor-to-donation journey works in English at 200% text', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await seedStore(gender: 'Woman');
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-11'));
+    await pumpBounded(tester);
+
+    await scan(tester, 'Donated');
+    expect(find.text('Thank you for showing up'), findsOneWidget);
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(DonorJourneyScreen)),
+    );
+    await store.flush();
+    expect(store.mapValue('activeRequest')['state'], 'fulfilled');
+    expect(store.listValue('donorHistory'), hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('J3 donor deferral journey remains neutral in Urdu at 200%', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await seedStore(gender: 'Not set', language: 'ur');
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-11'));
+    await pumpBounded(tester);
+
+    await scan(tester, 'ملتوی', scanLabel: 'اسٹاف اسکین کی نقل کریں');
+    expect(find.text('آج عطیہ ممکن نہیں'), findsWidgets);
+    expect(find.textContaining('وجہ بتانا ضروری نہیں'), findsOneWidget);
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(DonorJourneyScreen)),
+    );
+    await store.flush();
+    expect(store.stringValue('donorOutcome'), 'deferred');
+    expect(store.listValue('donorHistory'), isEmpty);
+    expect(store.intValue('cooldownUntil'), 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('J3 donor deferral journey remains neutral in English at 200%', (
+    tester,
+  ) async {
+    disableMotionForTest();
+    await seedStore(gender: 'Not set');
+    tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(
+      tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-11'));
+    await pumpBounded(tester);
+
+    await scan(tester, 'Deferred');
+    expect(find.text('Not able to donate today'), findsWidgets);
+    expect(find.textContaining('No reason is needed'), findsOneWidget);
+    final store = DemoStoreScope.of(
+      tester.element(find.byType(DonorJourneyScreen)),
+    );
+    await store.flush();
+    expect(store.stringValue('donorOutcome'), 'deferred');
+    expect(store.listValue('donorHistory'), isEmpty);
+    expect(store.intValue('cooldownUntil'), 0);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Deferred keeps neutral copy and does not create a donation', (
