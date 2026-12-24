@@ -2484,7 +2484,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       _copy(
                         'Blood group ${ltrIsolate(bloodGroup)} · '
                             'self-declared sample',
-                        'بلڈ گروپ ${ltrIsolate(bloodGroup)} · خود درج کردہ نمونہ',
+                        'بلڈ گروپ ${ltrIsolate(bloodGroup)} · '
+                            'خود درج کردہ نمونہ',
                       ),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
