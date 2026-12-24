@@ -16,7 +16,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.lifelink.lifelink"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android requires compiling against API 37 or later.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
