@@ -32,27 +32,39 @@ jobs:
         run: cp env.example.json env.json
 
       - name: Resolve Flutter packages
+        id: pub
         working-directory: mobile
-        run: flutter pub get
+        run: bash ../.github/scripts/run.sh "Resolve Flutter packages" flutter pub get
 
-      - name: Generate sources and localizations
+      - name: Run build_runner
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
         working-directory: mobile
-        run: |
-          dart run build_runner build --delete-conflicting-outputs
-          flutter gen-l10n
-          dart run tool/generate_tokens.dart
+        run: bash ../.github/scripts/run.sh "Run build_runner" dart run build_runner build --delete-conflicting-outputs
+
+      - name: Generate localizations
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Generate localizations" flutter gen-l10n
+
+      - name: Generate design tokens
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Generate design tokens" dart run tool/generate_tokens.dart
 
       - name: Verify formatting
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
         working-directory: mobile
-        run: dart format --output=none --set-exit-if-changed lib test tool
+        run: bash ../.github/scripts/run.sh "Verify formatting" dart format --output=none --set-exit-if-changed lib test tool
 
       - name: Analyze
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
         working-directory: mobile
-        run: flutter analyze --no-pub
+        run: bash ../.github/scripts/run.sh "Analyze" flutter analyze --no-pub
 
       - name: Run complete test suite
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
         working-directory: mobile
-        run: flutter test --no-pub --concurrency=1
+        run: bash ../.github/scripts/run.sh "Run complete test suite" flutter test --no-pub --concurrency=1 --reporter expanded
 
       - name: Build universal release APK
         working-directory: mobile
