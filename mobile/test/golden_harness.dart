@@ -9,9 +9,12 @@ import 'package:lifelink_mobile/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class LLGoldenHarness {
-  static Future<void>? _fontLoad;
+  static bool _fontsLoaded = false;
 
-  static Future<void> _loadFonts() => _fontLoad ??= () async {
+  // Cache a flag, not the Future: a Future created inside one test's fake
+  // async zone never completes when awaited from the next test.
+  static Future<void> _loadFonts() async {
+    if (_fontsLoaded) return;
     final latin = FontLoader('Plus Jakarta Sans')
       ..addFont(
         rootBundle.load(
@@ -29,7 +32,8 @@ abstract final class LLGoldenHarness {
     final icons = FontLoader('MaterialIcons')
       ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
-  }();
+    _fontsLoaded = true;
+  }
 
   static Future<void> pumpCatalogue(
     WidgetTester tester, {
