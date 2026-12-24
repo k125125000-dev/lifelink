@@ -233,27 +233,50 @@ class LLUrgencyPill extends StatelessWidget {
   final LLUrgency urgency;
   final String label;
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: urgency == LLUrgency.emergency
-            ? LLColors.lifeRed
-            : LLColors.deepCrimson,
-        borderRadius: BorderRadius.circular(LLRadii.pill),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: LLColors.pureWhite,
-            fontWeight: FontWeight.w800,
-          ),
+  Widget build(BuildContext context) {
+    final scheduled = urgency == LLUrgency.scheduled;
+    final ink = scheduled ? LLColors.deepShadow : LLColors.pureWhite;
+    return Semantics(
+      label: label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 30),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+        decoration: BoxDecoration(
+          color: switch (urgency) {
+            LLUrgency.emergency => LLColors.lifeRed,
+            LLUrgency.urgent => LLColors.deepCrimson,
+            LLUrgency.scheduled => LLColors.pureWhite,
+          },
+          borderRadius: BorderRadius.circular(LLRadii.pill),
+          border: urgency == LLUrgency.urgent
+              ? Border.all(color: LLColors.redTint50)
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              scheduled ? Icons.event : Icons.warning_amber_rounded,
+              size: 15,
+              color: ink,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: ink,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: .5,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class LLRequestCard extends StatelessWidget {
@@ -1140,8 +1163,24 @@ class LLListTile extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => ListTile(
-    title: Text(title),
-    subtitle: subtitle == null ? null : Text(subtitle!),
+    title: Text(
+      title,
+      style: Theme.of(
+        context,
+      ).textTheme.bodyLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+    ),
+    subtitle: subtitle == null
+        ? null
+        : Text(
+            subtitle!,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 13,
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: .77),
+            ),
+          ),
+    horizontalTitleGap: 14,
     leading: leading,
     trailing: trailing ?? const Icon(Icons.chevron_right),
     onTap: onTap,
@@ -1196,6 +1235,7 @@ class LLConsentTile extends StatelessWidget {
   );
 }
 
+/// `.seg.hg2`: glass track with a sliding Pearl thumb, for hero surfaces.
 class LLSegmented extends StatelessWidget {
   const LLSegmented({
     super.key,
@@ -1203,7 +1243,7 @@ class LLSegmented extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.labelFor,
-    this.unselectedColor,
+    this.onHero = false,
   });
   final List<String> values;
   final String selected;
@@ -1211,11 +1251,97 @@ class LLSegmented extends StatelessWidget {
   /// Display text for a value; the value itself stays the stable key.
   final String Function(String value)? labelFor;
 
-  /// Text colour of unselected segments, for use on a dark surface.
-  final Color? unselectedColor;
+  /// Use the glass style on a dark hero surface.
+  final bool onHero;
   final ValueChanged<String> onChanged;
+
   @override
-  Widget build(BuildContext context) => SegmentedButton<String>(
+  Widget build(BuildContext context) {
+    if (!onHero) return _material(context);
+    final motion = LLMotionPreferences.shouldDisableAnimations(context)
+        ? Duration.zero
+        : LLMotion.base;
+    final index = max(0, values.indexOf(selected));
+    return Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: LLColors.pureWhite.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: LLColors.pureWhite.withValues(alpha: .25)),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: motion,
+              curve: LLMotion.standard,
+              alignment: AlignmentDirectional(
+                values.length < 2 ? 0 : -1 + 2 * index / (values.length - 1),
+                0,
+              ),
+              child: FractionallySizedBox(
+                widthFactor: 1 / values.length,
+                heightFactor: 1,
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: LLColors.pureWhite,
+                    borderRadius: BorderRadius.all(Radius.circular(24)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: LLColors.shadowSoft,
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final value in values)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: value == selected,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => onChanged(value),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: LLSpacing.touchTarget,
+                        ),
+                        child: Center(
+                          heightFactor: 1,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labelFor?.call(value) ?? value,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: value == selected
+                                        ? LLColors.deepShadow
+                                        : LLColors.pureWhite,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _material(BuildContext context) => SegmentedButton<String>(
     segments: [
       for (final value in values)
         ButtonSegment(
@@ -1228,15 +1354,6 @@ class LLSegmented extends StatelessWidget {
         ),
     ],
     selected: {selected},
-    style: unselectedColor == null
-        ? null
-        : ButtonStyle(
-            foregroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? null
-                  : unselectedColor,
-            ),
-          ),
     onSelectionChanged: (values) {
       if (values.isNotEmpty) onChanged(values.first);
     },
@@ -1257,53 +1374,48 @@ class LLBottomNav extends StatelessWidget {
   final List<String>? labels;
   static const _items = <(IconData, String)>[
     (Icons.home_outlined, 'Home'),
-    (Icons.favorite_border, 'Activity'),
-    (Icons.bloodtype, 'Need blood'),
+    (Icons.monitor_heart_outlined, 'Activity'),
+    (Icons.water_drop, 'Need blood'),
     (Icons.inbox_outlined, 'Inbox'),
     (Icons.person_outline, 'Profile'),
   ];
   @override
   Widget build(BuildContext context) {
     final textScaleFactor = MediaQuery.textScalerOf(context).scale(1);
-    final navHeight = max(
-      LLSpacing.navHeight,
-      LLSpacing.navHeight + (textScaleFactor - 1).clamp(0, 1) * 48,
-    );
+    final navHeight =
+        LLSpacing.navHeight + (textScaleFactor - 1).clamp(0, 1) * 48;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          LLSpacing.navInset,
-          LLSpacing.unit,
-          LLSpacing.navInset,
-          LLSpacing.navBottomInset,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(LLRadii.navBar),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Theme.of(
-                context,
-              ).colorScheme.surface.withValues(alpha: .94),
-              border: Border.all(
-                color: LLColors.redTint50.withValues(alpha: .35),
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: LLColors.shadowSoft,
-                  blurRadius: 16,
-                  offset: Offset(0, 5),
-                ),
-              ],
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: (dark ? LLColors.deepShadow : LLColors.pureWhite).withValues(
+              alpha: .93,
             ),
-            child: SizedBox(
-              height: navHeight,
-              child: Row(
-                children: [
-                  for (var i = 0; i < _items.length; i++)
-                    Expanded(child: _navItem(context, i)),
-                ],
+            borderRadius: BorderRadius.circular(LLRadii.navBar),
+            border: Border.all(
+              color: dark
+                  ? LLColors.redTint50.withValues(alpha: .35)
+                  : LLColors.pearlMist,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: LLColors.deepShadow.withValues(alpha: .19),
+                blurRadius: 30,
+                offset: const Offset(0, 14),
               ),
+            ],
+          ),
+          child: SizedBox(
+            height: navHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < _items.length; i++)
+                  Expanded(child: _navItem(context, i)),
+              ],
             ),
           ),
         ),
@@ -1317,94 +1429,102 @@ class LLBottomNav extends StatelessWidget {
         ? labels![index]
         : defaultLabel;
     final selected = selectedIndex == index;
-    final color = selected
-        ? LLColors.lifeRed
-        : Theme.of(context).colorScheme.onSurface;
-    final iconWidget = index == 2
-        ? Container(
-            width: LLSpacing.centerAction,
-            height: LLSpacing.centerAction,
-            decoration: const BoxDecoration(
-              color: LLColors.lifeRed,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(color: LLColors.redGlowShadow, blurRadius: 10),
-              ],
-            ),
-            child: Icon(
-              icon,
-              color: LLColors.pureWhite,
-              size: LLSpacing.centerActionIcon,
-            ),
-          )
-        : Icon(icon, color: color, size: LLSpacing.navIcon);
+    final centre = index == 2;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? LLColors.pureWhite : LLColors.deepShadow;
+    final color = selected ? ink : ink.withValues(alpha: .7);
+    final text = Text(
+      label,
+      maxLines: centre ? 2 : 1,
+      textAlign: TextAlign.center,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        fontSize: 13,
+        height: Localizations.localeOf(context).languageCode == 'ur' ? null : 1,
+        color: color,
+        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+      ),
+    );
+    Widget glyph = Icon(icon, color: color, size: LLSpacing.navIcon);
+    if (selected && !centre) {
+      glyph = Container(
+        width: 54,
+        height: 34,
+        decoration: BoxDecoration(
+          color: dark ? null : LLColors.redTint50.withValues(alpha: .35),
+          gradient: dark
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [LLColors.lifeRed, LLColors.deepCrimson],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(LLRadii.pill),
+        ),
+        child: glyph,
+      );
+    } else {
+      glyph = SizedBox(height: 34, child: glyph);
+    }
+    if (index == 3 && inboxBadge > 0) {
+      glyph = Badge(label: Text('$inboxBadge'), child: glyph);
+    }
     return Semantics(
       button: true,
       selected: selected,
       label: label,
       child: InkWell(
+        borderRadius: BorderRadius.circular(LLRadii.navBar),
         onTap: () => onDestinationSelected(index),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: LLMotionPreferences.shouldDisableAnimations(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 260),
-              curve: Curves.easeOutBack,
-              padding: EdgeInsets.symmetric(
-                horizontal: selected && index != 2 ? 10 : 4,
-                vertical: 0,
-              ),
-              decoration: BoxDecoration(
-                color: selected && index != 2
-                    ? LLColors.redTint25.withValues(alpha: .72)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(LLRadii.pill),
-              ),
-              child: Stack(
+        child: centre
+            ? Stack(
                 clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
                 children: [
-                  iconWidget,
-                  if (index == 3 && inboxBadge > 0)
-                    Positioned(
-                      right: -8,
-                      top: -5,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: LLColors.lifeRed,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '$inboxBadge',
-                          style: const TextStyle(
-                            color: LLColors.pureWhite,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ),
+                  const Positioned(top: -10, child: _NavDrop()),
+                  Positioned(left: 0, right: 0, bottom: 2, child: text),
                 ],
+              )
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [glyph, const SizedBox(height: 4), text],
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
+}
+
+/// Raised centre action of [LLBottomNav].
+class _NavDrop extends StatelessWidget {
+  const _NavDrop();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: LLSpacing.centerAction,
+    height: LLSpacing.centerAction,
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: RadialGradient(
+        center: Alignment(-.3, -.45),
+        radius: .8,
+        colors: [LLColors.redTint50, LLColors.lifeRed, LLColors.deepCrimson],
+        stops: [0, .5, 1],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: LLColors.redGlowShadow,
+          blurRadius: 16,
+          offset: Offset(0, 6),
+        ),
+      ],
+    ),
+    child: const Icon(
+      Icons.water_drop,
+      color: LLColors.pureWhite,
+      size: LLSpacing.centerActionIcon,
+    ),
+  );
 }

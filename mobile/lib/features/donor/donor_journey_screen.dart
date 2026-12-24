@@ -15,6 +15,7 @@ import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
+import '../../design_system/widgets/hero_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import 'health_question_set.dart';
 
@@ -146,7 +147,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     };
     final disableMotion = LLMotionPreferences.shouldDisableAnimations(context);
     return Scaffold(
-      appBar: widget.screenId == 'D-09'
+      appBar:
+          widget.screenId == 'D-09' ||
+              (_showsAlertPage && _pageState != DonorPageState.loading &&
+                  _pageState != DonorPageState.empty)
           ? null
           : LLAppBar(
               title: title,
@@ -215,6 +219,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     if (widget.screenId == 'D-09' && _pageState == DonorPageState.success) {
       return _routePreviewPage(key: key);
     }
+
+    if (_showsAlertPage) return _alertPage(key: key);
 
     return ListView(
       key: key,
@@ -348,264 +354,358 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         ],
       );
     }
+    return const SizedBox.shrink();
+  }
+
+  /// True while D-07 shows an open request with the hero layout.
+  bool get _showsAlertPage {
+    final alertState = widget.alertState ?? _request['state'] as String?;
+    return widget.screenId == 'D-07' &&
+        alertState != 'closed' &&
+        alertState != 'taken';
+  }
+
+  int? _requestNumber(String key) => switch (_request[key]) {
+    final int value => value,
+    final num value => value.round(),
+    _ => null,
+  };
+
+  /// FR-NOT-003 / FR-LIVE-001: alert detail. No patient name or phone.
+  Widget _alertPage({required Key key}) {
+    final theme = Theme.of(context);
     final group = _requestText('bloodGroup', 'A+');
     final units = _shown('units', '2 units');
+    final unitCount = RegExp(r'\d+').firstMatch(units)?.group(0) ?? units;
     final component = _shown('component', _c('Whole blood', 'مکمل خون'));
     final hospital = _shown('hospital', _c('Sample Hospital', 'نمونہ ہسپتال'));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final urgency = _requestUrgency;
+    final seconds = _requestNumber('respondWithinSeconds');
+    final window = _requestNumber('responseWindowSeconds') ?? seconds;
+    final eta = _requestNumber('etaMinutes');
+    final km = _request['distanceKm'];
+    final distance = km is num
+        ? _c('${km.toStringAsFixed(1)} km', '${km.toStringAsFixed(1)} کلومیٹر')
+        : null;
+    final top = MediaQuery.paddingOf(context).top;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final ink = theme.colorScheme.onSurface;
+
+    return Stack(
+      key: key,
       children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(LLRadii.card + 8),
-            gradient: const RadialGradient(
-              center: Alignment(-.15, -.6),
-              radius: 1.4,
-              colors: [LLColors.deepCrimson, LLColors.deepShadow],
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: LLColors.redGlowShadow,
-                blurRadius: 22,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: LLColors.lifeRed.withValues(alpha: .2),
-                  border: Border.all(
-                    color: LLColors.pureWhite.withValues(alpha: .72),
-                    width: 2,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(color: LLColors.redGlowShadow, blurRadius: 24),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    group,
-                    textDirection: TextDirection.ltr,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: LLColors.pureWhite,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              LLUrgencyPill(
-                urgency: _requestUrgency,
-                label: localizedSample(
-                  _requestText('urgency', 'urgent'),
-                  urdu: _isUrdu,
-                ).toUpperCase(),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                _c('$units of $component needed', '$component درکار · $units'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: LLColors.pureWhite,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                hospital,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: LLColors.pureWhite.withValues(alpha: .86),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        LLGlassCard(
-          child: Row(
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: LLColors.redTint50, width: 6),
-                  color: LLColors.redTint25.withValues(alpha: .35),
-                ),
-                child: Icon(
-                  Icons.hourglass_top_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 32,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _c(
-                        'Response window not configured',
-                        'جواب کی مدت ترتیب نہیں دی گئی',
-                      ),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      _c(
-                        'No deadline is available in this sample.',
-                        'اس نمونے میں آخری وقت موجود نہیں۔',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
+        ListView(
+          padding: EdgeInsets.only(bottom: 130 + 50 * textScale),
           children: [
-            _alertFact(
-              _c('Group', 'گروپ'),
-              group,
-              valueDirection: TextDirection.ltr,
+            LLHeroPanel(
+              kind: LLHeroKind.alert,
+              padding: EdgeInsets.fromLTRB(20, math.max(46, top + 4), 20, 42),
+              child: Column(
+                children: [
+                  Stack(
+                    alignment: Alignment.topCenter,
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: LLGlassButton(
+                          icon: _isUrdu
+                              ? Icons.chevron_right
+                              : Icons.chevron_left,
+                          tooltip: _c('Back', 'واپس'),
+                          onPressed: () => context.go(LLRoutePaths.splash),
+                        ),
+                      ),
+                      LLDropHero(bloodGroup: group),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  LLHeartbeat(
+                    active: urgency == LLUrgency.emergency,
+                    child: LLUrgencyPill(
+                      urgency: urgency,
+                      label: localizedSample(
+                        _requestText('urgency', 'urgent'),
+                        urdu: _isUrdu,
+                      ).toUpperCase(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _c(
+                      '$units of $component needed',
+                      '$component درکار · $units',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: llHeroText(context, 28, FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    distance == null ? hospital : '$hospital · $distance',
+                    textAlign: TextAlign.center,
+                    style: llHeroText(
+                      context,
+                      14,
+                      FontWeight.w500,
+                      LLColors.pureWhite.withValues(alpha: .88),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _responseWindow(seconds, window),
+                ],
+              ),
             ),
-            const SizedBox(width: 8),
-            _alertFact(_c('Component', 'اجزا'), component),
-            const SizedBox(width: 8),
-            _alertFact(_c('Units', 'یونٹس'), units),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: LLSpacing.screen),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_pageState == DonorPageState.offline) ...[
+                    LLBanner(
+                      message: _c(
+                        'Offline. Saved details are shown; updates will wait '
+                            'until you reconnect.',
+                        'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ '
+                            'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
+                      ),
+                      kind: LLBannerKind.offline,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (_pageState == DonorPageState.error) ...[
+                    LLBanner(
+                      message: _c(
+                        'This information could not be refreshed. Try again '
+                            'when connected.',
+                        'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ '
+                            'کوشش کریں۔',
+                      ),
+                      kind: LLBannerKind.error,
+                    ),
+                    LLButton(
+                      label: _c('Try again', 'دوبارہ کوشش کریں'),
+                      variant: LLButtonVariant.outline,
+                      onPressed: () => setState(
+                        () => _pageState = DonorPageState.success,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: LLFactTile(
+                          label: _c('Group', 'گروپ'),
+                          value: group,
+                          large: true,
+                          valueDirection: TextDirection.ltr,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: LLFactTile(
+                          label: _c('Component', 'اجزا'),
+                          value: component,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: LLFactTile(
+                          label: _c('Units', 'یونٹس'),
+                          value: unitCount,
+                          large: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  LLMapCard(
+                    semanticLabel: _c(
+                      'Illustration of a route to the hospital',
+                      'ہسپتال تک راستے کا خاکہ',
+                    ),
+                    etaLabel: eta == null
+                        ? null
+                        : _c('Estimated $eta min', 'اندازاً $eta منٹ'),
+                    distanceLabel: distance,
+                  ),
+                  if (distance == null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _c(
+                        'Pilot location not configured · no distance shown',
+                        'پائلٹ مقام ترتیب نہیں دیا گیا · فاصلہ نہیں دکھایا گیا',
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  _trustLine(
+                    Icons.lock_outline,
+                    _c(
+                      'We share your number only after you accept.',
+                      'آپ کا نمبر صرف قبول کرنے کے بعد شیئر ہوتا ہے۔',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _trustLine(
+                    Icons.verified_user_outlined,
+                    _c(
+                      'Appears eligible. Final screening at the centre.',
+                      'بظاہر اہل ہیں۔ حتمی اسکریننگ مرکز پر ہوگی۔',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _trustLine(
+                    Icons.science_outlined,
+                    _c(
+                      'Sample data · demonstration only',
+                      'نمونہ ڈیٹا · صرف مظاہرے کے لیے',
+                    ),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: _showDisclaimer,
+                      style: TextButton.styleFrom(foregroundColor: ink),
+                      child: Text(_c('Medical disclaimer', 'طبی وضاحت')),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        LLCard(
-          child: Row(
-            children: [
-              const Icon(Icons.location_on_outlined, color: LLColors.lifeRed),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _c(
-                    'Pilot location not configured · no distance shown',
-                    'پائلٹ مقام ترتیب نہیں دیا گیا · فاصلہ نہیں دکھایا گیا',
-                  ),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ],
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: LLDockedActions(
+            primaryLabel: _c('Accept', 'قبول کریں'),
+            onPrimary: () => _open('D-08'),
+            secondaryLabel: _c('Decline', 'معذرت'),
+            onSecondary: _confirmDecline,
           ),
-        ),
-        const SizedBox(height: 10),
-        _sampleBanner(),
-        const SizedBox(height: 16),
-        LLButton(
-          label: _c('Review request', 'درخواست دیکھیں'),
-          icon: Icons.arrow_forward_rounded,
-          onPressed: () => _open('D-08'),
         ),
       ],
     );
   }
 
-  Widget _alertFact(
-    String label,
-    String value, {
-    TextDirection? valueDirection,
-  }) => Expanded(
-    child: LLGlassCard(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
-          const SizedBox(height: 5),
-          Text(
-            value,
-            textDirection: valueDirection,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+  Widget _responseWindow(int? seconds, int? window) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    decoration: llGlassDecoration(28),
+    child: Row(
+      children: [
+        if (seconds != null)
+          LLCountdownRing(
+            remaining: Duration(seconds: seconds),
+            total: Duration(seconds: window ?? seconds),
+          )
+        else
+          const Icon(
+            Icons.hourglass_top_rounded,
+            color: LLColors.pureWhite,
+            size: 40,
           ),
-        ],
-      ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                seconds == null
+                    ? _c(
+                        'Response window not configured',
+                        'جواب کی مدت ترتیب نہیں دی گئی',
+                      )
+                    : _c('min left', 'منٹ باقی'),
+                style: llHeroText(context, 16, FontWeight.w700),
+              ),
+              Text(
+                seconds == null
+                    ? _c(
+                        'No deadline is available in this sample.',
+                        'اس نمونے میں آخری وقت موجود نہیں۔',
+                      )
+                    : _c('Time left to respond', 'جواب دینے کے لیے باقی وقت'),
+                style: llHeroText(
+                  context,
+                  13,
+                  FontWeight.w500,
+                  LLColors.pureWhite.withValues(alpha: .9),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 
-  Widget _requestDetails() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _trustLine(IconData icon, String text) => Row(
     children: [
-      Text(
-        _c('Request details', 'درخواست کی تفصیل'),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      LLCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _c('Sample request', 'نمونہ درخواست'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            _detailRow(
-              _c('Blood group', 'بلڈ گروپ'),
-              _requestText('bloodGroup', 'A+'),
-            ),
-            _detailRow(
-              _c('Component', 'اجزا'),
-              _shown('component', _c('Whole blood', 'مکمل خون')),
-            ),
-            _detailRow(
-              _c('Units', 'یونٹس'),
-              '${_shown('units', '2 units')} · ${_c('sample', 'نمونہ')}',
-            ),
-            _detailRow(
-              _c('Hospital', 'ہسپتال'),
-              _shown('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
-            ),
-            _detailRow(
-              _c('Distance', 'فاصلہ'),
-              _c('Not available in sample', 'نمونے میں دستیاب نہیں'),
-            ),
-            _detailRow(
-              _c('Deadline', 'آخری وقت'),
-              _c('Not configured', 'ترتیب نہیں دیا گیا'),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      LLCard(
+      Icon(icon, size: 22, color: Theme.of(context).colorScheme.onSurface),
+      const SizedBox(width: 12),
+      Expanded(
         child: Text(
-          _c(
-            'No patient name or requester phone is shown. Final '
-                'screening takes place at the centre.',
-            'مریض کا نام یا درخواست گزار کا فون نہیں دکھایا جاتا۔ '
-                'حتمی اسکریننگ مرکز پر ہوگی۔',
+          text,
+          style: llHeroText(
+            context,
+            14,
+            FontWeight.w700,
+            Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
-      const SizedBox(height: 16),
-      _acceptConsentPanel(),
     ],
   );
 
-  HealthQuestionSet _configuredHealthQuestions(DemoStore store) {
-    final config = store.mapValue('healthQuestionSet');
-    return config.isEmpty
-        ? HealthQuestionSet.demoSample
-        : HealthQuestionSet.fromConfiguration(config);
+  Future<void> _showDisclaimer() => showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(_c('Medical disclaimer', 'طبی وضاحت')),
+      content: Text(
+        _c(
+          'LifeLink coordinates requests. It does not decide medical '
+              'fitness. Final screening is done at the centre.',
+          'لائف لنک درخواستوں میں رابطہ کرتا ہے۔ یہ طبی اہلیت کا فیصلہ نہیں '
+              'کرتا۔ حتمی اسکریننگ مرکز پر ہوتی ہے۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(_c('Close', 'بند کریں')),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _confirmDecline() async {
+    final decline = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(_c('Decline this request?', 'کیا آپ معذرت کرنا چاہتے ہیں؟')),
+        content: Text(
+          _c(
+            'That is fine. Nothing is shared with the requester.',
+            'کوئی بات نہیں۔ درخواست گزار کو کچھ شیئر نہیں ہوتا۔',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(_c('Go back', 'واپس جائیں')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(_c('Yes, decline', 'جی، معذرت')),
+          ),
+        ],
+      ),
+    );
+    if (decline != true || !mounted) return;
+    DemoStoreScope.of(context).setValue('donorOutcome', 'declined');
+    context.go(LLRoutePaths.donorJourney('D-06'));
   }
 
   bool get _hasCompleteHealthAnswers {

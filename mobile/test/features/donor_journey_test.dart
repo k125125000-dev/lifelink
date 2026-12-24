@@ -114,9 +114,9 @@ void main() {
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-07'));
     await pumpBounded(tester);
 
-    await tester.ensureVisible(find.text('Review request'));
+    await tester.ensureVisible(find.text('Accept'));
     await pumpBounded(tester);
-    await tester.tap(find.text('Review request'));
+    await tester.tap(find.text('Accept'));
     await pumpBounded(tester);
     expect(
       find.textContaining('No patient name or requester phone'),

@@ -67,7 +67,7 @@ void main() {
         await pumpBounded(tester);
       }
 
-      final review = text('Review request', 'درخواست دیکھیں');
+      final review = text('Accept', 'قبول کریں');
       await reveal(find.text(review));
       await tester.tap(find.text(review));
       await pumpBounded(tester);

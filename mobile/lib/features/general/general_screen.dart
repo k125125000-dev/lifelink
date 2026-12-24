@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/batch_3b_hero.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
+import '../../design_system/widgets/hero_widgets.dart';
 import 'onboarding_art.dart';
 import 'profile_map_painter.dart';
 
@@ -2352,248 +2354,242 @@ class _GeneralScreenState extends State<GeneralScreen> {
     );
     final bloodGroup =
         profile['bloodGroup'] as String? ?? _copy('Not set', 'درج نہیں');
+    final verified = profile['bloodGroupVerified'] == true;
+    final since = profile['donorSince'] as String?;
     final donorRole =
         store.stringValue(
           'role',
           fallback: profile['donorRole'] == false ? 'requester' : 'donor',
         ) !=
         'requester';
-    final historyCount = store.listValue('donorHistory').length;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final medallionSize = (142 + (textScale - 1).clamp(0, 1) * 70).toDouble();
-    final initials = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .take(2)
-        .map((part) => part[0].toUpperCase())
-        .join();
+    final count = store.listValue('donorHistory').length;
+    final summary = since == null
+        ? _copy(
+            'Demo profile · $count saved sample donations',
+            'ڈیمو پروفائل · $count محفوظ نمونہ عطیات',
+          )
+        : _copy(
+            'Donor since $since · $count donations',
+            '$since سے عطیہ دہندہ · $count عطیات',
+          );
+    final top = MediaQuery.paddingOf(context).top;
+    final unread = store
+        .listValue('inbox')
+        .where((item) => item['read'] != true)
+        .length;
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(LLRadii.card + 8),
-                gradient: const RadialGradient(
-                  center: Alignment(1, -.8),
-                  radius: 1.35,
-                  colors: [LLColors.deepCrimson, LLColors.deepShadow],
+      extendBody: true,
+      body: ListView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + 24,
+        ),
+        children: [
+          LLHeroPanel(
+            kind: LLHeroKind.profile,
+            padding: EdgeInsets.fromLTRB(20, math.max(44, top + 8), 20, 50),
+            child: Column(
+              children: [
+                Semantics(
+                  image: true,
+                  label: _copy(
+                    'Blood group ${ltrIsolate(bloodGroup)} medallion',
+                    'بلڈ گروپ ${ltrIsolate(bloodGroup)} تمغہ',
+                  ),
+                  child: LLMedallion(bloodGroup: bloodGroup),
                 ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: LLColors.redGlowShadow,
-                    blurRadius: 22,
-                    offset: Offset(0, 10),
+                const SizedBox(height: 10),
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: llHeroText(context, 24, FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  summary,
+                  textAlign: TextAlign.center,
+                  style: llHeroText(
+                    context,
+                    14,
+                    FontWeight.w500,
+                    LLColors.pureWhite.withValues(alpha: .9),
                   ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Semantics(
-                    image: true,
+                ),
+                const SizedBox(height: 10),
+                if (verified) ...[
+                  LLGlassChip(
+                    icon: Icons.verified_user_outlined,
                     label: _copy(
-                      'Sample donor profile medallion',
-                      'نمونہ عطیہ دہندہ پروفائل',
+                      'Blood group ${ltrIsolate(bloodGroup)} verified',
+                      'بلڈ گروپ ${ltrIsolate(bloodGroup)} تصدیق شدہ',
                     ),
-                    child: Container(
-                      width: medallionSize,
-                      height: medallionSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const RadialGradient(
-                          colors: [LLColors.redTint50, LLColors.deepCrimson],
-                        ),
-                        border: Border.all(
-                          color: LLColors.pureWhite.withValues(alpha: .68),
-                          width: 3,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: LLColors.redGlowShadow,
-                            blurRadius: 20,
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            initials.isEmpty ? 'D' : initials,
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(
-                                  color: LLColors.pureWhite,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                          ),
-                          const Icon(
-                            Icons.favorite,
-                            color: LLColors.pureWhite,
-                            size: 25,
-                          ),
-                          Text(
-                            bloodGroup,
-                            textDirection: TextDirection.ltr,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(
-                                  color: LLColors.pureWhite,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    name,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: LLColors.pureWhite,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _copy(
-                      'Demo profile · $historyCount saved sample donations',
-                      'ڈیمو پروفائل · $historyCount محفوظ نمونہ عطیات',
-                    ),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: LLColors.pureWhite.withValues(alpha: .84),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: LLColors.pureWhite.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(LLRadii.pill),
-                      border: Border.all(
-                        color: LLColors.pureWhite.withValues(alpha: .24),
-                      ),
-                    ),
-                    child: Text(
-                      _copy(
-                        'Blood group ${ltrIsolate(bloodGroup)} · '
-                            'self-declared sample',
-                        'بلڈ گروپ ${ltrIsolate(bloodGroup)} · '
-                            'خود درج کردہ نمونہ',
-                      ),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: LLColors.pureWhite,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  LLSegmented(
-                    values: const ['Donor', 'Requester'],
-                    labelFor: (role) => role == 'Donor'
-                        ? _copy('Donor', 'عطیہ دہندہ')
-                        : _copy('Requester', 'درخواست گزار'),
-                    selected: donorRole ? 'Donor' : 'Requester',
-                    unselectedColor: LLColors.pureWhite,
-                    onChanged: (role) {
-                      final isDonor = role == 'Donor';
-                      store
-                        ..setValue('role', role.toLowerCase())
-                        ..setMapValue('profile', {
-                          ...profile,
-                          'donorRole': isDonor,
-                        });
-                    },
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: LLColors.pureWhite.withValues(alpha: .75),
+                  LLGlassChip(
+                    icon: Icons.check,
+                    label: _copy(
+                      'Verified by the blood bank',
+                      'بلڈ بینک سے تصدیق شدہ',
+                    ),
+                  ),
+                ] else ...[
+                  LLGlassChip(
+                    icon: Icons.info_outline,
+                    label: _copy(
+                      'Blood group ${ltrIsolate(bloodGroup)} · self-declared',
+                      'بلڈ گروپ ${ltrIsolate(bloodGroup)} · خود درج کردہ',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  LLGlassChip(
+                    icon: Icons.science_outlined,
+                    label: _copy(
+                      'Demo mode · sample data',
+                      'ڈیمو موڈ · نمونہ ڈیٹا',
                     ),
                   ),
                 ],
-              ),
+                const SizedBox(height: 14),
+                LLSegmented(
+                  onHero: true,
+                  values: const ['Donor', 'Requester'],
+                  labelFor: (role) => role == 'Donor'
+                      ? _copy('Donor', 'عطیہ دہندہ')
+                      : _copy('Requester', 'درخواست گزار'),
+                  selected: donorRole ? 'Donor' : 'Requester',
+                  onChanged: (role) {
+                    final isDonor = role == 'Donor';
+                    store
+                      ..setValue('role', role.toLowerCase())
+                      ..setMapValue('profile', {
+                        ...profile,
+                        'donorRole': isDonor,
+                      });
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 22),
-            _profileSectionHeading(_copy('Account', 'اکاؤنٹ')),
-            _profileMenuGroup([
-              _profileMenuTile(
-                Icons.edit_outlined,
-                _copy('Edit profile', 'پروفائل میں ترمیم'),
-                null,
-                'G-13',
-              ),
-              _profileMenuTile(
-                Icons.tune,
-                _copy(
-                  'Availability and quiet hours',
-                  'دستیابی اور خاموش اوقات',
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: LLSpacing.screen),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 16),
+                _profileSectionHeading(_copy('Account', 'اکاؤنٹ')),
+                _profileMenuGroup([
+                  _profileMenuTile(
+                    Icons.edit_outlined,
+                    _copy('Edit profile', 'پروفائل میں ترمیم'),
+                    null,
+                    'G-13',
+                  ),
+                  _profileMenuTile(
+                    Icons.tune,
+                    _copy(
+                      'Availability and quiet hours',
+                      'دستیابی اور خاموش اوقات',
+                    ),
+                    profile['availabilitySummary'] as String? ??
+                        _copy(
+                          'Demo availability and alert preferences',
+                          'ڈیمو دستیابی اور الرٹس کی ترجیحات',
+                        ),
+                    'D-19',
+                  ),
+                  _profileMenuTile(
+                    Icons.description_outlined,
+                    _copy('Health questionnaire', 'صحت کا سوالنامہ'),
+                    profile['healthAnswers'] is Map
+                        ? _copy(
+                            'Saved · re-confirmed before each request',
+                            'محفوظ ہے · ہر درخواست سے پہلے دوبارہ تصدیق',
+                          )
+                        : _copy(
+                            'Review your sample answers',
+                            'اپنے نمونہ جوابات دیکھیں',
+                          ),
+                    'D-03',
+                  ),
+                ]),
+                const SizedBox(height: 18),
+                _profileSectionHeading(
+                  _copy('Privacy and language', 'رازداری اور زبان'),
                 ),
-                _copy(
-                  'Demo availability and alerts preferences',
-                  'ڈیمو دستیابی اور الرٹس کی ترجیحات',
+                _profileMenuGroup([
+                  _profileMenuTile(
+                    Icons.shield_outlined,
+                    _copy('Privacy and data', 'رازداری اور ڈیٹا'),
+                    null,
+                    'G-16',
+                  ),
+                  _profileMenuTile(
+                    Icons.language,
+                    _copy('Language and theme', 'زبان اور تھیم'),
+                    null,
+                    'G-15',
+                  ),
+                ]),
+                const SizedBox(height: 18),
+                _profileSectionHeading(_copy('Support', 'معاونت')),
+                _profileMenuGroup([
+                  _profileMenuTile(
+                    Icons.help_outline,
+                    _copy('Help centre', 'مدد مرکز'),
+                    null,
+                    'G-17',
+                  ),
+                  _profileMenuTile(
+                    Icons.flag_outlined,
+                    _copy('Report a problem', 'مسئلہ رپورٹ کریں'),
+                    null,
+                    'G-19',
+                  ),
+                  _profileMenuTile(
+                    Icons.settings_outlined,
+                    _copy('Settings', 'ترتیبات'),
+                    null,
+                    'G-14',
+                  ),
+                  LLListTile(
+                    title: _copy('Sign out · Demo', 'سائن آؤٹ · ڈیمو'),
+                    leading: const Icon(Icons.logout),
+                    onTap: () => context.go(LLRoutePaths.splash),
+                  ),
+                ]),
+                const SizedBox(height: 16),
+                Text(
+                  _copy(
+                    'Sample data: names, hospitals and numbers on these '
+                        'screens are examples.',
+                    'نمونہ ڈیٹا: ان اسکرینز کے نام، ہسپتال اور نمبر مثالیں '
+                        'ہیں۔',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
-                'D-19',
-              ),
-              _profileMenuTile(
-                Icons.health_and_safety_outlined,
-                _copy('Health questionnaire', 'صحت سے متعلق سوالنامہ'),
-                _copy(
-                  'Review your saved sample answers',
-                  'اپنے محفوظ نمونہ جوابات دیکھیں',
-                ),
-                'D-03',
-              ),
-            ]),
-            const SizedBox(height: 20),
-            _profileSectionHeading(
-              _copy('Privacy and language', 'رازداری اور زبان'),
+              ],
             ),
-            _profileMenuGroup([
-              _profileMenuTile(
-                Icons.privacy_tip_outlined,
-                _copy('Privacy and consents', 'رازداری اور رضامندی'),
-                null,
-                'G-16',
-              ),
-              _profileMenuTile(
-                Icons.language,
-                _copy('Language', 'زبان'),
-                null,
-                'G-15',
-              ),
-              _profileMenuTile(
-                Icons.settings_outlined,
-                _copy('Settings', 'ترتیبات'),
-                _copy(
-                  'Theme, accessibility and preferences',
-                  'تھیم، رسائی اور ترجیحات',
-                ),
-                'G-14',
-              ),
-              _profileMenuTile(
-                Icons.help_outline,
-                _copy('Help', 'مدد'),
-                null,
-                'G-17',
-              ),
-            ]),
-            const SizedBox(height: 12),
-            LLListTile(
-              title: _copy('Sign out · Demo', 'سائن آؤٹ · ڈیمو'),
-              leading: const Icon(Icons.logout),
-              onTap: () => context.go(LLRoutePaths.splash),
-            ),
-          ],
-        ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: LLBottomNav(
+        selectedIndex: 4,
+        inboxBadge: unread,
+        labels: [
+          _copy('Home', 'گھر'),
+          _copy('Activity', 'سرگرمی'),
+          _copy('Need blood', 'خون چاہیے'),
+          _copy('Inbox', 'ان باکس'),
+          _copy('Profile', 'پروفائل'),
+        ],
+        onDestinationSelected: (index) => context.go(switch (index) {
+          0 => LLRoutePaths.donorJourney('D-06'),
+          1 => LLRoutePaths.donorJourney('D-15'),
+          2 => LLRoutePaths.mobileScreen('R-01'),
+          3 => LLRoutePaths.mobileScreen('G-11'),
+          _ => LLRoutePaths.mobileScreen('G-12'),
+        }),
       ),
     );
   }
@@ -2610,25 +2606,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
-  Widget _profileMenuGroup(List<Widget> children) => ClipRRect(
-    borderRadius: BorderRadius.circular(LLRadii.card),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: LLColors.redTint50.withValues(alpha: .55)),
-        borderRadius: BorderRadius.circular(LLRadii.card),
-        boxShadow: const [
-          BoxShadow(
-            color: LLColors.shadowSoft,
-            blurRadius: 14,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
+  Widget _profileMenuGroup(List<Widget> children) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: llPanelDecoration(context, dark),
       child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(LLRadii.card),
-        clipBehavior: Clip.antiAlias,
+        type: MaterialType.transparency,
         child: Column(
           children: [
             for (var i = 0; i < children.length; i++) ...[
@@ -2636,30 +2619,39 @@ class _GeneralScreenState extends State<GeneralScreen> {
               if (i < children.length - 1)
                 Divider(
                   height: 1,
-                  color: LLColors.redTint50.withValues(alpha: .45),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: .1),
                 ),
             ],
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _profileMenuTile(
     IconData icon,
     String title,
     String? subtitle,
     String screenId,
-  ) => LLListTile(
-    title: title,
-    subtitle: subtitle,
-    leading: CircleAvatar(
-      backgroundColor: LLColors.redTint25.withValues(alpha: .36),
-      foregroundColor: LLColors.deepShadow,
-      child: Icon(icon),
-    ),
-    onTap: () => context.go(LLRoutePaths.mobileScreen(screenId)),
-  );
+  ) {
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return LLListTile(
+      title: title,
+      subtitle: subtitle,
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: ink.withValues(alpha: .07),
+          borderRadius: BorderRadius.circular(LLRadii.input),
+        ),
+        child: Icon(icon, size: 22, color: ink),
+      ),
+      onTap: () => context.go(LLRoutePaths.mobileScreen(screenId)),
+    );
+  }
 
   Map<String, Object?> _currentProfileDraft() => {
     ..._savedProfile,

@@ -52,7 +52,7 @@ void main() {
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -900));
       await pumpBounded(tester);
-      await tester.tap(find.text('Review request'));
+      await tester.tap(find.text('Accept'));
       await pumpBounded(tester);
       expect(find.text('Sample component'), findsOneWidget);
       expect(find.text('Sample Hospital'), findsWidgets);

@@ -18,6 +18,51 @@ const _proofScreens = <(String, String)>[
   ('G-12', '/screen/G-12'),
 ];
 
+/// The prototype's own sample content, so goldens compare like with like.
+/// Used only by the `design_*` goldens; never shipped in the app.
+Map<String, Object?> _designSeed(bool urdu) => {
+  'profile': {
+    'name': urdu ? 'عائشہ ملک' : 'Ayesha Malik',
+    'bloodGroup': 'O-',
+    'bloodGroupVerified': true,
+    'donorSince': urdu ? 'دسمبر 2025' : 'Dec 2025',
+    'availabilitySummary': urdu
+        ? 'دستیاب · خاموش اوقات رات 11 سے صبح 6'
+        : 'Available · quiet 11 PM to 6 AM',
+    'healthAnswers': <String, Object?>{},
+  },
+  'donorHistory': [
+    for (var i = 0; i < 3; i++) <String, Object?>{'id': 'h$i'},
+  ],
+  'activeDonorRequestId': 'design',
+  'requests': [
+    <String, Object?>{
+      'id': 'design',
+      'bloodGroup': 'O-',
+      'component': urdu ? 'ریڈ سیلز' : 'red cells',
+      'units': urdu ? '2 یونٹ' : '2 units',
+      'hospital': urdu
+          ? 'سینٹ میری میڈیکل سینٹر'
+          : 'St. Mary’s Medical Center',
+      'urgency': 'emergency',
+      'respondWithinSeconds': 2500,
+      'responseWindowSeconds': 3600,
+      'distanceKm': 2.0,
+      'etaMinutes': 8,
+    },
+  ],
+};
+
+const _designVariants =
+    <({String suffix, String language, String theme, double scale})>[
+      (suffix: 'en_light_1x', language: 'en', theme: 'light', scale: 1),
+      (suffix: 'en_dark_1x', language: 'en', theme: 'dark', scale: 1),
+      (suffix: 'ur_light_1x', language: 'ur', theme: 'light', scale: 1),
+      (suffix: 'ur_dark_1x', language: 'ur', theme: 'dark', scale: 1),
+      (suffix: 'en_light_2x', language: 'en', theme: 'light', scale: 2),
+      (suffix: 'ur_dark_2x', language: 'ur', theme: 'dark', scale: 2),
+    ];
+
 const _proofVariants =
     <({String suffix, String language, String theme, double scale})>[
       (suffix: 'en_light_1x', language: 'en', theme: 'light', scale: 1),
@@ -45,11 +90,21 @@ void main() {
     await icons.load();
   });
 
-  for (final (screenId, route) in _proofScreens) {
-    for (final variant in _proofVariants) {
-      testWidgets('$screenId golden ${variant.suffix}', (tester) async {
+  final cases = [
+    for (final (screenId, route) in _proofScreens)
+      for (final variant in _proofVariants) (screenId, route, variant, false),
+    for (final (screenId, route) in const [
+      ('D-07', '/donor/D-07'),
+      ('G-12', '/screen/G-12'),
+    ])
+      for (final variant in _designVariants) (screenId, route, variant, true),
+  ];
+  for (final (screenId, route, variant, design) in cases) {
+      final name = '${design ? 'design_' : ''}${screenId}_${variant.suffix}';
+      testWidgets('golden $name', (tester) async {
         SharedPreferences.setMockInitialValues({
           DemoStore.storageKey: jsonEncode({
+            if (design) ..._designSeed(variant.language == 'ur'),
             'language': variant.language,
             'theme': variant.theme,
           }),
@@ -65,7 +120,7 @@ void main() {
 
         await tester.pumpWidget(
           LifeLinkApp(
-            key: ValueKey('$screenId-${variant.suffix}'),
+            key: ValueKey(name),
             initialLocation: route,
           ),
         );
@@ -80,9 +135,8 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(LifeLinkApp),
-          matchesGoldenFile('goldens/${screenId}_${variant.suffix}.png'),
+          matchesGoldenFile('goldens/$name.png'),
         );
       });
-    }
   }
 }
