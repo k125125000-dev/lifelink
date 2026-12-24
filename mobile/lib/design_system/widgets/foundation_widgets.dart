@@ -1186,7 +1186,7 @@ class LLListTile extends StatelessWidget {
             ),
           ),
     horizontalTitleGap: 14,
-    minTileHeight: 56,
+    minTileHeight: 60,
     leading: leading,
     trailing: trailing ?? const Icon(Icons.chevron_right),
     onTap: onTap,
