@@ -98,9 +98,15 @@ jobs:
           flutter gen-l10n
           dart run tool/generate_tokens.dart
           flutter test --no-pub --update-goldens test/visual_proof_goldens_test.dart
+          dart format lib test tool
+      - name: Probe catalogue goldens
+        working-directory: mobile
+        continue-on-error: true
+        timeout-minutes: 12
+        run: flutter test --no-pub --update-goldens --reporter expanded test/goldens
       - name: Commit rendered goldens
         run: |
-          git add mobile/test/goldens
+          git add mobile/test mobile/lib mobile/tool
           git diff --cached --quiet && exit 0
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com

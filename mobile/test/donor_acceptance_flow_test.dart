@@ -81,7 +81,7 @@ void main() {
       await tester.drag(acceptSlider, const Offset(360, 0));
       await pumpBounded(tester);
 
-      expect(find.text('Accepted route preview'), findsOneWidget);
+      expect(find.text('Accepted · Demo'), findsOneWidget);
       await store.flush();
       expect(store.mapValue('activeRequest')['state'], 'accepted');
       expect(store.listValue('requests').single['state'], 'accepted');

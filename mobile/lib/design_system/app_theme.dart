@@ -108,6 +108,7 @@ abstract final class LifeLinkTheme {
           ),
           textStyle: const TextStyle(
             fontFamily: LLTypography.latin,
+            fontFamilyFallback: [LLTypography.urdu],
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -118,7 +119,10 @@ abstract final class LifeLinkTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LLRadii.button),
           ),
-          textStyle: const TextStyle(fontFamily: LLTypography.latin),
+          textStyle: const TextStyle(
+            fontFamily: LLTypography.latin,
+            fontFamilyFallback: [LLTypography.urdu],
+          ),
         ),
       ),
     );

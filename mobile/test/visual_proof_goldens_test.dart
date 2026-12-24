@@ -70,6 +70,13 @@ void main() {
           ),
         );
         await pumpBounded(tester);
+        // Decode asset images first so they appear in the captured frame.
+        await tester.runAsync(() async {
+          for (final element in find.byType(Image).evaluate()) {
+            await precacheImage((element.widget as Image).image, element);
+          }
+        });
+        await pumpBounded(tester);
         expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(LifeLinkApp),

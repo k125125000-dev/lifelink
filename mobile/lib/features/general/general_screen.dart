@@ -2426,6 +2426,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           ),
                           Text(
                             bloodGroup,
+                            textDirection: TextDirection.ltr,
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(
                                   color: LLColors.pureWhite,
@@ -2472,7 +2473,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     child: Text(
                       _copy(
                         'Blood group $bloodGroup · self-declared sample',
-                        'بلڈ گروپ $bloodGroup · خود درج کردہ نمونہ',
+                        'بلڈ گروپ \u2066$bloodGroup\u2069 · خود درج کردہ نمونہ',
                       ),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(

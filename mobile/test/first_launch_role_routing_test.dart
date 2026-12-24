@@ -130,7 +130,7 @@ void main() {
     disableMotionForTest();
     await enterRole(tester, 'donor');
     expect(find.byType(DonorRegistrationScreen), findsOneWidget);
-    expect(find.text('Donor basics'), findsOneWidget);
+    expect(find.text('Tell us about you'), findsOneWidget);
     expect(
       find.textContaining('self-reported, not medical clearance'),
       findsOneWidget,

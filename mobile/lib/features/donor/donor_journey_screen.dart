@@ -386,6 +386,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                 child: Center(
                   child: Text(
                     group,
+                    textDirection: TextDirection.ltr,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: LLColors.pureWhite,
                       fontWeight: FontWeight.w800,
@@ -465,7 +466,11 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
         const SizedBox(height: 12),
         Row(
           children: [
-            _alertFact(_c('Group', 'گروپ'), group),
+            _alertFact(
+              _c('Group', 'گروپ'),
+              group,
+              valueDirection: TextDirection.ltr,
+            ),
             const SizedBox(width: 8),
             _alertFact(_c('Component', 'اجزا'), component),
             const SizedBox(width: 8),
@@ -502,7 +507,11 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     );
   }
 
-  Widget _alertFact(String label, String value) => Expanded(
+  Widget _alertFact(
+    String label,
+    String value, {
+    TextDirection? valueDirection,
+  }) => Expanded(
     child: LLGlassCard(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -512,6 +521,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           const SizedBox(height: 5),
           Text(
             value,
+            textDirection: valueDirection,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(
