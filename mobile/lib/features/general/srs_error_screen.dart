@@ -30,7 +30,7 @@ class SrsErrorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: LLAppBar(title: 'LifeLink'),
+      appBar: const LLAppBar(title: 'LifeLink'),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(LLSpacing.screen),

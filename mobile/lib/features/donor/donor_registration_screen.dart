@@ -596,9 +596,9 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
                       )
                     : _copy(
                         'Your response · ${_healthQuestionIndex + 1} / '
-                        '${questions.length}',
+                            '${questions.length}',
                         'آپ کا جواب · ${_healthQuestionIndex + 1} / '
-                        '${questions.length}',
+                            '${questions.length}',
                       ),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelLarge,

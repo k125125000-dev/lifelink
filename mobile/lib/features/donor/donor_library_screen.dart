@@ -1726,10 +1726,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         Semantics(
           image: true,
           label: _c(
-            'Illustrative map with three sample centre pins. Map positions and '
-            'distances are not live.',
+            'Illustrative map with three sample centre pins. Map positions '
+                'and distances are not live.',
             'تین نمونہ مراکز والا نمائشی نقشہ۔ مقامات اور فاصلے براہ راست '
-            'نہیں۔',
+                'نہیں۔',
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(LLRadii.card),
@@ -1748,9 +1748,9 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
             kind: LLBannerKind.info,
             message: _c(
               'Location is off. Showing sample centres by district; no device '
-              'location is used.',
+                  'location is used.',
               'مقام بند ہے۔ ضلع کے مطابق نمونہ مراکز دکھائے گئے ہیں؛ آلے کا '
-              'مقام استعمال نہیں ہوتا۔',
+                  'مقام استعمال نہیں ہوتا۔',
             ),
           ),
         if (mapsDown) ...[
@@ -1758,9 +1758,9 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
             kind: LLBannerKind.error,
             message: _c(
               'Directions are unavailable in this Demo preview. You can still '
-              'view the sample centre details.',
+                  'view the sample centre details.',
               'اس ڈیمو میں راستے دستیاب نہیں۔ نمونہ مرکز کی تفصیل دیکھی جا '
-              'سکتی ہے۔',
+                  'سکتی ہے۔',
             ),
           ),
           const SizedBox(height: LLSpacing.cardGap),
@@ -1856,9 +1856,9 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         Text(
           _c(
             'All names, distances, hours, campaigns, and stock shown here are '
-            'illustrative sample data, not live centre information.',
+                'illustrative sample data, not live centre information.',
             'تمام نام، فاصلے، اوقات، مہمات اور اسٹاک نمائشی نمونہ ڈیٹا ہیں، '
-            'براہ راست مرکز کی معلومات نہیں۔',
+                'براہ راست مرکز کی معلومات نہیں۔',
           ),
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -2085,30 +2085,31 @@ class _CentreMapPainter extends CustomPainter {
     );
     final parkPaint = Paint()
       ..color = darkMode ? const Color(0xFF354D3E) : const Color(0xFFD0E4CF);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * .04,
-          size.height * .08,
-          size.width * .28,
-          size.height * .28,
+    canvas
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            size.width * .04,
+            size.height * .08,
+            size.width * .28,
+            size.height * .28,
+          ),
+          const Radius.circular(24),
         ),
-        const Radius.circular(24),
-      ),
-      parkPaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * .68,
-          size.height * .58,
-          size.width * .26,
-          size.height * .28,
+        parkPaint,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            size.width * .68,
+            size.height * .58,
+            size.width * .26,
+            size.height * .28,
+          ),
+          const Radius.circular(28),
         ),
-        const Radius.circular(28),
-      ),
-      parkPaint,
-    );
+        parkPaint,
+      );
     final roadPaint = Paint()
       ..color = darkMode ? const Color(0xFF68756D) : const Color(0xFFFAFCF8)
       ..style = PaintingStyle.stroke
@@ -2165,16 +2166,17 @@ class _CentreMapPainter extends CustomPainter {
         points[i].dy * size.height,
       );
       final selected = i == selectedIndex;
-      canvas.drawCircle(
-        point,
-        selected ? 17 : 13,
-        Paint()..color = LLColors.deepCrimson,
-      );
-      canvas.drawCircle(
-        point,
-        selected ? 7 : 5,
-        Paint()..color = LLColors.pureWhite,
-      );
+      canvas
+        ..drawCircle(
+          point,
+          selected ? 17 : 13,
+          Paint()..color = LLColors.deepCrimson,
+        )
+        ..drawCircle(
+          point,
+          selected ? 7 : 5,
+          Paint()..color = LLColors.pureWhite,
+        );
     }
   }
 

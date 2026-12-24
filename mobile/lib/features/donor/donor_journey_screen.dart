@@ -320,15 +320,15 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             message: taken
                 ? _c(
                     'Another donor has already accepted this sample request. '
-                    'No action is needed.',
-                    'ایک اور عطیہ دہندہ یہ نمونہ درخواست قبول کر چکا ہے۔ آپ کو '
-                    'کچھ کرنے کی ضرورت نہیں۔',
+                        'No action is needed.',
+                    'ایک اور عطیہ دہندہ یہ نمونہ درخواست قبول کر چکا ہے۔ آپ '
+                        'کو کچھ کرنے کی ضرورت نہیں۔',
                   )
                 : _c(
                     'The requester or blood bank closed this sample request. '
-                    'No further response is needed.',
+                        'No further response is needed.',
                     'درخواست گزار یا بلڈ بینک نے یہ نمونہ درخواست بند کر دی '
-                    'ہے۔ مزید جواب درکار نہیں۔',
+                        'ہے۔ مزید جواب درکار نہیں۔',
                   ),
             icon: taken ? Icons.check_circle_outline : Icons.lock_outline,
             action: LLButton(
