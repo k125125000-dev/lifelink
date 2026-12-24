@@ -56,7 +56,8 @@ void main() {
     expect(find.textContaining('00:45'), findsOneWidget);
     expect(
       find.bySemanticsLabel(
-        'Demo route progress 25 percent; sample marker only, no live location.',
+        'Demo route progress 25 percent; '
+        'schematic marker only, no device location.',
       ),
       findsOneWidget,
     );

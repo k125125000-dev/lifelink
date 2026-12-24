@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/design_system/widgets/foundation_widgets.dart';
+import 'package:lifelink_mobile/features/requester/need_blood_screen.dart';
 import 'package:lifelink_mobile/features/requester/request_activity_screen.dart';
 import 'package:lifelink_mobile/features/requester/request_status_timeline_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,6 +106,6 @@ void main() {
     );
     await tester.tap(find.text('Create a request'));
     await pumpBounded(tester);
-    expect(find.text('Need blood'), findsOneWidget);
+    expect(find.byType(NeedBloodScreen), findsOneWidget);
   });
 }

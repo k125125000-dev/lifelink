@@ -121,50 +121,13 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                                   ),
                                 ],
                               ),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.favorite_rounded,
-                                    size: 77,
-                                    color: LLColors.lifeRed,
-                                    shadows: [
-                                      Shadow(
-                                        color: LLColors.redGlowShadow,
-                                        blurRadius: 20,
-                                      ),
-                                    ],
-                                  ),
-                                  Positioned(
-                                    bottom: 22,
-                                    child: Container(
-                                      width: 42,
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        color: LLColors.pureWhite,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: LLColors.deepCrimson,
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: const Icon(
-                                        Icons.monitor_heart_outlined,
-                                        color: LLColors.lifeRed,
-                                        size: 25,
-                                      ),
-                                    ),
-                                  ),
-                                  const Positioned(
-                                    top: 25,
-                                    right: 24,
-                                    child: Icon(
-                                      Icons.bloodtype_rounded,
-                                      color: LLColors.deepCrimson,
-                                      size: 22,
-                                    ),
-                                  ),
-                                ],
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(30),
+                                child: Image.asset(
+                                  'assets/brand/lifelink-logo.webp',
+                                  fit: BoxFit.cover,
+                                  excludeFromSemantics: true,
+                                ),
                               ),
                             ),
                           ),

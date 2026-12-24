@@ -3,6 +3,7 @@ import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
 import 'package:lifelink_mobile/features/donor/donor_registration_screen.dart';
+import 'package:lifelink_mobile/features/donor/health_question_set.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,9 +57,17 @@ void main() {
       expect(find.text('Sample component'), findsOneWidget);
       expect(find.text('Sample Hospital'), findsWidgets);
 
+      store.setMapValue('profile', {
+        'healthAnswers': {
+          for (final question in HealthQuestionSet.demoSample.questions)
+            question.id: false,
+        },
+      });
+      await pumpBounded(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -1100));
       await pumpBounded(tester);
       for (final affirmation in [
+        'I have reviewed and reconfirm these answers for this request.',
         'I feel well today',
         'I can reach the centre before the deadline',
         'I understand final screening is done at the centre',

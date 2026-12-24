@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
+import 'package:lifelink_mobile/core/permissions/permission_service.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/features/donor/donor_registration_screen.dart';
 import 'package:lifelink_mobile/features/general/general_screen.dart';
@@ -15,7 +16,12 @@ void main() {
   Future<void> enterRole(WidgetTester tester, String role) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-07'));
+    await tester.pumpWidget(
+      LifeLinkApp(
+        initialLocation: '/screen/G-07',
+        permissionService: FakePermissionService(),
+      ),
+    );
     await pumpBounded(tester);
     await tester.tap(
       find.text(role == 'donor' ? 'I want to donate' : 'I need blood'),
@@ -28,15 +34,11 @@ void main() {
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -1400));
     await pumpBounded(tester);
-    await tester.tap(find.text('Accept and continue · Demo'));
-    await pumpBounded(tester);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -1200));
+    await tester.tap(find.text('I agree and continue'));
     await pumpBounded(tester);
     await tester.tap(find.text('Not now'));
     await pumpBounded(tester);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -1000));
-    await pumpBounded(tester);
-    await tester.tap(find.text('Continue · Demo'));
+    await tester.tap(find.text('Continue'));
     await pumpBounded(tester);
   }
 
@@ -46,36 +48,22 @@ void main() {
     disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-09'));
-    await pumpBounded(tester);
-    await tester.scrollUntilVisible(
-      find.text('System permission unavailable · Demo'),
-      160,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    final unavailable = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('System permission unavailable · Demo'),
-        matching: find.byType(FilledButton),
+    final permissions = FakePermissionService();
+    await tester.pumpWidget(
+      LifeLinkApp(
+        initialLocation: '/screen/G-09',
+        permissionService: permissions,
       ),
     );
-    expect(unavailable.onPressed, isNull);
+    await pumpBounded(tester);
 
     var store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
     expect(store.boolValue('notificationsEnabled'), isFalse);
-    await tester.scrollUntilVisible(
-      find.text('Not now'),
-      160,
-      scrollable: find.byType(Scrollable).first,
-    );
     await tester.tap(find.text('Not now'));
     await pumpBounded(tester);
 
-    expect(
-      find.text('Two separate choices · both off by default'),
-      findsOneWidget,
-    );
+    expect(permissions.notificationRequestCount, 0);
+    expect(find.text('Help that starts close to you'), findsOneWidget);
     store = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)));
     expect(store.boolValue('notificationsEnabled'), isFalse);
     expect(tester.takeException(), isNull);
@@ -87,7 +75,12 @@ void main() {
     disableMotionForTest();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/G-10'));
+    await tester.pumpWidget(
+      LifeLinkApp(
+        initialLocation: '/screen/G-10',
+        permissionService: FakePermissionService(),
+      ),
+    );
     await pumpBounded(tester);
 
     final screen = DemoStoreScope.of(tester.element(find.byType(GeneralScreen)))
@@ -114,12 +107,7 @@ void main() {
     expect(screen.boolValue('approximateLocation'), isTrue);
     expect(screen.boolValue('liveLocationConsent'), isTrue);
 
-    await tester.scrollUntilVisible(
-      find.text('Continue · Demo'),
-      140,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Continue · Demo'));
+    await tester.tap(find.text('Continue'));
     await pumpBounded(tester);
     expect(find.byType(RequesterHomeScreen), findsOneWidget);
   });

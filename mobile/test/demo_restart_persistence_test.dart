@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelink_mobile/app.dart';
+import 'package:lifelink_mobile/core/permissions/permission_service.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
 import 'package:lifelink_mobile/features/general/general_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,11 +16,13 @@ void main() {
     'notification state and requester/report form drafts survive app restart',
     (tester) async {
       disableMotionForTest();
+      final permissions = FakePermissionService()
+        ..notificationState = PermissionOutcome.granted;
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
-        const LifeLinkApp(initialLocation: '/screen/G-19'),
+        LifeLinkApp(initialLocation: '/screen/G-19', permissionService: permissions),
       );
       await pumpBounded(tester);
 
@@ -85,11 +88,11 @@ void main() {
       ).go('/screen/G-09');
       await pumpBounded(tester);
       await tester.scrollUntilVisible(
-        find.text('Alerts enabled · Demo'),
+        find.text('Alerts allowed'),
         180,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Alerts enabled · Demo'), findsOneWidget);
+      expect(find.text('Alerts allowed'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

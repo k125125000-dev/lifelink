@@ -75,3 +75,34 @@ jobs:
           name: lifelink-android-release-apks
           path: mobile/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
+
+  # Renders golden screenshots on request and commits them to the same branch,
+  # so they can be reviewed. Only runs when the commit message asks for it.
+  goldens:
+    if: contains(github.event.head_commit.message, '[render-goldens]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Render goldens
+        working-directory: mobile
+        run: |
+          cp env.example.json env.json
+          flutter pub get
+          flutter gen-l10n
+          dart run tool/generate_tokens.dart
+          flutter test --no-pub --update-goldens test/visual_proof_goldens_test.dart
+      - name: Commit rendered goldens
+        run: |
+          git add mobile/test/goldens
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "test(A8): render goldens for review"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

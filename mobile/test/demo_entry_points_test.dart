@@ -27,8 +27,8 @@ void main() {
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -1000));
     await pumpBounded(tester);
-    await tester.ensureVisible(find.text('Try donor Demo journey'));
-    await tester.tap(find.text('Try donor Demo journey'));
+    await tester.ensureVisible(find.text('Donor · Demo · sample data'));
+    await tester.tap(find.text('Donor · Demo · sample data'));
     await pumpBounded(tester);
     expect(find.byType(DonorRegistrationScreen), findsOneWidget);
     final donorStore = DemoStoreScope.of(
@@ -43,8 +43,8 @@ void main() {
     await pumpBounded(tester);
     await tester.drag(find.byType(ListView).first, const Offset(0, -1000));
     await pumpBounded(tester);
-    await tester.ensureVisible(find.text('Try requester Demo journey'));
-    await tester.tap(find.text('Try requester Demo journey'));
+    await tester.ensureVisible(find.text('Requester · Demo · sample data'));
+    await tester.tap(find.text('Requester · Demo · sample data'));
     await pumpBounded(tester);
     expect(find.byType(RequesterHomeScreen), findsOneWidget);
     final requesterStore = DemoStoreScope.of(

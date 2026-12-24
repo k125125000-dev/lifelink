@@ -19,13 +19,18 @@ void main() {
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-19'));
     await pumpBounded(tester);
 
-    final switches = find.byType(Switch);
-    expect(switches, findsNWidgets(2));
-    await tester.ensureVisible(switches.first);
-    await tester.tap(switches.first);
+    final availability = find.widgetWithText(
+      SwitchListTile,
+      'Available for requests',
+    );
+    final quietHours = find.widgetWithText(SwitchListTile, 'Quiet hours');
+    expect(availability, findsOneWidget);
+    expect(quietHours, findsOneWidget);
+    await tester.ensureVisible(availability);
+    await tester.tap(availability);
     await pumpBounded(tester);
-    await tester.ensureVisible(switches.last);
-    await tester.tap(switches.last);
+    await tester.ensureVisible(quietHours);
+    await tester.tap(quietHours);
     await pumpBounded(tester);
 
     final store = DemoStoreScope.of(
