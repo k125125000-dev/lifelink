@@ -41,9 +41,7 @@ Map<String, Object?> _designSeed(bool urdu) => {
       'bloodGroup': 'O-',
       'component': urdu ? 'ریڈ سیلز' : 'red cells',
       'units': urdu ? '2 یونٹ' : '2 units',
-      'hospital': urdu
-          ? 'سینٹ میری میڈیکل سینٹر'
-          : 'St. Mary’s Medical Center',
+      'hospital': urdu ? 'سینٹ میری میڈیکل سینٹر' : 'St. Mary’s Medical Center',
       'urgency': 'emergency',
       'respondWithinSeconds': 2500,
       'responseWindowSeconds': 3600,
@@ -100,43 +98,40 @@ void main() {
       for (final variant in _designVariants) (screenId, route, variant, true),
   ];
   for (final (screenId, route, variant, design) in cases) {
-      final name = '${design ? 'design_' : ''}${screenId}_${variant.suffix}';
-      testWidgets('golden $name', (tester) async {
-        SharedPreferences.setMockInitialValues({
-          DemoStore.storageKey: jsonEncode({
-            if (design) ..._designSeed(variant.language == 'ur'),
-            'language': variant.language,
-            'theme': variant.theme,
-          }),
-        });
-        disableMotionForTest();
-        tester.binding.platformDispatcher.textScaleFactorTestValue =
-            variant.scale;
-        addTearDown(
-          tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
-        );
-        await tester.binding.setSurfaceSize(const Size(390, 844));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-
-        await tester.pumpWidget(
-          LifeLinkApp(
-            key: ValueKey(name),
-            initialLocation: route,
-          ),
-        );
-        await pumpBounded(tester);
-        // Decode asset images first so they appear in the captured frame.
-        await tester.runAsync(() async {
-          for (final element in find.byType(Image).evaluate()) {
-            await precacheImage((element.widget as Image).image, element);
-          }
-        });
-        await pumpBounded(tester);
-        expect(tester.takeException(), isNull);
-        await expectLater(
-          find.byType(LifeLinkApp),
-          matchesGoldenFile('goldens/$name.png'),
-        );
+    final name = '${design ? 'design_' : ''}${screenId}_${variant.suffix}';
+    testWidgets('golden $name', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        DemoStore.storageKey: jsonEncode({
+          if (design) ..._designSeed(variant.language == 'ur'),
+          'language': variant.language,
+          'theme': variant.theme,
+        }),
       });
+      disableMotionForTest();
+      tester.binding.platformDispatcher.textScaleFactorTestValue =
+          variant.scale;
+      addTearDown(
+        tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+      );
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        LifeLinkApp(key: ValueKey(name), initialLocation: route),
+      );
+      await pumpBounded(tester);
+      // Decode asset images first so they appear in the captured frame.
+      await tester.runAsync(() async {
+        for (final element in find.byType(Image).evaluate()) {
+          await precacheImage((element.widget as Image).image, element);
+        }
+      });
+      await pumpBounded(tester);
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byType(LifeLinkApp),
+        matchesGoldenFile('goldens/$name.png'),
+      );
+    });
   }
 }

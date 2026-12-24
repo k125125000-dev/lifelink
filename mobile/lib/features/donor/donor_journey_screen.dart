@@ -149,7 +149,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     return Scaffold(
       appBar:
           widget.screenId == 'D-09' ||
-              (_showsAlertPage && _pageState != DonorPageState.loading &&
+              (_showsAlertPage &&
+                  _pageState != DonorPageState.loading &&
                   _pageState != DonorPageState.empty)
           ? null
           : LLAppBar(
@@ -484,9 +485,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                     LLButton(
                       label: _c('Try again', 'دوبارہ کوشش کریں'),
                       variant: LLButtonVariant.outline,
-                      onPressed: () => setState(
-                        () => _pageState = DonorPageState.success,
-                      ),
+                      onPressed: () =>
+                          setState(() => _pageState = DonorPageState.success),
                     ),
                     const SizedBox(height: 10),
                   ],
@@ -684,7 +684,9 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     final decline = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(_c('Decline this request?', 'کیا آپ معذرت کرنا چاہتے ہیں؟')),
+        title: Text(
+          _c('Decline this request?', 'کیا آپ معذرت کرنا چاہتے ہیں؟'),
+        ),
         content: Text(
           _c(
             'That is fine. Nothing is shared with the requester.',

@@ -1028,9 +1028,7 @@ class LLDockedActions extends StatelessWidget {
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
                   foregroundColor: LLColors.pureWhite,
-                  minimumSize: const Size.fromHeight(
-                    LLSpacing.emergencyTarget,
-                  ),
+                  minimumSize: const Size.fromHeight(LLSpacing.emergencyTarget),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 8,

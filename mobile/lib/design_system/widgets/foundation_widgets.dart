@@ -1165,9 +1165,10 @@ class LLListTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     title: Text(
       title,
-      style: Theme.of(
-        context,
-      ).textTheme.bodyLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+      ),
     ),
     subtitle: subtitle == null
         ? null
