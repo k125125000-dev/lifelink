@@ -239,7 +239,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             message: _c(
               'Offline. Saved details are shown; updates will wait '
                   'until you reconnect.',
-              'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ '
+              'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ '
+                          'دوبارہ '
                   'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
             ),
             kind: LLBannerKind.offline,
@@ -251,7 +252,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             message: _c(
               'This information could not be refreshed. Try again '
                   'when connected.',
-              'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ '
+              'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر '
+                          'دوبارہ '
                   'کوشش کریں۔',
             ),
             kind: LLBannerKind.error,
@@ -400,7 +402,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           children: [
             LLHeroPanel(
               kind: LLHeroKind.alert,
-              padding: EdgeInsets.fromLTRB(20, math.max(50, top + 4), 20, 42),
+              padding: EdgeInsets.fromLTRB(20, math.max(48, top + 4), 20, 42),
               child: Column(
                 children: [
                   Stack(
@@ -430,6 +432,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  if (_isUrdu) const SizedBox(height: 4),
                   Text(
                     _c(
                       '$units of ${component.toLowerCase()} needed',
@@ -442,6 +445,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                       FontWeight.w800,
                     ).copyWith(letterSpacing: _isUrdu ? 0 : -.6),
                   ),
+                  if (_isUrdu) const SizedBox(height: 4),
                   const SizedBox(height: 6),
                   Text(
                     distance == null ? hospital : '$hospital · $distance',
@@ -473,7 +477,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                         message: _c(
                           'Offline. Saved details are shown; updates will wait '
                               'until you reconnect.',
-                          'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ '
+                          'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ '
+                          'دوبارہ '
                               'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
                         ),
                         kind: LLBannerKind.offline,
@@ -485,7 +490,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                         message: _c(
                           'This information could not be refreshed. Try again '
                               'when connected.',
-                          'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ '
+                          'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر '
+                          'دوبارہ '
                               'کوشش کریں۔',
                         ),
                         kind: LLBannerKind.error,
@@ -512,14 +518,14 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: LLFactTile(
-                            label: _c('Component', 'اجزا'),
+                            label: _c('Component', 'جزو'),
                             value: component,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: LLFactTile(
-                            label: _c('Units', 'یونٹس'),
+                            label: _c('Units', 'یونٹ'),
                             value: unitCount,
                             large: true,
                           ),
@@ -542,7 +548,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                       Text(
                         _c(
                           'Pilot location not configured · no distance shown',
-                          'پائلٹ مقام ترتیب نہیں دیا گیا · فاصلہ نہیں دکھایا گیا',
+                          'پائلٹ مقام ترتیب نہیں دیا گیا · '
+                          'فاصلہ نہیں دکھایا گیا',
                         ),
                       ),
                     ],

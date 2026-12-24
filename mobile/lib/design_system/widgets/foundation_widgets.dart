@@ -1176,13 +1176,18 @@ class LLListTile extends StatelessWidget {
             subtitle!,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontSize: 13,
+              letterSpacing: 0,
+              height: Localizations.localeOf(context).languageCode == 'ur'
+                  ? null
+                  : 1.25,
               color: Theme.of(
                 context,
               ).colorScheme.onSurface.withValues(alpha: .77),
             ),
           ),
     horizontalTitleGap: 14,
-    minTileHeight: 60,
+    minTileHeight: 56,
+    minVerticalPadding: 6,
     leading: leading,
     trailing: trailing ?? const Icon(Icons.chevron_right),
     onTap: onTap,
@@ -1391,7 +1396,11 @@ class LLBottomNav extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-        child: DecoratedBox(
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: DecoratedBox(
           decoration: BoxDecoration(
             color: (dark ? LLColors.deepShadow : LLColors.pureWhite).withValues(
               alpha: .93,
@@ -1421,6 +1430,8 @@ class LLBottomNav extends StatelessWidget {
             ),
           ),
         ),
+        ),
+        ),
       ),
     );
   }
@@ -1447,7 +1458,7 @@ class LLBottomNav extends StatelessWidget {
         fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
       ),
     );
-    Widget glyph = index == 1
+    var glyph = index == 1
         ? CustomPaint(
             size: const Size.square(LLSpacing.navIcon),
             painter: _EcgPainter(color),
@@ -1471,7 +1482,7 @@ class LLBottomNav extends StatelessWidget {
         child: glyph,
       );
     } else {
-      glyph = SizedBox(height: 34, child: glyph);
+      glyph = SizedBox(height: 34, child: Center(child: glyph));
     }
     if (index == 3 && inboxBadge > 0) {
       glyph = Badge(label: Text('$inboxBadge'), child: glyph);
@@ -1489,7 +1500,7 @@ class LLBottomNav extends StatelessWidget {
                 alignment: Alignment.topCenter,
                 children: [
                   const Positioned(top: -35, child: _NavDrop()),
-                  Positioned(left: 8, right: 8, bottom: 8, child: text),
+                  Positioned(left: 2, right: 2, bottom: 15, child: text),
                 ],
               )
             : FittedBox(

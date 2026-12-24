@@ -2398,7 +2398,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   ),
                   child: LLMedallion(bloodGroup: bloodGroup),
                 ),
-                const SizedBox(height: 4),
+                // Urdu script needs more air above the name.
+                SizedBox(
+                  height: Localizations.localeOf(context).languageCode == 'ur'
+                      ? 14
+                      : 6,
+                ),
                 Text(
                   name,
                   textAlign: TextAlign.center,
@@ -2449,7 +2454,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 14),
+                SizedBox(
+                  height: Localizations.localeOf(context).languageCode == 'ur'
+                      ? 22
+                      : 16,
+                ),
                 LLSegmented(
                   onHero: true,
                   values: const ['Donor', 'Requester'],

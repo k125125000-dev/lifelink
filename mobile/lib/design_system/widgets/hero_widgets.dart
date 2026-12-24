@@ -26,6 +26,7 @@ TextStyle llHeroText(
     fontWeight: weight,
     color: color,
     height: urdu ? null : 1.25,
+    letterSpacing: 0,
     // Drive the variable font's weight axis instead of faux bold.
     fontVariations: urdu
         ? null
@@ -729,10 +730,14 @@ class LLFactTile extends StatelessWidget {
               ink.withValues(alpha: .77),
             ),
           ),
-          Text(
-            value,
-            textDirection: valueDirection,
-            style: llHeroText(context, large ? 24 : 16, FontWeight.w800, ink),
+          Padding(
+            // Sit small values on the same baseline as the large ones.
+            padding: EdgeInsets.only(top: large ? 0 : 5),
+            child: Text(
+              value,
+              textDirection: valueDirection,
+              style: llHeroText(context, large ? 24 : 16, FontWeight.w800, ink),
+            ),
           ),
         ],
       ),
