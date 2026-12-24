@@ -8,6 +8,7 @@ log="$(mktemp)"
 status=${PIPESTATUS[0]}
 summary="$(grep -E 'What went wrong|^e: |FAILURE:|> |(^|[[:space:]])(error|warning|info) [-•]|\[E\]|Error:|The following|^Found |_test\.dart[ :][0-9]+|overflowed|Exception|Expected:|Actual:|Failing tests|Some tests failed|All tests passed|[0-9]+ issues? found|^[[:space:]]*/.*_test\.dart:|^Changed ' "$log" | sed -E 's#/home/runner/work/[^/]+/[^/]+/##g' | cut -c1-260)"
 case "$title" in "Verify formatting") summary="$(cat "$log")" ;; esac
+case "$title" in Build*) summary="$(sed -n '/What went wrong/,/Run with --stacktrace/p' "$log" | head -60)" ;; esac
 [ -n "$summary" ] || summary="$(tail -n 40 "$log" | cut -c1-260)"
 level=error; [ "$status" -eq 0 ] && level=notice
 [ "$status" -eq 0 ] && summary="$(tail -n 4 "$log" | cut -c1-260)"
