@@ -13,7 +13,8 @@ Updated 2026-12-23. Branch `arena/93539d47-lifelink` (PR #1). `main` untouched.
 ## Not done
 - Sections 1–2 (extract designs, choose PRIMARY, matrix): BLOCKED, files not in the sandbox (`design/MANIFEST.md`).
 - Task 3.4 (re-score G-01, G-12, D-07) and section 4 (five screens): NOT RUN, need the design source.
-- G-01 Urdu dark 2x overflow: open.
+- G-01 Urdu dark 2x overflow: fixed (`cd1da06`), golden re-rendered and viewed.
+- 2026-12-23 "continue": no new design upload on GitHub or Drive; repository still public.
 
 ## Zip on `main` (`lifelink-latest (4).zip`)
 17,577,060 bytes, SHA-256 `3ed71dde4cab1429e732005b372d7c7e521c880389ad5d1b539c87ab5d987030`, 1,774 files.
