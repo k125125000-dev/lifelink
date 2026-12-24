@@ -26,6 +26,10 @@ TextStyle llHeroText(
     fontWeight: weight,
     color: color,
     height: urdu ? null : 1.25,
+    // Drive the variable font's weight axis instead of faux bold.
+    fontVariations: urdu
+        ? null
+        : [FontVariation('wght', weight.value.toDouble())],
   );
 }
 
@@ -263,7 +267,7 @@ class _LLMedallionState extends State<LLMedallion>
         ..stop()
         ..value = 0;
     } else if (!_flip.isAnimating) {
-      unawaited(_flip.repeat());
+      _flip.repeat();
     }
   }
 
@@ -564,7 +568,7 @@ class _LLHeartbeatState extends State<LLHeartbeat>
     final run =
         widget.active && !LLMotionPreferences.shouldDisableAnimations(context);
     if (run && !_beat.isAnimating) {
-      unawaited(_beat.repeat());
+      _beat.repeat();
     } else if (!run) {
       _beat
         ..stop()

@@ -39,7 +39,7 @@ Map<String, Object?> _designSeed(bool urdu) => {
     <String, Object?>{
       'id': 'design',
       'bloodGroup': 'O-',
-      'component': urdu ? 'ریڈ سیلز' : 'red cells',
+      'component': urdu ? 'ریڈ سیلز' : 'Red cells',
       'units': urdu ? '2 یونٹ' : '2 units',
       'hospital': urdu ? 'سینٹ میری میڈیکل سینٹر' : 'St. Mary’s Medical Center',
       'urgency': 'emergency',
@@ -108,6 +108,8 @@ void main() {
         }),
       });
       disableMotionForTest();
+      // Real blurred shadows, so frames compare with the prototype.
+      debugDisableShadows = !design;
       tester.binding.platformDispatcher.textScaleFactorTestValue =
           variant.scale;
       addTearDown(
@@ -132,6 +134,7 @@ void main() {
         find.byType(LifeLinkApp),
         matchesGoldenFile('goldens/$name.png'),
       );
+      debugDisableShadows = true;
     });
   }
 }

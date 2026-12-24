@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelink_mobile/app.dart';
 import 'package:lifelink_mobile/data/demo_store.dart';
+import 'package:lifelink_mobile/design_system/widgets/hero_widgets.dart';
 import 'package:lifelink_mobile/features/donor/donor_journey_screen.dart';
 import 'package:lifelink_mobile/features/donor/donor_registration_screen.dart';
 import 'package:lifelink_mobile/features/donor/health_question_set.dart';
@@ -48,7 +49,12 @@ void main() {
       await tester.tap(find.text('Review sample alert'));
       await pumpBounded(tester);
       expect(find.byType(DonorJourneyScreen), findsOneWidget);
-      expect(find.text('B+'), findsNWidgets(2));
+      // The group shows in the hero drop (painted) and in the Group tile.
+      expect(
+        tester.widget<LLDropHero>(find.byType(LLDropHero)).bloodGroup,
+        'B+',
+      );
+      expect(find.text('B+'), findsOneWidget);
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -900));
       await pumpBounded(tester);

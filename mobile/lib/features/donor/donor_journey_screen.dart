@@ -400,7 +400,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           children: [
             LLHeroPanel(
               kind: LLHeroKind.alert,
-              padding: EdgeInsets.fromLTRB(20, math.max(46, top + 4), 20, 42),
+              padding: EdgeInsets.fromLTRB(20, math.max(50, top + 4), 20, 42),
               child: Column(
                 children: [
                   Stack(
@@ -409,9 +409,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                       Align(
                         alignment: AlignmentDirectional.topStart,
                         child: LLGlassButton(
-                          icon: _isUrdu
-                              ? Icons.chevron_right
-                              : Icons.chevron_left,
+                          // Mirrors itself in right-to-left layouts.
+                          icon: Icons.chevron_left,
                           tooltip: _c('Back', 'واپس'),
                           onPressed: () => context.go(LLRoutePaths.splash),
                         ),
@@ -433,11 +432,15 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _c(
-                      '$units of $component needed',
-                      '$component درکار · $units',
+                      '$units of ${component.toLowerCase()} needed',
+                      '$units $component درکار ہیں',
                     ),
                     textAlign: TextAlign.center,
-                    style: llHeroText(context, 28, FontWeight.w800),
+                    style: llHeroText(
+                      context,
+                      28,
+                      FontWeight.w800,
+                    ).copyWith(letterSpacing: _isUrdu ? 0 : -.6),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -455,7 +458,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                 ],
               ),
             ),
-            Padding(
+            // Tiles overlap the hero's wave edge, as designed.
+            Transform.translate(
+              offset: const Offset(0, -20),
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: LLSpacing.screen),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -571,6 +577,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                     ),
                   ),
                 ],
+              ),
               ),
             ),
           ],

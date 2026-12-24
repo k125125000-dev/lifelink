@@ -1182,6 +1182,7 @@ class LLListTile extends StatelessWidget {
             ),
           ),
     horizontalTitleGap: 14,
+    minTileHeight: 60,
     leading: leading,
     trailing: trailing ?? const Icon(Icons.chevron_right),
     onTap: onTap,
@@ -1446,7 +1447,12 @@ class LLBottomNav extends StatelessWidget {
         fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
       ),
     );
-    Widget glyph = Icon(icon, color: color, size: LLSpacing.navIcon);
+    Widget glyph = index == 1
+        ? CustomPaint(
+            size: const Size.square(LLSpacing.navIcon),
+            painter: _EcgPainter(color),
+          )
+        : Icon(icon, color: color, size: LLSpacing.navIcon);
     if (selected && !centre) {
       glyph = Container(
         width: 54,
@@ -1482,8 +1488,8 @@ class LLBottomNav extends StatelessWidget {
                 clipBehavior: Clip.none,
                 alignment: Alignment.topCenter,
                 children: [
-                  const Positioned(top: -10, child: _NavDrop()),
-                  Positioned(left: 0, right: 0, bottom: 2, child: text),
+                  const Positioned(top: -35, child: _NavDrop()),
+                  Positioned(left: 8, right: 8, bottom: 8, child: text),
                 ],
               )
             : FittedBox(
@@ -1504,8 +1510,8 @@ class _NavDrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: LLSpacing.centerAction,
-    height: LLSpacing.centerAction,
+    width: 62,
+    height: 62,
     decoration: const BoxDecoration(
       shape: BoxShape.circle,
       gradient: RadialGradient(
@@ -1522,10 +1528,77 @@ class _NavDrop extends StatelessWidget {
         ),
       ],
     ),
-    child: const Icon(
-      Icons.water_drop,
-      color: LLColors.pureWhite,
-      size: LLSpacing.centerActionIcon,
+    child: const Center(
+      child: CustomPaint(size: Size(30, 34), painter: _DropBeatPainter()),
     ),
   );
+}
+
+/// Heartbeat trace used for the Activity destination.
+class _EcgPainter extends CustomPainter {
+  const _EcgPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 24;
+    canvas.drawPath(
+      Path()
+        ..moveTo(2 * u, 12 * u)
+        ..lineTo(7 * u, 12 * u)
+        ..lineTo(10 * u, 5 * u)
+        ..lineTo(14 * u, 19 * u)
+        ..lineTo(17 * u, 12 * u)
+        ..lineTo(22 * u, 12 * u),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2 * u
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_EcgPainter old) => old.color != color;
+}
+
+/// White drop with a red heartbeat on the centre action.
+class _DropBeatPainter extends CustomPainter {
+  const _DropBeatPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(w * .5, h * .04)
+          ..cubicTo(w * .5, h * .04, w * .12, h * .46, w * .12, h * .66)
+          ..cubicTo(w * .12, h * .86, w * .29, h * .99, w * .5, h * .99)
+          ..cubicTo(w * .71, h * .99, w * .88, h * .86, w * .88, h * .66)
+          ..cubicTo(w * .88, h * .46, w * .5, h * .04, w * .5, h * .04)
+          ..close(),
+        Paint()..color = LLColors.pureWhite,
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(w * .22, h * .68)
+          ..lineTo(w * .37, h * .68)
+          ..lineTo(w * .46, h * .54)
+          ..lineTo(w * .57, h * .82)
+          ..lineTo(w * .65, h * .68)
+          ..lineTo(w * .79, h * .68),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = LLColors.lifeRed,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_DropBeatPainter old) => false;
 }

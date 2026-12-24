@@ -2387,7 +2387,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
         children: [
           LLHeroPanel(
             kind: LLHeroKind.profile,
-            padding: EdgeInsets.fromLTRB(20, math.max(44, top + 8), 20, 50),
+            padding: EdgeInsets.fromLTRB(20, math.max(20, top + 8), 20, 50),
             child: Column(
               children: [
                 Semantics(
@@ -2398,7 +2398,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   ),
                   child: LLMedallion(bloodGroup: bloodGroup),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
                 Text(
                   name,
                   textAlign: TextAlign.center,
