@@ -595,8 +595,10 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
                             'جواب محفوظ',
                       )
                     : _copy(
-                        'Your response · ${_healthQuestionIndex + 1} / ${questions.length}',
-                        'آپ کا جواب · ${_healthQuestionIndex + 1} / ${questions.length}',
+                        'Your response · ${_healthQuestionIndex + 1} / '
+                        '${questions.length}',
+                        'آپ کا جواب · ${_healthQuestionIndex + 1} / '
+                        '${questions.length}',
                       ),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelLarge,

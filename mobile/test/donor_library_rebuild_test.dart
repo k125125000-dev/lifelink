@@ -207,7 +207,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const LifeLinkApp(initialLocation: '/donor/D-20'));
     await pumpBounded(tester);
-    expect(find.text('St. Mary\'s Blood Bank'), findsWidgets);
+    expect(find.text("St. Mary's Blood Bank"), findsWidgets);
     expect(find.textContaining('not live centre information'), findsOneWidget);
     expect(find.text('Sample blood-group stock'), findsOneWidget);
 

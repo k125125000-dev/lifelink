@@ -9,7 +9,7 @@ Requires Flutter stable, Java 17+ and the Android SDK/build tools supported by t
 ```sh
 cd mobile
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run tool/generate_tokens.dart
 flutter gen-l10n
 flutter build apk --release --dart-define-from-file=env.json
 ```

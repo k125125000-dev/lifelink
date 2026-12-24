@@ -1654,7 +1654,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
 
   static const _demoCentres = <_DemoCentre>[
     _DemoCentre(
-      name: 'St. Mary\'s Blood Bank',
+      name: "St. Mary's Blood Bank",
       distance: '2.0 km',
       accepting: true,
       openUntil: '8:00 PM',
@@ -1726,8 +1726,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         Semantics(
           image: true,
           label: _c(
-            'Illustrative map with three sample centre pins. Map positions and distances are not live.',
-            'تین نمونہ مراکز والا نمائشی نقشہ۔ مقامات اور فاصلے براہ راست نہیں۔',
+            'Illustrative map with three sample centre pins. Map positions and '
+            'distances are not live.',
+            'تین نمونہ مراکز والا نمائشی نقشہ۔ مقامات اور فاصلے براہ راست '
+            'نہیں۔',
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(LLRadii.card),
@@ -1745,16 +1747,20 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
           LLBanner(
             kind: LLBannerKind.info,
             message: _c(
-              'Location is off. Showing sample centres by district; no device location is used.',
-              'مقام بند ہے۔ ضلع کے مطابق نمونہ مراکز دکھائے گئے ہیں؛ آلے کا مقام استعمال نہیں ہوتا۔',
+              'Location is off. Showing sample centres by district; no device '
+              'location is used.',
+              'مقام بند ہے۔ ضلع کے مطابق نمونہ مراکز دکھائے گئے ہیں؛ آلے کا '
+              'مقام استعمال نہیں ہوتا۔',
             ),
           ),
         if (mapsDown) ...[
           LLBanner(
             kind: LLBannerKind.error,
             message: _c(
-              'Directions are unavailable in this Demo preview. You can still view the sample centre details.',
-              'اس ڈیمو میں راستے دستیاب نہیں۔ نمونہ مرکز کی تفصیل دیکھی جا سکتی ہے۔',
+              'Directions are unavailable in this Demo preview. You can still '
+              'view the sample centre details.',
+              'اس ڈیمو میں راستے دستیاب نہیں۔ نمونہ مرکز کی تفصیل دیکھی جا '
+              'سکتی ہے۔',
             ),
           ),
           const SizedBox(height: LLSpacing.cardGap),
@@ -1849,8 +1855,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         const SizedBox(height: LLSpacing.cardGap),
         Text(
           _c(
-            'All names, distances, hours, campaigns, and stock shown here are illustrative sample data, not live centre information.',
-            'تمام نام، فاصلے، اوقات، مہمات اور اسٹاک نمائشی نمونہ ڈیٹا ہیں، براہ راست مرکز کی معلومات نہیں۔',
+            'All names, distances, hours, campaigns, and stock shown here are '
+            'illustrative sample data, not live centre information.',
+            'تمام نام، فاصلے، اوقات، مہمات اور اسٹاک نمائشی نمونہ ڈیٹا ہیں، '
+            'براہ راست مرکز کی معلومات نہیں۔',
           ),
           style: Theme.of(context).textTheme.bodySmall,
         ),

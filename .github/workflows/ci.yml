@@ -36,11 +36,6 @@ jobs:
         working-directory: mobile
         run: bash ../.github/scripts/run.sh "Resolve Flutter packages" flutter pub get
 
-      - name: Run build_runner
-        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
-        working-directory: mobile
-        run: bash ../.github/scripts/run.sh "Run build_runner" dart run build_runner build --delete-conflicting-outputs
-
       - name: Generate localizations
         if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
         working-directory: mobile
@@ -54,7 +49,7 @@ jobs:
       - name: Verify formatting
         if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
         working-directory: mobile
-        run: bash ../.github/scripts/run.sh "Verify formatting" dart format --output=none --set-exit-if-changed lib test tool
+        run: bash ../.github/scripts/run.sh "Verify formatting" bash ../.github/scripts/format_check.sh
 
       - name: Analyze
         if: ${{ !cancelled() && steps.pub.outcome == 'success' }}

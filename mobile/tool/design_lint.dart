@@ -1,10 +1,13 @@
 import 'dart:io';
 
 final _rawColor = RegExp(
-  r'\b(?:Color\s*\(\s*0x[0-9a-fA-F]+|Color\.from(?:ARGB|RGBO)\s*\(|Colors\.(?!transparent\b))',
+  r'\b(?:Color\s*\(\s*0x[0-9a-fA-F]+|'
+  r'Color\.from(?:ARGB|RGBO)\s*\(|Colors\.(?!transparent\b))',
 );
 final _rawDuration = RegExp(
-  r'\bDuration\s*\(\s*(?:days|hours|minutes|seconds|milliseconds|microseconds)\s*:|\bDuration\.(?:microseconds|milliseconds|seconds|minutes|hours|days)\s*\(',
+  r'\bDuration\s*\(\s*'
+  r'(?:days|hours|minutes|seconds|milliseconds|microseconds)\s*:|'
+  r'\bDuration\.(?:microseconds|milliseconds|seconds|minutes|hours|days)\s*\(',
 );
 final _rawRadius = RegExp(r'\bBorderRadius\.(?:circular|all)\s*\(\s*\d');
 

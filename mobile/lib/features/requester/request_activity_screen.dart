@@ -10,7 +10,7 @@ import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
 import '../../l10n/app_localizations.dart';
 
-/// FR-REQ-011: the requester side of the shared Donations / Requests Activity hub.
+/// FR-REQ-011: requester side of the shared Donations / Requests Activity hub.
 class RequestActivityScreen extends StatefulWidget {
   const RequestActivityScreen({super.key, this.state = 'success'});
 
@@ -290,9 +290,11 @@ class _RequestActivityScreenState extends State<RequestActivityScreen> {
     final deadline = deadlineMillis == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(deadlineMillis);
+    final locale = Localizations.localeOf(context).toString();
     final deadlineLabel = deadline == null
         ? null
-        : '${l10n.text('activityNeededBy')} ${DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_jm().format(deadline)}';
+        : '${l10n.text('activityNeededBy')} '
+              '${DateFormat.yMMMd(locale).add_jm().format(deadline)}';
     final progress = units == 0 ? 0.0 : received / units;
     final scale = textScale.clamp(1.0, LLTypography.textScaleMax);
 

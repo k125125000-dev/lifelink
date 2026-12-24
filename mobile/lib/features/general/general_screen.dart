@@ -223,8 +223,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
               Icons.lock_clock_outlined,
               _copy('Your session ended', 'آپ کا سیشن ختم ہو گیا'),
               _copy(
-                'Sign in again to continue. No unsaved sample changes were sent.',
-                'جاری رکھنے کے لیے دوبارہ سائن اِن کریں۔ کوئی غیر محفوظ نمونہ تبدیلی نہیں بھیجی گئی۔',
+                'Sign in again to continue. No unsaved sample changes were '
+                'sent.',
+                'جاری رکھنے کے لیے دوبارہ سائن اِن کریں۔ کوئی غیر محفوظ نمونہ '
+                'تبدیلی نہیں بھیجی گئی۔',
               ),
               _copy('Sign in again', 'دوبارہ سائن اِن کریں'),
               'G-05',
@@ -236,8 +238,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 'اکاؤنٹ تک رسائی عارضی طور پر رکی ہے',
               ),
               _copy(
-                'This is a sample account state in Demo. Open Help if you need guidance.',
-                'یہ ڈیمو میں اکاؤنٹ کی نمونہ حالت ہے۔ رہنمائی کے لیے مدد کھولیں۔',
+                'This is a sample account state in Demo. Open Help if you need '
+                'guidance.',
+                'یہ ڈیمو میں اکاؤنٹ کی نمونہ حالت ہے۔ رہنمائی کے لیے مدد '
+                'کھولیں۔',
               ),
               _copy('Open Help', 'مدد کھولیں'),
               'G-17',
@@ -246,8 +250,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
               Icons.hourglass_top,
               _copy('Account review is pending', 'اکاؤنٹ کا جائزہ باقی ہے'),
               _copy(
-                'This sample account cannot continue until the review step is complete. Demo does not create a real case.',
-                'جائزہ مکمل ہونے تک یہ نمونہ اکاؤنٹ آگے نہیں بڑھ سکتا۔ ڈیمو حقیقی کیس نہیں بناتا۔',
+                'This sample account cannot continue until the review step is '
+                'complete. Demo does not create a real case.',
+                'جائزہ مکمل ہونے تک یہ نمونہ اکاؤنٹ آگے نہیں بڑھ سکتا۔ ڈیمو '
+                'حقیقی کیس نہیں بناتا۔',
               ),
               _copy('Open Help', 'مدد کھولیں'),
               'G-17',
@@ -4247,32 +4253,41 @@ class _GeneralScreenState extends State<GeneralScreen> {
       (
         'Where are my Demo preferences saved?',
         'ڈیمو ترجیحات کہاں محفوظ ہوتی ہیں؟',
-        'Preferences stay on this device in the Demo. They are not sent to a service.',
+        'Preferences stay on this device in the Demo. They are not sent to a '
+        'service.',
         'ڈیمو ترجیحات اسی آلے پر رہتی ہیں۔ وہ کسی سروس کو نہیں بھیجی جاتیں۔',
       ),
       (
         'Does LifeLink decide if I can donate?',
         'کیا LifeLink فیصلہ کرتا ہے کہ میں عطیہ دے سکتا ہوں؟',
-        'No. The blood bank performs final screening. This app does not decide medical fitness.',
+        'No. The blood bank performs final screening. This app does not decide '
+        'medical fitness.',
         'نہیں۔ بلڈ بینک حتمی جانچ کرتا ہے۔ ایپ طبی اہلیت کا فیصلہ نہیں کرتی۔',
       ),
       (
         'Does Demo use my location?',
         'کیا ڈیمو میرا مقام استعمال کرتا ہے؟',
-        'No GPS is read in Demo. Location choices are separate and default off.',
+        'No GPS is read in Demo. Location choices are separate and default '
+        'off.',
         'ڈیمو میں GPS نہیں پڑھا جاتا۔ مقام کے الگ اختیارات ابتدا میں بند ہیں۔',
       ),
       (
         'How can I pause donor requests?',
         'میں عطیہ درخواستیں کیسے روک سکتا ہوں؟',
-        'Open Availability and quiet hours and switch availability off. Demo sends no alerts.',
-        'دستیابی اور خاموش اوقات کھول کر دستیابی بند کریں۔ ڈیمو الرٹس نہیں بھیجتا۔',
+        'Open Availability and quiet hours and switch availability off. Demo '
+        'sends no alerts.',
+        'دستیابی اور خاموش اوقات کھول کر دستیابی بند کریں۔ ڈیمو الرٹس نہیں '
+        'بھیجتا۔',
       ),
       (
         'Can phone settings delay alerts?',
         'کیا فون کی ترتیبات الرٹس میں تاخیر کر سکتی ہیں؟',
-        'If Live alerts are delayed, check that LifeLink notifications are allowed and review your phone’s battery or background-activity settings. Menu names vary by device. Demo sends no alerts.',
-        'اگر لائیو الرٹس دیر سے آئیں تو دیکھیں کہ LifeLink کی اطلاعات کی اجازت ہے، اور فون کی بیٹری یا پس منظر سرگرمی کی ترتیبات دیکھیں۔ مینو کے نام ہر فون میں مختلف ہو سکتے ہیں۔ ڈیمو الرٹس نہیں بھیجتا۔',
+        'If Live alerts are delayed, check that LifeLink notifications are '
+        'allowed and review your phone’s battery or background-activity '
+        'settings. Menu names vary by device. Demo sends no alerts.',
+        'اگر لائیو الرٹس دیر سے آئیں تو دیکھیں کہ LifeLink کی اطلاعات کی اجازت '
+        'ہے، اور فون کی بیٹری یا پس منظر سرگرمی کی ترتیبات دیکھیں۔ مینو کے نام '
+        'ہر فون میں مختلف ہو سکتے ہیں۔ ڈیمو الرٹس نہیں بھیجتا۔',
       ),
     ];
     final query = _helpQuery.trim().toLowerCase();
@@ -4332,8 +4347,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
             const SizedBox(height: LLSpacing.cardGap),
             LLBanner(
               message: _copy(
-                'Saved sample help is available offline. It is not medical or emergency advice.',
-                'محفوظ نمونہ مدد آف لائن دستیاب ہے۔ یہ طبی یا ہنگامی مشورہ نہیں۔',
+                'Saved sample help is available offline. It is not medical or '
+                'emergency advice.',
+                'محفوظ نمونہ مدد آف لائن دستیاب ہے۔ یہ طبی یا ہنگامی مشورہ '
+                'نہیں۔',
               ),
               kind: LLBannerKind.info,
             ),
@@ -4412,8 +4429,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   const SizedBox(height: LLSpacing.unit),
                   Text(
                     _copy(
-                      'No verified emergency number is configured. Number review remains open (OQ-09).',
-                      'تصدیق شدہ ہنگامی نمبر ترتیب نہیں دیا گیا۔ نمبر کا جائزہ باقی ہے (OQ-09)۔',
+                      'No verified emergency number is configured. Number '
+                      'review remains open (OQ-09).',
+                      'تصدیق شدہ ہنگامی نمبر ترتیب نہیں دیا گیا۔ نمبر کا جائزہ '
+                      'باقی ہے (OQ-09)۔',
                     ),
                   ),
                 ],
@@ -4432,7 +4451,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
   }
 
   Widget _guideDetailScreen() {
-    final guides = <String, (String, String, List<(String, String, String, String)>)>{
+    final guides =
+        <String, (String, String, List<(String, String, String, String)>)>{
       'don': (
         _copy('Donation guide', 'عطیہ گائیڈ'),
         _copy(
@@ -4443,11 +4463,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
           (
             _copy('Before you go', 'جانے سے پہلے'),
             _copy(
-              'Confirm the request and participating centre details with the blood bank.',
+              'Confirm the request and participating centre details with the '
+              'blood bank.',
               'درخواست اور شریک مرکز کی تفصیلات بلڈ بینک سے تصدیق کریں۔',
             ),
             _copy(
-              'Bring any identification the centre requests and ask about its process.',
+              'Bring any identification the centre requests and ask about its '
+              'process.',
               'مرکز کی مطلوبہ شناخت ساتھ لائیں اور طریقۂ کار پوچھیں۔',
             ),
             _copy('مواد طبی جائزے کا منتظر ہے۔', 'مواد طبی جائزے کا منتظر ہے۔'),
@@ -4459,8 +4481,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
               'مرکز کا عملہ طریقہ سمجھائے گا اور اسکریننگ کرے گا۔',
             ),
             _copy(
-              'Answer screening questions honestly; staff decide whether donation can proceed.',
-              'اسکریننگ سوالات کے سچے جواب دیں؛ عطیہ آگے بڑھانے کا فیصلہ عملہ کرے گا۔',
+              'Answer screening questions honestly; staff decide whether '
+              'donation can proceed.',
+              'اسکریننگ سوالات کے سچے جواب دیں؛ عطیہ آگے بڑھانے کا فیصلہ عملہ '
+              'کرے گا۔',
             ),
             _copy('حتمی فیصلہ مرکز کرتا ہے۔', 'حتمی فیصلہ مرکز کرتا ہے۔'),
           ),
@@ -4484,7 +4508,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'elig': (
         _copy('Eligibility guide', 'اہلیت گائیڈ'),
         _copy(
-          'App information is not a medical decision or a promise of eligibility.',
+          'App information is not a medical decision or a promise of '
+          'eligibility.',
           'ایپ کی معلومات طبی فیصلہ یا اہلیت کی ضمانت نہیں۔',
         ),
         [
@@ -4503,7 +4528,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
           (
             _copy('What the app checks', 'ایپ کیا دیکھتی ہے'),
             _copy(
-              'Demo may show sample information only; it does not verify your health.',
+              'Demo may show sample information only; it does not verify your '
+              'health.',
               'ڈیمو صرف نمونہ معلومات دکھا سکتا ہے؛ صحت کی تصدیق نہیں کرتا۔',
             ),
             _copy(
@@ -4529,14 +4555,17 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'disc': (
         _copy('Medical disclaimer', 'طبی دستبرداری'),
         _copy(
-          'LifeLink coordinates donors and blood banks. It does not give medical advice.',
-          'LifeLink عطیہ دہندگان اور بلڈ بینکوں کو جوڑتا ہے۔ یہ طبی مشورہ نہیں دیتا۔',
+          'LifeLink coordinates donors and blood banks. It does not give '
+          'medical advice.',
+          'LifeLink عطیہ دہندگان اور بلڈ بینکوں کو جوڑتا ہے۔ یہ طبی مشورہ نہیں '
+          'دیتا۔',
         ),
         [
           (
             _copy('What LifeLink does', 'LifeLink کیا کرتا ہے'),
             _copy(
-              'It can share requests and help coordinate with participating centres.',
+              'It can share requests and help coordinate with participating '
+              'centres.',
               'یہ درخواستیں بانٹتا اور شریک مراکز سے رابطہ میں مدد کرتا ہے۔',
             ),
             _copy(
@@ -4548,11 +4577,14 @@ class _GeneralScreenState extends State<GeneralScreen> {
           (
             _copy('What it does not do', 'LifeLink کیا نہیں کرتا'),
             _copy(
-              'It does not diagnose, assess fitness, or replace a clinician or blood bank.',
-              'یہ تشخیص یا اہلیت کا فیصلہ نہیں کرتا اور معالج یا بلڈ بینک کا متبادل نہیں۔',
+              'It does not diagnose, assess fitness, or replace a clinician or '
+              'blood bank.',
+              'یہ تشخیص یا اہلیت کا فیصلہ نہیں کرتا اور معالج یا بلڈ بینک کا '
+              'متبادل نہیں۔',
             ),
             _copy(
-              'Seek qualified medical help for health questions or urgent care.',
+              'Seek qualified medical help for health questions or urgent '
+              'care.',
               'صحت یا فوری نگہداشت کے لیے اہل طبی مدد لیں۔',
             ),
             _copy('طبی فیصلہ اہل عملہ کرتا ہے۔', 'طبی فیصلہ اہل عملہ کرتا ہے۔'),
@@ -4569,8 +4601,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
           (
             _copy('Demo use', 'ڈیمو کا استعمال'),
             _copy(
-              'This demonstration uses sample content and does not submit real requests.',
-              'یہ ڈیمو نمونہ مواد استعمال کرتا ہے اور حقیقی درخواست نہیں بھیجتا۔',
+              'This demonstration uses sample content and does not submit real '
+              'requests.',
+              'یہ ڈیمو نمونہ مواد استعمال کرتا ہے اور حقیقی درخواست نہیں '
+              'بھیجتا۔',
             ),
             _copy(
               'Do not use it for urgent medical needs.',
@@ -4583,18 +4617,22 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'privacy': (
         _copy('Privacy policy', 'رازداری پالیسی'),
         _copy(
-          'Sample privacy summary — review and partner configuration are pending.',
+          'Sample privacy summary — review and partner configuration are '
+          'pending.',
           'رازداری کا نمونہ خلاصہ — جائزہ اور پارٹنر ترتیب باقی ہے۔',
         ),
         [
           (
             _copy('Demo data', 'ڈیمو ڈیٹا'),
             _copy(
-              'Demo preferences are stored on this phone. Demo does not read GPS or send SMS or analytics.',
-              'ڈیمو ترجیحات اسی فون پر محفوظ ہیں۔ ڈیمو GPS نہیں پڑھتا اور SMS یا تجزیاتی ڈیٹا نہیں بھیجتا۔',
+              'Demo preferences are stored on this phone. Demo does not read '
+              'GPS or send SMS or analytics.',
+              'ڈیمو ترجیحات اسی فون پر محفوظ ہیں۔ ڈیمو GPS نہیں پڑھتا اور SMS '
+              'یا تجزیاتی ڈیٹا نہیں بھیجتا۔',
             ),
             _copy(
-              'Do not enter sensitive real-world information into the demonstration.',
+              'Do not enter sensitive real-world information into the '
+              'demonstration.',
               'ڈیمو میں حساس حقیقی معلومات درج نہ کریں۔',
             ),
             _copy('تفصیلات جائزے کے منتظر ہیں۔', 'تفصیلات جائزے کے منتظر ہیں۔'),

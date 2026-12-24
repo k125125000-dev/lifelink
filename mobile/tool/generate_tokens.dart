@@ -107,4 +107,14 @@ Future<void> main() async {
   await File(
     'lib/design_system/motion_tokens.dart',
   ).writeAsString(motionOutput.toString());
+  // Keep generated sources identical to what the formatter check expects.
+  final format = await Process.run(Platform.resolvedExecutable, [
+    'format',
+    'lib/design_system/design_tokens.dart',
+    'lib/design_system/motion_tokens.dart',
+  ]);
+  if (format.exitCode != 0) {
+    stderr.write(format.stderr);
+    exitCode = format.exitCode;
+  }
 }

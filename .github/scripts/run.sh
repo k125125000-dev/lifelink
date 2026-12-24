@@ -6,11 +6,12 @@ title="$1"; shift
 log="$(mktemp)"
 "$@" 2>&1 | tee "$log"
 status=${PIPESTATUS[0]}
-summary="$(grep -E '(^|[[:space:]])(error|warning|info) [-•]|\[E\]|Error:|Exception|Expected:|Actual:|Failing tests|Some tests failed|All tests passed|[0-9]+ issues? found|^[[:space:]]*/.*_test\.dart:|^Changed ' "$log" | sed -E 's#/home/runner/work/[^/]+/[^/]+/##g' | cut -c1-260)"
+summary="$(grep -E '(^|[[:space:]])(error|warning|info) [-•]|\[E\]|Error:|The following|^Found |_test\.dart[ :][0-9]+|overflowed|Exception|Expected:|Actual:|Failing tests|Some tests failed|All tests passed|[0-9]+ issues? found|^[[:space:]]*/.*_test\.dart:|^Changed ' "$log" | sed -E 's#/home/runner/work/[^/]+/[^/]+/##g' | cut -c1-260)"
+case "$title" in "Verify formatting") summary="$(cat "$log")" ;; esac
 [ -n "$summary" ] || summary="$(tail -n 40 "$log" | cut -c1-260)"
 level=error; [ "$status" -eq 0 ] && level=notice
 [ "$status" -eq 0 ] && summary="$(tail -n 4 "$log" | cut -c1-260)"
-printf '%s\n' "$summary" | head -n 360 | split -l 40 - "$log.part."
+printf '%s\n' "$summary" | head -c 34000 | split -C 3600 - "$log.part."
 n=0
 for part in "$log".part.*; do
   n=$((n + 1)); [ "$n" -le 9 ] || break
