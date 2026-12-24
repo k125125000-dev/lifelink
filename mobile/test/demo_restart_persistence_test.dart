@@ -22,7 +22,10 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
-        LifeLinkApp(initialLocation: '/screen/G-19', permissionService: permissions),
+        LifeLinkApp(
+          initialLocation: '/screen/G-19',
+          permissionService: permissions,
+        ),
       );
       await pumpBounded(tester);
 
