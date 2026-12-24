@@ -3,7 +3,7 @@
 Updated 2026-12-23. Branch `arena/93539d47-lifelink` (PR #1). `main` untouched.
 
 ## Done
-- Task 3.1 (CI hang): runner-only Gradle memory override and build time limits (`19115eb`). Result: see CI.
+- Task 3.1 (CI hang): fixed. Cause: the 768 MB Gradle heap; runner override in `19115eb`. Run `51608801619` on `2b152f5` passed formatting, analyze, tests and both release APK builds (artifact `lifelink-android-release-apks`, debug-signed).
 - Task 3.2 (FR-GEN-001): `core/text/bidi.dart`, applied to blood groups/phone; `test/ltr_blood_group_test.dart` (`c767c63`).
 - Task 3.3 (FR-GEN-001): Urdu display for Demo sample values; `test/urdu_copy_test.dart` (`c767c63`).
 - Follow-up: 8 analyzer line-length infos; G-12 role selector (unselected "Requester" was invisible on the dark hero; long Urdu label clipped at 200%).
