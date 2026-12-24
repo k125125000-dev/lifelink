@@ -708,6 +708,73 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     context.go(LLRoutePaths.donorJourney('D-06'));
   }
 
+  Widget _requestDetails() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        _c('Request details', 'درخواست کی تفصیل'),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _c('Sample request', 'نمونہ درخواست'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            _detailRow(
+              _c('Blood group', 'بلڈ گروپ'),
+              _requestText('bloodGroup', 'A+'),
+            ),
+            _detailRow(
+              _c('Component', 'اجزا'),
+              _shown('component', _c('Whole blood', 'مکمل خون')),
+            ),
+            _detailRow(
+              _c('Units', 'یونٹس'),
+              '${_shown('units', '2 units')} · ${_c('sample', 'نمونہ')}',
+            ),
+            _detailRow(
+              _c('Hospital', 'ہسپتال'),
+              _shown('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
+            ),
+            _detailRow(
+              _c('Distance', 'فاصلہ'),
+              _c('Not available in sample', 'نمونے میں دستیاب نہیں'),
+            ),
+            _detailRow(
+              _c('Deadline', 'آخری وقت'),
+              _c('Not configured', 'ترتیب نہیں دیا گیا'),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      LLCard(
+        child: Text(
+          _c(
+            'No patient name or requester phone is shown. Final '
+                'screening takes place at the centre.',
+            'مریض کا نام یا درخواست گزار کا فون نہیں دکھایا جاتا۔ '
+                'حتمی اسکریننگ مرکز پر ہوگی۔',
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      _acceptConsentPanel(),
+    ],
+  );
+
+  HealthQuestionSet _configuredHealthQuestions(DemoStore store) {
+    final config = store.mapValue('healthQuestionSet');
+    return config.isEmpty
+        ? HealthQuestionSet.demoSample
+        : HealthQuestionSet.fromConfiguration(config);
+  }
+
   bool get _hasCompleteHealthAnswers {
     final store = DemoStoreScope.of(context);
     final questions = _configuredHealthQuestions(store).questions;
