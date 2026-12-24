@@ -1,12 +1,12 @@
-# Backend wiring plan (not started, waiting for GO)
+# Backend wiring plan (GO received 2026-12-24)
 
-Basis: static reading of `supabase/migrations` 0001–0004, `supabase/functions` and `mobile/openapi.yaml` on 2026-12-23. `tests/database` is NOT RUN, so no endpoint below is proven to work.
+Basis: static reading of `supabase/migrations` 0001–0004, `supabase/functions` and `mobile/openapi.yaml` on 2026-12-23. Step 0 progress: the pgTAP tests (20 assertions, including RLS on every public table) pass in CI (`.github/workflows/database.yml`) against a throwaway local stack. This does not prove every endpoint below. No hosted project exists yet: the region (OQ-07) is the owner's decision.
 
 Today: the app has a Supabase bootstrap and `LifeLinkApi` with only `getHealth` / `getPublicSummary`, which no screen uses. All journeys run on `DemoStore`.
 
 | Order | Screens | Endpoint | Exists? |
 | --- | --- | --- | --- |
-| 0 | — | Run `tests/database` in CI against a throwaway Postgres; create the Supabase project; env via `env.json` only | tests exist, NOT RUN |
+| 0 | — | Run `tests/database` in CI against a throwaway Postgres; create the Supabase project; env via `env.json` only | tests PASS in CI; project not created |
 | 1 | G-01, G-22 | `health` function, `rpc public_summary` | yes |
 | 2 | G-05, G-06 | Supabase Auth phone OTP (needs an SMS provider: owner decision) | config needed |
 | 3 | G-07, G-12, G-13 | `profiles` table, `handle_new_auth_user`, `custom_access_token_hook` | yes |

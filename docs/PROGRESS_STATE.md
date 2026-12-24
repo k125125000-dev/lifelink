@@ -34,3 +34,11 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 
 ## Resume
 `gh run list -b arena/93539d47-lifelink -L 4`; annotations: `gh api --paginate "repos/{owner}/{repo}/check-runs/<jobId>/annotations?per_page=100"`.
+
+## 2026-12-24: design package and GO received
+
+- Package and master prompt are in `design/` (package MD5 matches Drive). Matrix and first scores: `docs/SCREEN_MATRIX.md`.
+- Database tests pass in CI (5 files, 20 tests, run 51619771451).
+- Not done: next 5 screens, G-12/D-07 redesign, app-to-backend wiring.
+- Master prompt conflicts to confirm: it names the repository `MrShabanDev/Life_link_final_App` and another Drive folder (work continues here); it asks for a Step 0 report and GO before code.
+- Owner decisions needed: Supabase region, SMS provider. Repository is still public and now contains the design package.
