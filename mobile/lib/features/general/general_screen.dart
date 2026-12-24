@@ -5374,10 +5374,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   builder: (context) {
                     final destination = _phone.isEmpty
                         ? _copy('Demo verification', 'ڈیمو تصدیق')
-                        : _copy(
-                            'Sent to $_sentTo',
-                            '$_sentTo پر بھیجا گیا',
-                          );
+                        : _copy('Sent to $_sentTo', '$_sentTo پر بھیجا گیا');
                     final change = TextButton(
                       onPressed: () =>
                           context.go(LLRoutePaths.mobileScreen('G-05')),
