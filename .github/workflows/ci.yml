@@ -63,11 +63,11 @@ jobs:
 
       - name: Build universal release APK
         working-directory: mobile
-        run: flutter build apk --release --dart-define-from-file=env.json
+        run: bash ../.github/scripts/run.sh "Build universal release APK" flutter build apk --release --dart-define-from-file=env.json
 
       - name: Build split release APKs
         working-directory: mobile
-        run: flutter build apk --release --split-per-abi --dart-define-from-file=env.json
+        run: bash ../.github/scripts/run.sh "Build split release APKs" flutter build apk --release --split-per-abi --dart-define-from-file=env.json
 
       - name: Upload release APKs
         uses: actions/upload-artifact@v4
