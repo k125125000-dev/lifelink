@@ -2310,9 +2310,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         subtitle: localizedSample(
                           item['message'] as String? ??
                               _copy(
-                              'Sample details unavailable.',
-                              'نمونہ تفصیل دستیاب نہیں۔',
-                            ),
+                                'Sample details unavailable.',
+                                'نمونہ تفصیل دستیاب نہیں۔',
+                              ),
                           urdu: _isUrdu,
                         ),
                         unread: item['read'] != true,
@@ -2344,11 +2344,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
   Widget _profileHubScreen() {
     final store = DemoStoreScope.of(context);
     final profile = store.mapValue('profile');
-    final name =
-        localizedSample(
-          profile['name'] as String? ?? _copy('Sample profile', 'نمونہ پروفائل'),
-          urdu: _isUrdu,
-        );
+    final name = localizedSample(
+      profile['name'] as String? ?? _copy('Sample profile', 'نمونہ پروفائل'),
+      urdu: _isUrdu,
+    );
     final bloodGroup =
         profile['bloodGroup'] as String? ?? _copy('Not set', 'درج نہیں');
     final donorRole =

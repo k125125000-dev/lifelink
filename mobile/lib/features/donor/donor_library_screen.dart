@@ -942,7 +942,10 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
                 ),
               ),
               _row(_c('Distance · sample', 'فاصلہ · نمونہ'), campaign.distance),
-              _row(_c('Groups · sample', 'گروپ · نمونہ'), ltrIsolate(campaign.groups)),
+              _row(
+                _c('Groups · sample', 'گروپ · نمونہ'),
+                ltrIsolate(campaign.groups),
+              ),
               Text(
                 _c(
                   'Final screening is done by blood bank staff. This Demo '

@@ -56,7 +56,9 @@ void main() {
       const MaterialApp(
         home: Directionality(
           textDirection: TextDirection.rtl,
-          child: Scaffold(body: Center(child: LLBloodGroupChip(group: 'A+'))),
+          child: Scaffold(
+            body: Center(child: LLBloodGroupChip(group: 'A+')),
+          ),
         ),
       ),
     );

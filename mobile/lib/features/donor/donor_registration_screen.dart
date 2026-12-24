@@ -1052,8 +1052,7 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
   Widget _home() {
     final store = DemoStoreScope.of(context);
     final profile = store.mapValue('profile');
-    final name =
-        localizedSample(
+    final name = localizedSample(
       profile['name'] as String? ?? _copy('Sample donor', 'نمونہ عطیہ دہندہ'),
       urdu: _isUrdu,
     );

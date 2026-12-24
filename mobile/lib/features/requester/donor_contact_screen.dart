@@ -186,7 +186,9 @@ class _DonorContactScreenState extends State<DonorContactScreen> {
         const SizedBox(height: LLSpacing.cardGap),
         Chip(
           avatar: const Icon(Icons.verified_outlined, color: LLColors.lifeRed),
-          label: Text('${ltrIsolate(_bloodGroup)} · ${l10n.text('sampleVerifiedGroup')}'),
+          label: Text(
+            '${ltrIsolate(_bloodGroup)} · ${l10n.text('sampleVerifiedGroup')}',
+          ),
           backgroundColor: LLColors.pureWhite,
         ),
       ],

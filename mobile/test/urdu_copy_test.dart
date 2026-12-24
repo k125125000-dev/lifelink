@@ -72,11 +72,17 @@ void main() {
     expect(problems, isEmpty);
   });
 
-  test('FR-GEN-001 sample values are shown in Urdu, typed values untouched', () {
-    expect(localizedSample('Whole blood', urdu: true), 'مکمل خون');
-    expect(localizedSample('2 units', urdu: true), '2 یونٹ');
-    expect(localizedSample('Sample Hospital 1', urdu: true), 'نمونہ ہسپتال 1');
-    expect(localizedSample('Ayesha Khan', urdu: true), 'Ayesha Khan');
-    expect(localizedSample('Whole blood', urdu: false), 'Whole blood');
-  });
+  test(
+    'FR-GEN-001 sample values are shown in Urdu, typed values untouched',
+    () {
+      expect(localizedSample('Whole blood', urdu: true), 'مکمل خون');
+      expect(localizedSample('2 units', urdu: true), '2 یونٹ');
+      expect(
+        localizedSample('Sample Hospital 1', urdu: true),
+        'نمونہ ہسپتال 1',
+      );
+      expect(localizedSample('Ayesha Khan', urdu: true), 'Ayesha Khan');
+      expect(localizedSample('Whole blood', urdu: false), 'Whole blood');
+    },
+  );
 }
