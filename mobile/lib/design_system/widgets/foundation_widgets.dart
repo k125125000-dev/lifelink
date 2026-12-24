@@ -1190,7 +1190,7 @@ class LLListTile extends StatelessWidget {
     leading: leading,
     trailing: trailing ?? const Icon(Icons.chevron_right),
     onTap: onTap,
-    minVerticalPadding: 6,
+    minVerticalPadding: 9,
   );
 }
 
