@@ -61,13 +61,26 @@ jobs:
         working-directory: mobile
         run: bash ../.github/scripts/run.sh "Run complete test suite" flutter test --no-pub --concurrency=1 --reporter expanded
 
+      # mobile/android/gradle.properties is sized for low-memory developer machines.
+      # R8 cannot finish in that heap, so the runner overrides it (user home wins).
+      - name: Give Gradle enough memory on the runner
+        run: |
+          mkdir -p "$HOME/.gradle"
+          cat > "$HOME/.gradle/gradle.properties" <<'EOF'
+          org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m
+          org.gradle.workers.max=4
+          org.gradle.parallel=true
+          kotlin.daemon.jvmargs=-Xmx2g
+          EOF
+          free -h
+
       - name: Build universal release APK
         working-directory: mobile
-        run: bash ../.github/scripts/run.sh "Build universal release APK" flutter build apk --release --dart-define-from-file=env.json
+        run: bash ../.github/scripts/run.sh "Build universal release APK" timeout 40m flutter build apk --verbose --release --dart-define-from-file=env.json
 
       - name: Build split release APKs
         working-directory: mobile
-        run: bash ../.github/scripts/run.sh "Build split release APKs" flutter build apk --release --split-per-abi --dart-define-from-file=env.json
+        run: bash ../.github/scripts/run.sh "Build split release APKs" timeout 30m flutter build apk --release --split-per-abi --dart-define-from-file=env.json
 
       - name: Upload release APKs
         uses: actions/upload-artifact@v4
