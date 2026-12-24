@@ -63,12 +63,16 @@ class LLButton extends StatelessWidget {
     this.variant = LLButtonVariant.primary,
     this.state = LLButtonState.normal,
     this.icon,
+    this.padding,
   });
   final String label;
   final VoidCallback? onPressed;
   final LLButtonVariant variant;
   final LLButtonState state;
   final IconData? icon;
+
+  /// Extra room for tall scripts on filled buttons.
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +141,7 @@ class LLButton extends StatelessWidget {
         onPressed: action,
         style: FilledButton.styleFrom(
           backgroundColor: color,
+          padding: padding,
           minimumSize: Size(
             0,
             variant == LLButtonVariant.emergency

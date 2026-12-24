@@ -195,9 +195,17 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                           LLButton(
                             label: isUrdu ? 'جاری رکھیں' : 'Continue',
                             icon: Icons.arrow_forward_rounded,
+                            // Nastaliq ink reaches outside its line box.
+                            padding: isUrdu
+                                ? const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 14,
+                                  )
+                                : null,
                             onPressed: () =>
                                 context.go(LLRoutePaths.mobileScreen('G-02')),
                           ),
+                          if (isUrdu) const SizedBox(height: 12),
                           TextButton(
                             onPressed: () =>
                                 context.go(LLRoutePaths.mobileScreen('G-04')),
