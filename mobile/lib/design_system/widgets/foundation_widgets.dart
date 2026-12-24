@@ -1398,38 +1398,37 @@ class LLBottomNav extends StatelessWidget {
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.3,
           child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.3,
-          child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: (dark ? LLColors.deepShadow : LLColors.pureWhite).withValues(
-              alpha: .93,
-            ),
-            borderRadius: BorderRadius.circular(LLRadii.navBar),
-            border: Border.all(
-              color: dark
-                  ? LLColors.redTint50.withValues(alpha: .35)
-                  : LLColors.pearlMist,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: LLColors.deepShadow.withValues(alpha: .19),
-                blurRadius: 30,
-                offset: const Offset(0, 14),
+            maxScaleFactor: 1.3,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: (dark ? LLColors.deepShadow : LLColors.pureWhite)
+                    .withValues(alpha: .93),
+                borderRadius: BorderRadius.circular(LLRadii.navBar),
+                border: Border.all(
+                  color: dark
+                      ? LLColors.redTint50.withValues(alpha: .35)
+                      : LLColors.pearlMist,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: LLColors.deepShadow.withValues(alpha: .19),
+                    blurRadius: 30,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: SizedBox(
-            height: navHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < _items.length; i++)
-                  Expanded(child: _navItem(context, i)),
-              ],
+              child: SizedBox(
+                height: navHeight,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < _items.length; i++)
+                      Expanded(child: _navItem(context, i)),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-        ),
         ),
       ),
     );

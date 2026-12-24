@@ -240,7 +240,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
               'Offline. Saved details are shown; updates will wait '
                   'until you reconnect.',
               'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ '
-                          'دوبارہ '
+                  'دوبارہ '
                   'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
             ),
             kind: LLBannerKind.offline,
@@ -253,7 +253,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
               'This information could not be refreshed. Try again '
                   'when connected.',
               'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر '
-                          'دوبارہ '
+                  'دوبارہ '
                   'کوشش کریں۔',
             ),
             kind: LLBannerKind.error,
@@ -478,7 +478,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                           'Offline. Saved details are shown; updates will wait '
                               'until you reconnect.',
                           'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ '
-                          'دوبارہ '
+                              'دوبارہ '
                               'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
                         ),
                         kind: LLBannerKind.offline,
@@ -491,7 +491,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                           'This information could not be refreshed. Try again '
                               'when connected.',
                           'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر '
-                          'دوبارہ '
+                              'دوبارہ '
                               'کوشش کریں۔',
                         ),
                         kind: LLBannerKind.error,
@@ -549,7 +549,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                         _c(
                           'Pilot location not configured · no distance shown',
                           'پائلٹ مقام ترتیب نہیں دیا گیا · '
-                          'فاصلہ نہیں دکھایا گیا',
+                              'فاصلہ نہیں دکھایا گیا',
                         ),
                       ),
                     ],
