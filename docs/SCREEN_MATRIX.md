@@ -112,3 +112,11 @@ Known differences and limits:
 | M-10 | System health | not-started | 0 | no |
 | M-11 | Feature flags | not-started | 0 | no |
 | M-12 | Reports and exports | not-started | 0 | no |
+
+## Side-by-side images
+
+Left: prototype. Middle: app golden. Right: 50% overlay. Top row English light, bottom row Urdu dark.
+
+![G-12](visual/G-12_compare.jpg)
+
+![D-07](visual/D-07_compare.jpg)
