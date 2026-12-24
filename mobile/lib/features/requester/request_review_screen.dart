@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
@@ -239,7 +240,7 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
         Semantics(
           label: l10n.text('bloodGroupLabel'),
           child: Text(
-            group.isEmpty ? '—' : '\u2066$group\u2069',
+            group.isEmpty ? '—' : ltrIsolate(group),
             style: Theme.of(context).textTheme.displaySmall?.copyWith(
               color: LLColors.pureWhite,
               fontWeight: FontWeight.w900,

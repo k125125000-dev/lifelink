@@ -3,6 +3,7 @@ import 'dart:ui' show FontFeature, ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/text/bidi.dart';
 import '../design_tokens.dart';
 import '../motion_preferences.dart';
 import '../motion_tokens.dart';
@@ -319,12 +320,15 @@ class LLBloodGroupChip extends StatelessWidget {
     button: true,
     selected: selected,
     enabled: enabled,
-    label: 'Blood group $group${verified ? ', verified' : ''}',
+    label: 'Blood group ${ltrIsolate(group)}${verified ? ', verified' : ''}',
     child: ChoiceChip(
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(group, style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(
+            ltrIsolate(group),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           if (verified)
             const Padding(
               padding: EdgeInsetsDirectional.only(start: 4),
@@ -1193,15 +1197,22 @@ class LLSegmented extends StatelessWidget {
     required this.values,
     required this.selected,
     required this.onChanged,
+    this.labelFor,
   });
   final List<String> values;
   final String selected;
+
+  /// Display text for a value; the value itself stays the stable key.
+  final String Function(String value)? labelFor;
   final ValueChanged<String> onChanged;
   @override
   Widget build(BuildContext context) => SegmentedButton<String>(
     segments: [
       for (final value in values)
-        ButtonSegment(value: value, label: Text(value)),
+        ButtonSegment(
+          value: value,
+          label: Text(labelFor?.call(value) ?? value),
+        ),
     ],
     selected: {selected},
     onSelectionChanged: (values) {

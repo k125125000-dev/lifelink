@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
@@ -41,7 +42,7 @@ class _RequisitionUploadScreenState extends State<RequisitionUploadScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final requestDetails = [
-      _draft['bloodGroup'] as String? ?? '—',
+      ltrIsolate(_draft['bloodGroup'] as String? ?? '—'),
       _componentName(l10n, _draft['component'] as String?),
       '${_draft['units'] as int? ?? 1} ${l10n.text('unitsLabel')}',
     ].join(' · ');

@@ -163,7 +163,7 @@ void main() {
     await pumpBounded(tester);
 
     expect(find.byType(RequisitionUploadScreen), findsOneWidget);
-    expect(find.textContaining('B+ · Whole blood · 2 Units'), findsOneWidget);
+    expect(find.textContaining('\u2066B+\u2069 · Whole blood · 2 Units'), findsOneWidget);
     expect(find.text('Sample Hospital 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

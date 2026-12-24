@@ -7,6 +7,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/app_routes.dart';
 import '../../core/location/location_service.dart';
+import '../../core/text/bidi.dart';
+import '../../core/text/sample_copy.dart';
 import '../../data/demo_qr_token.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
@@ -36,6 +38,8 @@ class DonorJourneyScreen extends StatefulWidget {
 }
 
 enum DonorPageState { loading, empty, error, offline, success }
+
+final RegExp _bloodGroupValue = RegExp(r'^(AB|A|B|O)[+−-]$');
 
 class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
   late DonorPageState _pageState = widget.state ?? DonorPageState.success;
@@ -300,6 +304,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
     return value.toString();
   }
 
+  /// A request value as shown to the reader; stored values stay unchanged.
+  String _shown(String key, String fallback) =>
+      localizedSample(_requestText(key, fallback), urdu: _isUrdu);
+
   LLUrgency get _requestUrgency => switch (_request['urgency']) {
     'emergency' => LLUrgency.emergency,
     'scheduled' => LLUrgency.scheduled,
@@ -341,12 +349,9 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
       );
     }
     final group = _requestText('bloodGroup', 'A+');
-    final units = _requestText('units', '2 units');
-    final component = _requestText('component', _c('Whole blood', 'مکمل خون'));
-    final hospital = _requestText(
-      'hospital',
-      _c('Sample Hospital', 'نمونہ ہسپتال'),
-    );
+    final units = _shown('units', '2 units');
+    final component = _shown('component', _c('Whole blood', 'مکمل خون'));
+    final hospital = _shown('hospital', _c('Sample Hospital', 'نمونہ ہسپتال'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -397,7 +402,10 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
               const SizedBox(height: 18),
               LLUrgencyPill(
                 urgency: _requestUrgency,
-                label: _requestText('urgency', 'urgent').toUpperCase(),
+                label: localizedSample(
+                  _requestText('urgency', 'urgent'),
+                  urdu: _isUrdu,
+                ).toUpperCase(),
               ),
               const SizedBox(height: 14),
               Text(
@@ -556,15 +564,15 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             ),
             _detailRow(
               _c('Component', 'اجزا'),
-              _requestText('component', _c('Whole blood', 'مکمل خون')),
+              _shown('component', _c('Whole blood', 'مکمل خون')),
             ),
             _detailRow(
               _c('Units', 'یونٹس'),
-              '${_requestText('units', '2 units')} · ${_c('sample', 'نمونہ')}',
+              '${_shown('units', '2 units')} · ${_c('sample', 'نمونہ')}',
             ),
             _detailRow(
               _c('Hospital', 'ہسپتال'),
-              _requestText('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
+              _shown('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
             ),
             _detailRow(
               _c('Distance', 'فاصلہ'),
@@ -690,7 +698,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _requestText('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
+              _shown('hospital', _c('Sample Hospital', 'نمونہ ہسپتال')),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
@@ -926,7 +934,9 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            textDirection: value == 'O−' || value.startsWith('1 ·')
+            // FR-GEN-001: a bare blood group must not reorder to "+A".
+            textDirection:
+                _bloodGroupValue.hasMatch(value) || value.startsWith('1 ·')
                 ? TextDirection.ltr
                 : null,
             style: const TextStyle(fontWeight: FontWeight.w700),
@@ -1691,8 +1701,8 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                           ),
                           const SizedBox(height: LLSpacing.unit),
                           Text(
-                            '${_requestText('bloodGroup', 'A+')} · '
-                            '${_requestText('units', 'Sample units')}',
+                            '${ltrIsolate(_requestText('bloodGroup', 'A+'))} · '
+                            '${_shown('units', 'Sample units')}',
                             textDirection: TextDirection.ltr,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(color: LLColors.pureWhite),

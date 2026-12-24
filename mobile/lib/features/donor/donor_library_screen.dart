@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
@@ -576,7 +577,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
                         _c('Centre unavailable', 'مرکز دستیاب نہیں'),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  Text('$groupLabel · $recordLabel'),
+                  Text('${ltrIsolate(groupLabel)} · $recordLabel'),
                   const SizedBox(height: 6),
                   Text(
                     _c(
@@ -811,9 +812,9 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
                   Text(
                     _c(
                       '${campaign.slots} sample slots · '
-                          'groups ${campaign.groups}',
+                          'groups ${ltrIsolate(campaign.groups)}',
                       '${campaign.slots} نمونہ سلاٹ · '
-                          'گروپ ${campaign.groups}',
+                          'گروپ ${ltrIsolate(campaign.groups)}',
                     ),
                   ),
                   const SizedBox(height: LLSpacing.unit),
@@ -941,7 +942,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
                 ),
               ),
               _row(_c('Distance · sample', 'فاصلہ · نمونہ'), campaign.distance),
-              _row(_c('Groups · sample', 'گروپ · نمونہ'), campaign.groups),
+              _row(_c('Groups · sample', 'گروپ · نمونہ'), ltrIsolate(campaign.groups)),
               Text(
                 _c(
                   'Final screening is done by blood bank staff. This Demo '
@@ -1984,7 +1985,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         ? Icons.remove_circle_outline
         : Icons.cancel_outlined;
     return Semantics(
-      label: '$group · $status',
+      label: '${ltrIsolate(group)} · $status',
       child: Chip(
         avatar: Icon(icon, size: 16),
         label: Text('$group  $status', textDirection: TextDirection.ltr),

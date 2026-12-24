@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
@@ -259,7 +260,7 @@ class _RequestStatusTimelineScreenState
               Text(
                 group.isEmpty
                     ? l10n.text('requesterSampleLabel')
-                    : '$group · $units ${l10n.text('unitsLabel')}',
+                    : '${ltrIsolate(group)} · $units ${l10n.text('unitsLabel')}',
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),

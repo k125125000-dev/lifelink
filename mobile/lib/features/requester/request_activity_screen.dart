@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
@@ -301,7 +302,7 @@ class _RequestActivityScreenState extends State<RequestActivityScreen> {
     return Semantics(
       button: true,
       label: [
-        '$group, $units ${l10n.text('unitsLabel')}',
+        '${ltrIsolate(group)}, $units ${l10n.text('unitsLabel')}',
         hospital,
         _statusLabel(l10n, status),
       ].join(', '),
@@ -597,7 +598,7 @@ class _BloodBadge extends StatelessWidget {
       children: [
         const Icon(Icons.water_drop, color: LLColors.lifeRed, size: 36),
         Text(
-          '\u2066$group\u2069',
+          ltrIsolate(group),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: LLColors.pureWhite,
             fontWeight: FontWeight.w900,

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
@@ -135,7 +136,7 @@ class _RequestSeriesCreateScreenState extends State<RequestSeriesCreateScreen> {
               children: [
                 for (final group in _groups)
                   ChoiceChip(
-                    label: Text('\u2066$group\u2069'),
+                    label: Text(ltrIsolate(group)),
                     selected: _bloodGroup == group,
                     onSelected: (_) => setState(() => _bloodGroup = group),
                   ),

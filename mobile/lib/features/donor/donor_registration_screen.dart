@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
 import '../../core/permissions/permission_service.dart';
+import '../../core/text/bidi.dart';
+import '../../core/text/sample_copy.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/batch_3b_hero.dart';
@@ -1051,7 +1053,10 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
     final store = DemoStoreScope.of(context);
     final profile = store.mapValue('profile');
     final name =
-        profile['name'] as String? ?? _copy('Sample donor', 'نمونہ عطیہ دہندہ');
+        localizedSample(
+      profile['name'] as String? ?? _copy('Sample donor', 'نمونہ عطیہ دہندہ'),
+      urdu: _isUrdu,
+    );
     final group =
         profile['bloodGroup'] as String? ?? _copy('Not set', 'درج نہیں');
     final history = store.listValue('donorHistory');
@@ -1080,18 +1085,23 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
             'Requester-submitted sample request',
             'درخواست گزار کی نمونہ درخواست',
           )
-        : sampleInbox?['title'] as String? ??
-              _copy('Sample donor alert', 'نمونہ عطیہ دہندہ الرٹ');
+        : localizedSample(
+            sampleInbox?['title'] as String? ?? 'Sample donor alert',
+            urdu: _isUrdu,
+          );
     final alertMessage = requestAlert != null
         ? '${_copy('Sample request', 'نمونہ درخواست')} · '
-              '${requestAlert['bloodGroup'] ?? ''} · '
-              '${requestAlert['units'] ?? ''} · '
-              '${requestAlert['hospital'] ?? ''}'
-        : sampleInbox?['message'] as String? ??
-              _copy(
-                'Sample request details unavailable.',
-                'نمونہ درخواست کی تفصیل دستیاب نہیں۔',
-              );
+              '${ltrIsolate('${requestAlert['bloodGroup'] ?? ''}')} · '
+              '${localizedSample('${requestAlert['units'] ?? ''}', urdu: _isUrdu)} · '
+              '${localizedSample('${requestAlert['hospital'] ?? ''}', urdu: _isUrdu)}'
+        : localizedSample(
+            sampleInbox?['message'] as String? ??
+                _copy(
+                  'Sample request details unavailable.',
+                  'نمونہ درخواست کی تفصیل دستیاب نہیں۔',
+                ),
+            urdu: _isUrdu,
+          );
     final activeRequestId = requestAlert?['id'] as String? ?? 'sample-alert-01';
     final quietHours = store.boolValue('quietHours', fallback: true);
     final initials = name
@@ -1360,7 +1370,7 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
             _homeStat(
               width: statWidth,
               title: _copy('Blood group', 'بلڈ گروپ'),
-              value: group,
+              value: ltrIsolate(group),
               note: _copy('Self-declared sample', 'خود درج کردہ نمونہ'),
               icon: Icons.verified_user_outlined,
             ),

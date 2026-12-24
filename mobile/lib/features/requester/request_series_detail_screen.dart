@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
@@ -175,7 +176,7 @@ class _RequestSeriesDetailScreenState extends State<RequestSeriesDetailScreen> {
     final units = series['units'] as int? ?? 1;
     final component = series['component'] as String? ?? 'red_cells';
     final groupSummary =
-        '\u2066$group\u2069 · $units ${l10n.text('unitsLabel')} · '
+        '${ltrIsolate(group)} · $units ${l10n.text('unitsLabel')} · '
         '${_componentLabel(l10n, component)}';
     final cadenceSummary =
         '${l10n.text('seriesEvery')} $interval ${l10n.text('seriesDays')} · '

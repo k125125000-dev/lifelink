@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
@@ -578,7 +579,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
   Widget _summaryDock(AppLocalizations l10n, {required double scale}) {
     final summary = _bloodGroup == null || _component == null
         ? l10n.text('summaryIncomplete')
-        : '${_bloodGroup!} · ${_componentLabel(l10n, _component!)} · $_units';
+        : '${ltrIsolate(_bloodGroup!)} · ${_componentLabel(l10n, _component!)} · $_units';
     final urgency = _urgencyText(l10n);
     final action = LLButton(
       label: l10n.text('continueToRequisition'),

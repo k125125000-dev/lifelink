@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
 import '../../core/permissions/permission_service.dart';
+import '../../core/text/bidi.dart';
+import '../../core/text/sample_copy.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/motion_preferences.dart';
@@ -1822,7 +1824,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     _copy('Sample alert · Demo', 'نمونہ الرٹ · ڈیمو'),
                     _copy(
                       'O− needed at a nearby hospital',
-                      'قریبی ہسپتال میں O− درکار ہے',
+                      'قریبی ہسپتال میں ${ltrIsolate('O−')} درکار ہے',
                     ),
                   ),
               ],
@@ -2300,15 +2302,19 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       borderRadius: BorderRadius.circular(LLRadii.card),
                       clipBehavior: Clip.antiAlias,
                       child: LLNotificationTile(
-                        title:
-                            item['title'] as String? ??
-                            _copy('Sample message', 'نمونہ پیغام'),
-                        subtitle:
-                            item['message'] as String? ??
-                            _copy(
+                        title: localizedSample(
+                          item['title'] as String? ??
+                              _copy('Sample message', 'نمونہ پیغام'),
+                          urdu: _isUrdu,
+                        ),
+                        subtitle: localizedSample(
+                          item['message'] as String? ??
+                              _copy(
                               'Sample details unavailable.',
                               'نمونہ تفصیل دستیاب نہیں۔',
                             ),
+                          urdu: _isUrdu,
+                        ),
                         unread: item['read'] != true,
                         onTap: () => _markInboxRead(id: item['id'] as String?),
                       ),
@@ -2339,7 +2345,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
     final store = DemoStoreScope.of(context);
     final profile = store.mapValue('profile');
     final name =
-        profile['name'] as String? ?? _copy('Sample profile', 'نمونہ پروفائل');
+        localizedSample(
+          profile['name'] as String? ?? _copy('Sample profile', 'نمونہ پروفائل'),
+          urdu: _isUrdu,
+        );
     final bloodGroup =
         profile['bloodGroup'] as String? ?? _copy('Not set', 'درج نہیں');
     final donorRole =
@@ -2472,8 +2481,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     ),
                     child: Text(
                       _copy(
-                        'Blood group $bloodGroup · self-declared sample',
-                        'بلڈ گروپ \u2066$bloodGroup\u2069 · خود درج کردہ نمونہ',
+                        'Blood group ${ltrIsolate(bloodGroup)} · self-declared sample',
+                        'بلڈ گروپ ${ltrIsolate(bloodGroup)} · خود درج کردہ نمونہ',
                       ),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -2485,6 +2494,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   const SizedBox(height: 16),
                   LLSegmented(
                     values: const ['Donor', 'Requester'],
+                    labelFor: (role) => role == 'Donor'
+                        ? _copy('Donor', 'عطیہ دہندہ')
+                        : _copy('Requester', 'درخواست گزار'),
                     selected: donorRole ? 'Donor' : 'Requester',
                     onChanged: (role) {
                       final isDonor = role == 'Donor';
@@ -2878,7 +2890,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     _profileActionRow(
                       icon: Icons.lock_outline,
                       title: _copy('Blood group', 'بلڈ گروپ'),
-                      subtitle: '$bloodGroup · $bloodGroupStatus',
+                      subtitle: '${ltrIsolate(bloodGroup)} · $bloodGroupStatus',
                       actionLabel: _copy('Request change', 'تبدیلی کی درخواست'),
                       onPressed: _showBloodGroupRequest,
                     ),
@@ -3956,7 +3968,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     Text(
-                      '${_copy('Blood group', 'بلڈ گروپ')}: $sampleGroup · '
+                      '${_copy('Blood group', 'بلڈ گروپ')}: ${ltrIsolate(sampleGroup)} · '
                       '${_copy('sample', 'نمونہ')}',
                     ),
                     const SizedBox(height: LLSpacing.unit),
@@ -5324,7 +5336,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
         () => _phoneError = _copy(
           'Enter a 10-digit mobile '
               'number after +92.',
-          '+92 کے بعد 10 ہندسوں کا '
+          '${ltrIsolate('+92')} کے بعد 10 ہندسوں کا '
               'موبائل نمبر درج '
               'کریں۔',
         ),
@@ -5359,8 +5371,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     final destination = _phone.isEmpty
                         ? _copy('Demo verification', 'ڈیمو تصدیق')
                         : _copy(
-                            'Sent to +92 ${_phone.trim()}',
-                            '+92 ${_phone.trim()} پر بھیجا گیا',
+                            'Sent to ${ltrIsolate('+92 ${_phone.trim()}')}',
+                            '${ltrIsolate('+92 ${_phone.trim()}')} پر بھیجا گیا',
                           );
                     final change = TextButton(
                       onPressed: () =>

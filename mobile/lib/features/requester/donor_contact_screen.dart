@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
+import '../../core/text/bidi.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
 import '../../design_system/widgets/foundation_widgets.dart';
@@ -185,7 +186,7 @@ class _DonorContactScreenState extends State<DonorContactScreen> {
         const SizedBox(height: LLSpacing.cardGap),
         Chip(
           avatar: const Icon(Icons.verified_outlined, color: LLColors.lifeRed),
-          label: Text('$_bloodGroup · ${l10n.text('sampleVerifiedGroup')}'),
+          label: Text('${ltrIsolate(_bloodGroup)} · ${l10n.text('sampleVerifiedGroup')}'),
           backgroundColor: LLColors.pureWhite,
         ),
       ],
