@@ -1,0 +1,35 @@
+# Progress state
+
+Updated 2026-12-23. Branch `arena/93539d47-lifelink` (PR #1). `main` untouched.
+
+## Done
+- Task 3.1 (CI hang): runner-only Gradle memory override and build time limits (`19115eb`). Result: see CI.
+- Task 3.2 (FR-GEN-001): `core/text/bidi.dart`, applied to blood groups/phone; `test/ltr_blood_group_test.dart` (`c767c63`).
+- Task 3.3 (FR-GEN-001): Urdu display for Demo sample values; `test/urdu_copy_test.dart` (`c767c63`).
+- Follow-up: 8 analyzer line-length infos; G-12 role selector (unselected "Requester" was invisible on the dark hero; long Urdu label clipped at 200%).
+- Task 3.5: `docs/BACKEND_WIRING_PLAN.md` (waiting for GO).
+- Task 3.6: zip-on-main report below.
+
+## Not done
+- Sections 1–2 (extract designs, choose PRIMARY, matrix): BLOCKED, files not in the sandbox (`design/MANIFEST.md`).
+- Task 3.4 (re-score G-01, G-12, D-07) and section 4 (five screens): NOT RUN, need the design source.
+- G-01 Urdu dark 2x overflow: open.
+
+## Zip on `main` (`lifelink-latest (4).zip`)
+17,577,060 bytes, SHA-256 `3ed71dde4cab1429e732005b372d7c7e521c880389ad5d1b539c87ab5d987030`, 1,774 files.
+- Pattern scan (JWT, private keys, common API key formats): no hit. This is not a proof that no secret exists.
+- `mobile/env.json`, `env.example.json`: all keys empty.
+- `mobile/android/local.properties`: local SDK paths containing a machine user name.
+- Contains an embedded `.git` folder with 107 commits (no `.git/config`).
+- Emails found: tool author address and `@example.test` fixtures only. No Pakistani mobile numbers matched.
+- The repository is public.
+Recommendation: the source is already on the branch, so remove the zip from `main` through a normal commit after PR #1 is merged; make the repository private first. A history rewrite is not needed on current evidence. Nothing was deleted.
+
+## Open questions
+1. Upload `LifeLink_Master_Package_v1.zip` to this branch (repo is public: make it private first?).
+2. Where is the master prompt "LIFELINK: MASTER BUILD PROMPT FOR AREENA"?
+3. Package README says G-01 and G-03 are lite drafts to be rebuilt; should they still be treated as targets?
+4. Package STATUS_COVERAGE: 22 final, 10 new, 25 draft, 23 web not started. Confirm it outranks the older batch files.
+
+## Resume
+`gh run list -b arena/93539d47-lifelink -L 4`; annotations: `gh api --paginate "repos/{owner}/{repo}/check-runs/<jobId>/annotations?per_page=100"`.

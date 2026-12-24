@@ -1198,12 +1198,16 @@ class LLSegmented extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.labelFor,
+    this.unselectedColor,
   });
   final List<String> values;
   final String selected;
 
   /// Display text for a value; the value itself stays the stable key.
   final String Function(String value)? labelFor;
+
+  /// Text colour of unselected segments, for use on a dark surface.
+  final Color? unselectedColor;
   final ValueChanged<String> onChanged;
   @override
   Widget build(BuildContext context) => SegmentedButton<String>(
@@ -1211,10 +1215,23 @@ class LLSegmented extends StatelessWidget {
       for (final value in values)
         ButtonSegment(
           value: value,
-          label: Text(labelFor?.call(value) ?? value),
+          // A long label shrinks to one line instead of being clipped.
+          label: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(labelFor?.call(value) ?? value),
+          ),
         ),
     ],
     selected: {selected},
+    style: unselectedColor == null
+        ? null
+        : ButtonStyle(
+            foregroundColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? null
+                  : unselectedColor,
+            ),
+          ),
     onSelectionChanged: (values) {
       if (values.isNotEmpty) onChanged(values.first);
     },

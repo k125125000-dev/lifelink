@@ -66,6 +66,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
 
   bool get _isUrdu => _language == 'ur';
   String _copy(String en, String ur) => _isUrdu ? ur : en;
+
+  String get _sentTo => ltrIsolate('+92 ${_phone.trim()}');
   late final PageController _onboardingController = PageController();
   late final ScrollController _consentController = ScrollController();
   bool _consentAtEnd = false;
@@ -2480,7 +2482,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     ),
                     child: Text(
                       _copy(
-                        'Blood group ${ltrIsolate(bloodGroup)} · self-declared sample',
+                        'Blood group ${ltrIsolate(bloodGroup)} · '
+                            'self-declared sample',
                         'بلڈ گروپ ${ltrIsolate(bloodGroup)} · خود درج کردہ نمونہ',
                       ),
                       textAlign: TextAlign.center,
@@ -2497,6 +2500,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         ? _copy('Donor', 'عطیہ دہندہ')
                         : _copy('Requester', 'درخواست گزار'),
                     selected: donorRole ? 'Donor' : 'Requester',
+                    unselectedColor: LLColors.pureWhite,
                     onChanged: (role) {
                       final isDonor = role == 'Donor';
                       store
@@ -3967,7 +3971,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     Text(
-                      '${_copy('Blood group', 'بلڈ گروپ')}: ${ltrIsolate(sampleGroup)} · '
+                      '${_copy('Blood group', 'بلڈ گروپ')}: '
+                      '${ltrIsolate(sampleGroup)} · '
                       '${_copy('sample', 'نمونہ')}',
                     ),
                     const SizedBox(height: LLSpacing.unit),
@@ -5370,8 +5375,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     final destination = _phone.isEmpty
                         ? _copy('Demo verification', 'ڈیمو تصدیق')
                         : _copy(
-                            'Sent to ${ltrIsolate('+92 ${_phone.trim()}')}',
-                            '${ltrIsolate('+92 ${_phone.trim()}')} پر بھیجا گیا',
+                            'Sent to $_sentTo',
+                            '$_sentTo پر بھیجا گیا',
                           );
                     final change = TextButton(
                       onPressed: () =>

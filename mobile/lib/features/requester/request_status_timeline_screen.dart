@@ -260,7 +260,8 @@ class _RequestStatusTimelineScreenState
               Text(
                 group.isEmpty
                     ? l10n.text('requesterSampleLabel')
-                    : '${ltrIsolate(group)} · $units ${l10n.text('unitsLabel')}',
+                    : '${ltrIsolate(group)} · '
+                          '$units ${l10n.text('unitsLabel')}',
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),

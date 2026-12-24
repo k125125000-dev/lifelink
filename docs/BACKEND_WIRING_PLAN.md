@@ -1,0 +1,24 @@
+# Backend wiring plan (not started, waiting for GO)
+
+Basis: static reading of `supabase/migrations` 0001–0004, `supabase/functions` and `mobile/openapi.yaml` on 2026-12-23. `tests/database` is NOT RUN, so no endpoint below is proven to work.
+
+Today: the app has a Supabase bootstrap and `LifeLinkApi` with only `getHealth` / `getPublicSummary`, which no screen uses. All journeys run on `DemoStore`.
+
+| Order | Screens | Endpoint | Exists? |
+| --- | --- | --- | --- |
+| 0 | — | Run `tests/database` in CI against a throwaway Postgres; create the Supabase project; env via `env.json` only | tests exist, NOT RUN |
+| 1 | G-01, G-22 | `health` function, `rpc public_summary` | yes |
+| 2 | G-05, G-06 | Supabase Auth phone OTP (needs an SMS provider: owner decision) | config needed |
+| 3 | G-07, G-12, G-13 | `profiles` table, `handle_new_auth_user`, `custom_access_token_hook` | yes |
+| 4 | D-01–D-06 | `rpc enable_donor_account`, `donor_profiles` | yes; health answers have no table |
+| 5 | R-02–R-05 | `rpc create_blood_request` (idempotent), bucket `request-documents`, `hospitals` | yes |
+| 6 | S-03, S-04 (web), R-06, R-07 | `rpc verify_blood_request`, `blood_requests`, `request_events` | RPC yes; portal not built |
+| 7 | D-07, D-08 | `donor_responses`, `rpc accept_donor_request` | accept yes; matching/fan-out MISSING |
+| 8 | R-09, D-09 | `rpc get_accepted_donor_contact` (contact only after acceptance) | yes |
+| 9 | D-11, S-08 | `issue-checkin-qr`, `verify-checkin-qr`, `donations` | yes |
+| 10 | G-11 | `notification_devices`, `outbox_events` + push sender | tables yes; sender MISSING |
+| 11 | R-15, S-06, S-07 | `inventory`, `rpc reserve_inventory`; a read path for requesters | partly |
+| 12 | G-19, G-20, M-05 | `complaints` | table yes |
+| later | D-10, R-08 live location; D-16–D-18 campaigns; R-12, R-13 series; M-06–M-12 | no tables/functions found | MISSING |
+
+Rules for every step: RLS test before the screen is switched over; no patient name or requester phone before acceptance; never log tokens, phone numbers or coordinates; Demo mode stays as the fallback.

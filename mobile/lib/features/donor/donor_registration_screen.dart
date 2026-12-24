@@ -136,6 +136,9 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
 
   bool get _isUrdu => Localizations.localeOf(context).languageCode == 'ur';
   String _copy(String en, String ur) => _isUrdu ? ur : en;
+
+  String _shownSample(Object? value) =>
+      localizedSample('${value ?? ''}', urdu: _isUrdu);
   String get _initials => _name.text
       .trim()
       .split(RegExp(r'\s+'))
@@ -1091,8 +1094,8 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
     final alertMessage = requestAlert != null
         ? '${_copy('Sample request', 'نمونہ درخواست')} · '
               '${ltrIsolate('${requestAlert['bloodGroup'] ?? ''}')} · '
-              '${localizedSample('${requestAlert['units'] ?? ''}', urdu: _isUrdu)} · '
-              '${localizedSample('${requestAlert['hospital'] ?? ''}', urdu: _isUrdu)}'
+              '${_shownSample(requestAlert['units'])} · '
+              '${_shownSample(requestAlert['hospital'])}'
         : localizedSample(
             sampleInbox?['message'] as String? ??
                 _copy(
