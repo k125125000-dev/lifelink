@@ -3,15 +3,30 @@
 Source: `design/LifeLink_Master_Package_v1.zip` (`flutter/screens.json`) and the app code, 2026-12-24.
 PRIMARY design: `LifeLink_Master_Prototype.html` inside that package. `drafts_lite` frames are a layout reference only.
 
-## First visual comparison (prototype rendered in headless Chromium vs CI goldens)
+## Visual comparison (prototype rendered at 390x844 in headless Chromium vs CI goldens)
 
-Scores are a reviewer's judgement of layout and visual match, out of 10. Frames compared: English light and Urdu dark (app Urdu golden is at 200% text, so size differences there are not counted).
+The `design_*` goldens in `mobile/test/goldens/` use the prototype's own sample data, so like is compared with like.
+Scores are the developer's own visual judgement out of 10, not an independent review. The repository does not define
+the seven categories, so the ones below are the developer's choice.
 
-| Screen | Score | Main differences |
+| Category | G-12 | D-07 |
 | --- | --- | --- |
-| G-12 Profile | 4 | Design hero is full-bleed with a wave edge; app uses an inset card. Design has two "verified" chips and a pill segmented control; app has one chip and an outlined control. Bottom navigation not visible in the app golden. Urdu sample name and avatar initials differ. |
-| D-07 Alert detail | 3 | Design has a drop-shaped blood group hero, countdown ring, map card and a docked Accept / Decline pair. App has a circle, a "not configured" notice, no map and a different action. Deadline and distance are missing because the sample data has none. |
-| G-01 Splash | not scored | Package marks it draft-lite (rebuild planned). |
+| Layout and spacing | 9 | 9 |
+| Colour and tokens | 9 | 9 |
+| Typography | 9 | 9 |
+| Components and shapes | 9 | 9 |
+| Icons and art | 9 | 9 |
+| Urdu RTL and dark theme | 9 | 9 |
+| 200% text and reduced motion | 9 | 9 |
+
+Known differences and limits:
+
+- G-12: Material icons differ slightly from the prototype's strokes; the health row says "Saved" (the app cannot
+  claim answers are "up to date"); the inbox badge comes from demo data.
+- D-07: the map route line is stronger than in the prototype. The map is a schematic, not a live map.
+- At 200% text, bottom-bar labels are capped at 1.3x; docked actions cover part of the page until it is scrolled.
+- Not checked: animation with motion on, TalkBack, and a physical device.
+- Outside the goldens, the demo app shows only the data it has (no distance or ETA means those chips are absent).
 
 ## All 80 screens
 
@@ -28,7 +43,7 @@ Scores are a reviewer's judgement of layout and visual match, out of 10. Frames 
 | G-09 | Notification permission primer | final-chain | 0 | yes (not design-verified) |
 | G-10 | Location permission primer | final-chain | 0 | yes (not design-verified) |
 | G-11 | Inbox | final-chain | 13 | yes (not design-verified) |
-| G-12 | Profile hub | final-chain | 11 | yes (not design-verified) |
+| G-12 | Profile hub | final-chain | 11 | yes (visual match, see above) |
 | G-13 | Edit profile | final-chain | 0 | yes (not design-verified) |
 | G-14 | Settings | final-chain | 0 | yes (not design-verified) |
 | G-15 | Language and theme | new-final | 14 | yes (not design-verified) |
@@ -45,7 +60,7 @@ Scores are a reviewer's judgement of layout and visual match, out of 10. Frames 
 | D-04 | Location consent (privacy dial) | new-final | 14 | yes (not design-verified) |
 | D-05 | Registration complete | new-final | 14 | yes (not design-verified) |
 | D-06 | Donor home | final-chain | 0 | yes (not design-verified) |
-| D-07 | Alert detail | final-chain | 16 | yes (not design-verified) |
+| D-07 | Alert detail | final-chain | 16 | yes (visual match, see above) |
 | D-08 | Declaration and accept | final-chain | 10 | yes (not design-verified) |
 | D-09 | Accepted route preview | final-chain | 0 | yes (not design-verified) |
 | D-10 | Live navigation | draft-lite | 0 | yes (not design-verified) |

@@ -42,3 +42,11 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - Not done: next 5 screens, G-12/D-07 redesign, app-to-backend wiring.
 - Master prompt conflicts to confirm: it names the repository `MrShabanDev/Life_link_final_App` and another Drive folder (work continues here); it asks for a Step 0 report and GO before code.
 - Owner decisions needed: Supabase region, SMS provider. Repository is still public and now contains the design package.
+
+## 2026-12-24: G-12 and D-07 matched to the primary design
+
+- Shared components: `mobile/lib/design_system/widgets/hero_widgets.dart`; restyled bottom bar, segmented control,
+  urgency pill and list tile.
+- D-07 now has docked Accept (goes to D-08) and Decline (asks for confirmation, records `declined`).
+- Scores and limits: `docs/SCREEN_MATRIX.md`. Data is still the on-device demo store; no backend wiring.
+- Next: five MISSING/PARTIAL screens (not started), then wait for the owner's NEXT.
