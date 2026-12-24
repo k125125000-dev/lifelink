@@ -462,122 +462,124 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
             Transform.translate(
               offset: const Offset(0, -20),
               child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: LLSpacing.screen),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_pageState == DonorPageState.offline) ...[
-                    LLBanner(
-                      message: _c(
-                        'Offline. Saved details are shown; updates will wait '
-                            'until you reconnect.',
-                        'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ '
-                            'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
-                      ),
-                      kind: LLBannerKind.offline,
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  if (_pageState == DonorPageState.error) ...[
-                    LLBanner(
-                      message: _c(
-                        'This information could not be refreshed. Try again '
-                            'when connected.',
-                        'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ '
-                            'کوشش کریں۔',
-                      ),
-                      kind: LLBannerKind.error,
-                    ),
-                    LLButton(
-                      label: _c('Try again', 'دوبارہ کوشش کریں'),
-                      variant: LLButtonVariant.outline,
-                      onPressed: () =>
-                          setState(() => _pageState = DonorPageState.success),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: LLFactTile(
-                          label: _c('Group', 'گروپ'),
-                          value: group,
-                          large: true,
-                          valueDirection: TextDirection.ltr,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LLSpacing.screen,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_pageState == DonorPageState.offline) ...[
+                      LLBanner(
+                        message: _c(
+                          'Offline. Saved details are shown; updates will wait '
+                              'until you reconnect.',
+                          'آف لائن ہیں۔ محفوظ معلومات دکھائی جا رہی ہیں؛ دوبارہ '
+                              'کنیکٹ ہونے پر اپ ڈیٹ ہوگا۔',
                         ),
+                        kind: LLBannerKind.offline,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: LLFactTile(
-                          label: _c('Component', 'اجزا'),
-                          value: component,
+                      const SizedBox(height: 10),
+                    ],
+                    if (_pageState == DonorPageState.error) ...[
+                      LLBanner(
+                        message: _c(
+                          'This information could not be refreshed. Try again '
+                              'when connected.',
+                          'معلومات تازہ نہیں ہو سکیں۔ کنکشن بحال ہونے پر دوبارہ '
+                              'کوشش کریں۔',
                         ),
+                        kind: LLBannerKind.error,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: LLFactTile(
-                          label: _c('Units', 'یونٹس'),
-                          value: unitCount,
-                          large: true,
+                      LLButton(
+                        label: _c('Try again', 'دوبارہ کوشش کریں'),
+                        variant: LLButtonVariant.outline,
+                        onPressed: () =>
+                            setState(() => _pageState = DonorPageState.success),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: LLFactTile(
+                            label: _c('Group', 'گروپ'),
+                            value: group,
+                            large: true,
+                            valueDirection: TextDirection.ltr,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: LLFactTile(
+                            label: _c('Component', 'اجزا'),
+                            value: component,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: LLFactTile(
+                            label: _c('Units', 'یونٹس'),
+                            value: unitCount,
+                            large: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    LLMapCard(
+                      semanticLabel: _c(
+                        'Illustration of a route to the hospital',
+                        'ہسپتال تک راستے کا خاکہ',
+                      ),
+                      etaLabel: eta == null
+                          ? null
+                          : _c('Estimated $eta min', 'اندازاً $eta منٹ'),
+                      distanceLabel: distance,
+                    ),
+                    if (distance == null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _c(
+                          'Pilot location not configured · no distance shown',
+                          'پائلٹ مقام ترتیب نہیں دیا گیا · فاصلہ نہیں دکھایا گیا',
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 14),
-                  LLMapCard(
-                    semanticLabel: _c(
-                      'Illustration of a route to the hospital',
-                      'ہسپتال تک راستے کا خاکہ',
-                    ),
-                    etaLabel: eta == null
-                        ? null
-                        : _c('Estimated $eta min', 'اندازاً $eta منٹ'),
-                    distanceLabel: distance,
-                  ),
-                  if (distance == null) ...[
-                    const SizedBox(height: 8),
-                    Text(
+                    const SizedBox(height: 12),
+                    _trustLine(
+                      Icons.lock_outline,
                       _c(
-                        'Pilot location not configured · no distance shown',
-                        'پائلٹ مقام ترتیب نہیں دیا گیا · فاصلہ نہیں دکھایا گیا',
+                        'We share your number only after you accept.',
+                        'آپ کا نمبر صرف قبول کرنے کے بعد شیئر ہوتا ہے۔',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _trustLine(
+                      Icons.verified_user_outlined,
+                      _c(
+                        'Appears eligible. Final screening at the centre.',
+                        'بظاہر اہل ہیں۔ حتمی اسکریننگ مرکز پر ہوگی۔',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _trustLine(
+                      Icons.science_outlined,
+                      _c(
+                        'Sample data · demonstration only',
+                        'نمونہ ڈیٹا · صرف مظاہرے کے لیے',
+                      ),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: _showDisclaimer,
+                        style: TextButton.styleFrom(foregroundColor: ink),
+                        child: Text(_c('Medical disclaimer', 'طبی وضاحت')),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  _trustLine(
-                    Icons.lock_outline,
-                    _c(
-                      'We share your number only after you accept.',
-                      'آپ کا نمبر صرف قبول کرنے کے بعد شیئر ہوتا ہے۔',
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _trustLine(
-                    Icons.verified_user_outlined,
-                    _c(
-                      'Appears eligible. Final screening at the centre.',
-                      'بظاہر اہل ہیں۔ حتمی اسکریننگ مرکز پر ہوگی۔',
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _trustLine(
-                    Icons.science_outlined,
-                    _c(
-                      'Sample data · demonstration only',
-                      'نمونہ ڈیٹا · صرف مظاہرے کے لیے',
-                    ),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed: _showDisclaimer,
-                      style: TextButton.styleFrom(foregroundColor: ink),
-                      child: Text(_c('Medical disclaimer', 'طبی وضاحت')),
-                    ),
-                  ),
-                ],
-              ),
+                ),
               ),
             ),
           ],
