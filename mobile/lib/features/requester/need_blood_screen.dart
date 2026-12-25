@@ -239,8 +239,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                                       l10n.text('medicalDisclaimer'),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w800,
-                                        decoration:
-                                            TextDecoration.underline,
+                                        decoration: TextDecoration.underline,
                                       ),
                                     ),
                                   ),
@@ -341,9 +340,9 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                       child: Text(
                         l10n.text('needBloodTitle'),
                         textScaler: TextScaler.linear(
-                          MediaQuery.textScalerOf(context)
-                              .scale(1)
-                              .clamp(1, 1.3),
+                          MediaQuery.textScalerOf(
+                            context,
+                          ).scale(1).clamp(1, 1.3),
                         ),
                         style: Theme.of(context).textTheme.headlineLarge
                             ?.copyWith(
