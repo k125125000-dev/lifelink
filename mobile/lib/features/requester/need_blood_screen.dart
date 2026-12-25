@@ -100,7 +100,6 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
         bottom: false,
         child: Column(
           children: [
-            _requestHeader(l10n),
             Expanded(
               child: FadeTransition(
                 opacity: motionOff
@@ -114,6 +113,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                     LLSpacing.screen,
                   ),
                   children: [
+                    _requestHeader(l10n),
                     if (_state == 'offline')
                       Padding(
                         padding: const EdgeInsets.only(top: LLSpacing.cardGap),
