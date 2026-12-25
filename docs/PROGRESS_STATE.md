@@ -106,3 +106,11 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - CI note: the goldens bot rewrites and re-formats files in a follow-up commit, so a `[render-goldens]` push always
   shows golden/lint noise in its own `android` job. Dispatch `ci.yml` on the bot commit for the true verdict.
 - Next: G-03 onboarding, then the requester flow, one screen at a time.
+
+## 2026-12-25: G-11 wave depth (final metric)
+
+- Hero bottom padding is 52 px (+20 per text-scale step), which puts the wave edge at y=251 against the prototype's
+  262; mean absolute pixel difference against the rendered prototype dropped from 41.1 to 29.0.
+- CI green on `20b815c`: analyze clean, formatting clean, 336 widget/unit tests, all goldens consistent.
+- Open Urdu tenth: the `·` separator can fall outside an isolation mark at 200% text (see `docs/SCREEN_MATRIX.md`).
+- Next: fix that separator, then G-03 onboarding, then the requester flow, one screen at a time.
