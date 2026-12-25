@@ -4,37 +4,161 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/design_tokens.dart';
+import '../../design_system/icons/ll_vector_icon.dart';
+
+/// The wordmark glyph from the design: a filled drop with a pulse line cut
+/// through it (white drop, red pulse on dark scenes; the reverse on light).
+class LifeLinkLogoMark extends StatelessWidget {
+  const LifeLinkLogoMark({
+    required this.fill,
+    required this.pulse,
+    this.size = 26,
+    super.key,
+  });
+
+  final Color fill;
+  final Color pulse;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _LogoMarkPainter(fill, pulse)),
+    ),
+  );
+}
+
+class _LogoMarkPainter extends CustomPainter {
+  const _LogoMarkPainter(this.fill, this.pulse);
+
+  final Color fill;
+  final Color pulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 100;
+    canvas
+      ..save()
+      ..scale(scale);
+    final drop = Path()
+      ..moveTo(50, 5)
+      ..cubicTo(50, 5, 17, 45, 17, 67)
+      ..arcToPoint(
+        const Offset(83, 67),
+        radius: const Radius.circular(33),
+        largeArcFlag: false,
+        clockwise: false,
+      )
+      ..cubicTo(83, 45, 50, 5, 50, 5)
+      ..close();
+    canvas.drawPath(drop, Paint()..color = fill);
+    final pulseLine = Path()
+      ..moveTo(27, 64)
+      ..lineTo(39, 64)
+      ..lineTo(45, 50)
+      ..lineTo(55, 76)
+      ..lineTo(62, 60)
+      ..lineTo(65, 64)
+      ..lineTo(73, 64);
+    canvas.drawPath(
+      pulseLine,
+      Paint()
+        ..color = pulse
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_LogoMarkPainter old) =>
+      old.fill != fill || old.pulse != pulse;
+}
+
+/// The design's heartbeat progress line: a 120x26 track whose filled share
+/// grows with the current slide (33 / 66 / 100 in the prototype).
+class EcgProgress extends StatelessWidget {
+  const EcgProgress({
+    required this.fraction,
+    required this.fillColor,
+    required this.trackColor,
+    super.key,
+  });
+
+  final double fraction;
+  final Color fillColor;
+  final Color trackColor;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 120,
+    height: 26,
+    child: CustomPaint(
+      painter: _EcgProgressPainter(fraction, fillColor, trackColor),
+    ),
+  );
+}
+
+class _EcgProgressPainter extends CustomPainter {
+  const _EcgProgressPainter(this.fraction, this.fillColor, this.trackColor);
+
+  final double fraction;
+  final Color fillColor;
+  final Color trackColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scaleX = size.width / 120;
+    final scaleY = size.height / 26;
+    final path = Path()
+      ..moveTo(2 * scaleX, 13 * scaleY)
+      ..lineTo(38 * scaleX, 13 * scaleY)
+      ..lineTo(43 * scaleX, 5 * scaleY)
+      ..lineTo(50 * scaleX, 21 * scaleY)
+      ..lineTo(55 * scaleX, 13 * scaleY)
+      ..lineTo(118 * scaleX, 13 * scaleY);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3 * scaleX
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(path, stroke..color = trackColor);
+    final clamped = fraction.clamp(0.0, 1.0);
+    for (final metric in path.computeMetrics()) {
+      canvas.drawPath(
+        metric.extractPath(0, metric.length * clamped),
+        stroke..color = fillColor,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EcgProgressPainter old) =>
+      old.fraction != fraction ||
+      old.fillColor != fillColor ||
+      old.trackColor != trackColor;
+}
 
 class RouteOnboardingArt extends StatelessWidget {
   const RouteOnboardingArt({super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.center,
+  Widget build(BuildContext context) => const Stack(
     children: [
-      const Positioned.fill(child: CustomPaint(painter: _RouteArtPainter())),
-      const Positioned(
-        top: 18,
-        child: Icon(
-          Icons.favorite_rounded,
-          color: LLColors.lifeRed,
-          size: 42,
-          shadows: [Shadow(color: LLColors.redGlowShadow, blurRadius: 24)],
-        ),
-      ),
+      Positioned.fill(child: CustomPaint(painter: _PawnScenePainter())),
       Positioned(
-        bottom: 28,
-        child: Container(
-          width: 230,
-          height: 26,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: LLColors.pureWhite.withValues(alpha: .44),
-            ),
-            borderRadius: BorderRadius.circular(100),
-            boxShadow: const [
-              BoxShadow(color: LLColors.redGlowShadow, blurRadius: 22),
-            ],
+        top: 26,
+        left: 0,
+        right: 0,
+        child: Center(
+          child: Icon(
+            Icons.favorite_rounded,
+            color: LLColors.lifeRed,
+            size: 42,
+            shadows: [Shadow(color: LLColors.redGlowShadow, blurRadius: 24)],
           ),
         ),
       ),
@@ -42,98 +166,202 @@ class RouteOnboardingArt extends StatelessWidget {
   );
 }
 
-class _RouteArtPainter extends CustomPainter {
-  const _RouteArtPainter();
+/// Slide 1 scene from the design: two pawn figures (donor and patient) on a
+/// glass disc, dotted halos behind them and a heart above.
+class _PawnScenePainter extends CustomPainter {
+  const _PawnScenePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * .61);
-    final base = Rect.fromCenter(
-      center: Offset(center.dx, center.dy + 34),
-      width: size.width * .84,
-      height: size.height * .19,
+    final w = size.width;
+    final h = size.height;
+    final cx = w / 2;
+    // Warm glow behind the disc.
+    canvas.drawCircle(
+      Offset(cx, h * .58),
+      w * .44,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            LLColors.lifeRed.withValues(alpha: .34),
+            LLColors.lifeRed.withValues(alpha: 0),
+          ],
+        ).createShader(
+          Rect.fromCircle(center: Offset(cx, h * .58), radius: w * .44),
+        ),
+    );
+    _dotHalo(canvas, Offset(w * .24, h * .48), w * .20);
+    _dotHalo(canvas, Offset(w * .72, h * .48), w * .20);
+    final disc = Rect.fromCenter(
+      center: Offset(cx, h * .665),
+      width: w * .87,
+      height: h * .21,
     );
     canvas.drawOval(
-      base,
+      disc.shift(const Offset(0, 14)),
       Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0x994C0303), Color(0xAA190202)],
-        ).createShader(base)
-        ..style = PaintingStyle.fill,
+        ..color = const Color(0xFF000000).withValues(alpha: .30)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
     );
     canvas.drawOval(
-      base,
-      Paint()
-        ..color = LLColors.pureWhite.withValues(alpha: .52)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-    final left = Offset(size.width * .29, size.height * .62);
-    final right = Offset(size.width * .71, size.height * .62);
-    final arc = Path()
-      ..moveTo(left.dx, left.dy)
-      ..cubicTo(
-        size.width * .37,
-        size.height * .08,
-        size.width * .63,
-        size.height * .08,
-        right.dx,
-        right.dy,
-      );
-    canvas.drawPath(
-      arc,
-      Paint()
-        ..color = LLColors.lifeRed.withValues(alpha: .36)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 20
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
-    );
-    canvas.drawPath(
-      arc,
+      disc,
       Paint()
         ..shader = const LinearGradient(
-          colors: [LLColors.pureWhite, LLColors.lifeRed, LLColors.lifeRed],
-        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF571010), Color(0xFF1C0202)],
+        ).createShader(disc),
+    );
+    final inner = Rect.fromCenter(
+      center: disc.center,
+      width: disc.width * .72,
+      height: disc.height * .62,
+    );
+    canvas.drawOval(
+      inner,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            LLColors.lifeRed.withValues(alpha: .45),
+            LLColors.lifeRed.withValues(alpha: 0),
+          ],
+        ).createShader(inner),
+    );
+    _pawn(canvas, size, w * .27, urgent: false);
+    _pawn(canvas, size, w * .70, urgent: true);
+    // Bright front rim of the disc, drawn over the pawn bases.
+    canvas.drawArc(
+      disc,
+      .12 * 3.14159,
+      .76 * 3.14159,
+      false,
+      Paint()
+        ..color = LLColors.pureWhite.withValues(alpha: .85)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 5
+        ..strokeWidth = 2.4
         ..strokeCap = StrokeCap.round,
     );
-    _drawOrb(canvas, left, LLColors.pureWhite);
-    _drawOrb(canvas, right, LLColors.lifeRed);
-    for (var row = 0; row < 4; row++) {
-      for (var col = 0; col < 15; col++) {
-        final x = size.width * (.23 + col * .039);
-        final y = size.height * (.29 + row * .035);
-        canvas.drawCircle(
-          Offset(x, y),
-          1.1,
-          Paint()..color = LLColors.pureWhite.withValues(alpha: .15),
-        );
+    canvas.drawArc(
+      disc,
+      1.12 * 3.14159,
+      .76 * 3.14159,
+      false,
+      Paint()
+        ..color = LLColors.pureWhite.withValues(alpha: .35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  void _dotHalo(Canvas canvas, Offset center, double radius) {
+    final paint = Paint()..color = LLColors.pureWhite.withValues(alpha: .13);
+    const step = 17.0;
+    for (
+      var x = center.dx - radius;
+      x <= center.dx + radius;
+      x += step
+    ) {
+      for (
+        var y = center.dy - radius;
+        y <= center.dy + radius;
+        y += step
+      ) {
+        if (Offset(x, y).distanceTo(center) <= radius) {
+          canvas.drawCircle(Offset(x, y), 1.8, paint);
+        }
       }
     }
   }
 
-  void _drawOrb(Canvas canvas, Offset center, Color color) {
-    final rect = Rect.fromCircle(center: center, radius: 26);
-    canvas.drawCircle(
-      center,
-      28,
+  void _pawn(Canvas canvas, Size size, double cx, {required bool urgent}) {
+    final w = size.width;
+    final h = size.height;
+    final baseY = h * .715;
+    final bodyTop = h * .415;
+    final bodyH = baseY - bodyTop;
+    final bw = w * .255;
+    final body = Path()
+      ..moveTo(cx - bw / 2, baseY)
+      ..cubicTo(
+        cx - bw / 2,
+        bodyTop + bodyH * .45,
+        cx - bw * .30,
+        bodyTop,
+        cx,
+        bodyTop,
+      )
+      ..cubicTo(
+        cx + bw * .30,
+        bodyTop,
+        cx + bw / 2,
+        bodyTop + bodyH * .45,
+        cx + bw / 2,
+        baseY,
+      )
+      ..close();
+    canvas.drawShadow(body, const Color(0xFF000000), 16, true);
+    final bodyRect = Rect.fromLTWH(cx - bw / 2, bodyTop, bw, bodyH);
+    canvas.drawPath(
+      body,
       Paint()
-        ..color = color.withValues(alpha: .28)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: urgent
+              ? const [Color(0xFFED3B3B), LLColors.lifeRed, Color(0xFF6E0202)]
+              : const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFF4EBF2),
+                  Color(0xFFD8B9C9),
+                ],
+        ).createShader(bodyRect),
     );
+    final headCenter = Offset(cx, h * .315);
+    final headR = w * .061;
     canvas.drawCircle(
-      center,
-      24,
+      headCenter,
+      headR,
       Paint()
         ..shader = RadialGradient(
-          colors: [color, color.withValues(alpha: .1)],
-        ).createShader(rect),
+          center: const Alignment(-.35, -.4),
+          colors: urgent
+              ? const [Color(0xFFF05656), Color(0xFF8F0202)]
+              : const [Color(0xFFFFFFFF), Color(0xFFEADAE6)],
+        ).createShader(Rect.fromCircle(center: headCenter, radius: headR)),
+    );
+    final chest = Offset(cx, bodyTop + bodyH * .38);
+    final chestR = w * .027;
+    canvas.drawCircle(
+      chest,
+      chestR * 1.45,
+      Paint()
+        ..color = (urgent ? LLColors.pureWhite : LLColors.lifeRed)
+            .withValues(alpha: .35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
     );
     canvas.drawCircle(
-      center.translate(-5, -7),
-      5,
-      Paint()..color = LLColors.pureWhite.withValues(alpha: .72),
+      chest,
+      chestR,
+      Paint()
+        ..color = urgent ? const Color(0xFFFF8A7A) : LLColors.lifeRed,
+    );
+    final shine = Path()
+      ..moveTo(cx - bw * .33, bodyTop + bodyH * .30)
+      ..quadraticBezierTo(
+        cx - bw * .42,
+        bodyTop + bodyH * .48,
+        cx - bw * .36,
+        bodyTop + bodyH * .62,
+      );
+    canvas.drawPath(
+      shine,
+      Paint()
+        ..color = LLColors.pureWhite.withValues(alpha: urgent ? .75 : .4)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
     );
   }
 
@@ -144,44 +372,53 @@ class _RouteArtPainter extends CustomPainter {
 class MapOnboardingArt extends StatelessWidget {
   const MapOnboardingArt({super.key});
 
-  Widget _chip(IconData icon, String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  // The design's glass chips: 75% white, 14 radius, 13/700 label, 14 icon.
+  Widget _chip(String icon, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
-      color: LLColors.pureWhite.withValues(alpha: .93),
-      borderRadius: BorderRadius.circular(24),
+      color: LLColors.pureWhite.withValues(alpha: .8),
+      border: Border.all(color: LLColors.pureWhite),
+      borderRadius: BorderRadius.circular(14),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x24170100),
-          blurRadius: 16,
-          offset: Offset(0, 5),
+          color: Color(0x26170100),
+          blurRadius: 22,
+          offset: Offset(0, 10),
         ),
       ],
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: LLColors.lifeRed, size: 16),
-        const SizedBox(width: 5),
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+        LLVectorIcon(icon, color: LLColors.lifeRed, size: 14, strokeWidth: 2.2),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            height: 1.38,
+            fontWeight: FontWeight.w700,
+            color: LLColors.deepShadow,
+          ),
+        ),
       ],
     ),
   );
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      const Positioned.fill(child: CustomPaint(painter: _MapArtPainter())),
-      Positioned(
-        left: 2,
-        top: 54,
-        child: _chip(Icons.place_outlined, 'Nearby'),
-      ),
-      Positioned(
-        right: 0,
-        bottom: 48,
-        child: _chip(Icons.verified_outlined, 'Verified'),
-      ),
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final h = constraints.maxHeight;
+      return Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(painter: _MapArtPainter()),
+          ),
+          Positioned(left: 22, top: h * .19, child: _chip('pin', 'Nearby')),
+          Positioned(right: 22, top: h * .70, child: _chip('shd', 'Verified')),
+        ],
+      );
+    },
   );
 }
 
@@ -289,6 +526,45 @@ class _MapArtPainter extends CustomPainter {
       3,
       Paint()..color = LLColors.pureWhite,
     );
+    // The design's orbit ellipse and donor pins over the map.
+    canvas
+      ..save()
+      ..translate(cx, cy)
+      ..rotate(-.1)
+      ..scale(1, .62);
+    canvas.drawCircle(
+      Offset.zero,
+      size.width * .34,
+      Paint()
+        ..color = LLColors.lifeRed.withValues(alpha: .45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
+    canvas.restore();
+    for (final point in [
+      Offset(size.width * .22, size.height * .35),
+      Offset(size.width * .56, size.height * .45),
+      Offset(size.width * .72, size.height * .63),
+    ]) {
+      final marker = point.translate(0, -48);
+      canvas.drawLine(
+        point,
+        marker.translate(0, 10),
+        Paint()
+          ..color = LLColors.lifeRed
+          ..strokeWidth = 2.5,
+      );
+      canvas.drawCircle(
+        marker,
+        12,
+        Paint()
+          ..color = LLColors.pureWhite
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
+      canvas.drawCircle(marker, 4, Paint()..color = LLColors.lifeRed);
+      canvas.drawCircle(point, 4, Paint()..color = LLColors.lifeRed);
+    }
   }
 
   @override
@@ -303,21 +579,12 @@ class DropOnboardingArt extends StatelessWidget {
     alignment: Alignment.center,
     children: [
       Positioned.fill(child: CustomPaint(painter: _DropArtPainter())),
-      Positioned(
+      Padding(
+        padding: EdgeInsets.only(top: 34),
         child: Icon(
           Icons.favorite_rounded,
           color: LLColors.pureWhite,
-          size: 34,
-        ),
-      ),
-      Positioned(
-        bottom: 16,
-        child: Text(
-          'Free and voluntary',
-          style: TextStyle(
-            color: LLColors.pureWhite,
-            fontWeight: FontWeight.w700,
-          ),
+          size: 30,
         ),
       ),
     ],
@@ -329,24 +596,26 @@ class _DropArtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * .48);
-    final radius = size.width * .34;
+    final center = Offset(size.width / 2, size.height * .5);
+    final radius = size.width * .25;
+    // The design's progress ring around the drop (240 px on a 390 frame).
+    final ring = radius * 1.28;
     canvas.drawCircle(
       center,
-      radius + 14,
+      ring,
       Paint()
-        ..color = LLColors.lifeRed.withValues(alpha: .32)
+        ..color = LLColors.lifeRed.withValues(alpha: .3)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+        ..strokeWidth = 7
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
     canvas.drawCircle(
       center,
-      radius + 9,
+      ring,
       Paint()
-        ..color = LLColors.lifeRed.withValues(alpha: .58)
+        ..color = LLColors.lifeRed.withValues(alpha: .55)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
+        ..strokeWidth = 3,
     );
     final drop = Path()
       ..moveTo(center.dx, center.dy - radius * .95)

@@ -1,12 +1,12 @@
 # Backend wiring plan (GO received 2026-12-24)
 
-Basis: static reading of `supabase/migrations` 0001–0004, `supabase/functions` and `mobile/openapi.yaml` on 2026-12-23. Step 0 progress: the pgTAP tests (20 assertions, including RLS on every public table) pass in CI (`.github/workflows/database.yml`) against a throwaway local stack. This does not prove every endpoint below. No hosted project exists yet: the region (OQ-07) is the owner's decision.
+Basis: static reading of `supabase/migrations` 0001–0004, `supabase/functions` and `mobile/openapi.yaml` on 2026-12-23. Step 0 progress: the pgTAP tests (20 assertions, including RLS on every public table) pass in CI (`.github/workflows/database.yml`) against a throwaway local stack. This does not prove every endpoint below. Hosted project created 2026-12-25 (owner confirmed all three decisions): `lifelink`, ref `itdpbjhsehcjzkoqjrhq`, region `ap-south-1` (Mumbai), free plan, organization "Mr shaban". SMS: **mock OTP for now** - Supabase phone auth needs a paid provider per message, and no free production SMS route sustains real traffic in Pakistan, so development uses mock/test OTP numbers and the paid provider is chosen at launch. Repository visibility unchanged (still public) per the owner. The database password is not recorded anywhere in this repo; it can be reset in the Supabase dashboard. Wiring itself still waits for the owner's GO: no migrations have been pushed and no screen has been switched to the hosted project yet.
 
 Today: the app has a Supabase bootstrap and `LifeLinkApi` with only `getHealth` / `getPublicSummary`, which no screen uses. All journeys run on `DemoStore`.
 
 | Order | Screens | Endpoint | Exists? |
 | --- | --- | --- | --- |
-| 0 | — | Run `tests/database` in CI against a throwaway Postgres; create the Supabase project; env via `env.json` only | tests PASS in CI; project not created |
+| 0 | — | Run `tests/database` in CI against a throwaway Postgres; create the Supabase project; env via `env.json` only | tests PASS in CI; hosted project created, migrations not yet applied |
 | 1 | G-01, G-22 | `health` function, `rpc public_summary` | yes |
 | 2 | G-05, G-06 | Supabase Auth phone OTP (needs an SMS provider: owner decision) | config needed |
 | 3 | G-07, G-12, G-13 | `profiles` table, `handle_new_auth_user`, `custom_access_token_hook` | yes |

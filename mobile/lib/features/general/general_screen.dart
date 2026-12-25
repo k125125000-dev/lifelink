@@ -628,7 +628,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
     final darkScene = _slide != 1;
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     final foreground = darkScene ? LLColors.pureWhite : LLColors.deepShadow;
-    final reducedMotion = LLMotionPreferences.shouldDisableAnimations(context);
+    final reducedMotion = LLMotionPreferences.shouldDisableAnimations(
+      context,
+    );
+    // The design header sits 52 px from the frame top on every device.
+    final topInset = MediaQuery.paddingOf(context).top;
+    final headerTop = (52 - topInset).clamp(8.0, 52.0).toDouble();
     return Scaffold(
       backgroundColor: darkScene ? LLColors.deepShadow : LLColors.pearlMist,
       body: DecoratedBox(
@@ -646,12 +651,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 ),
         ),
         child: SafeArea(
+          top: false,
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   LLSpacing.screen,
-                  8,
+                  headerTop,
                   LLSpacing.screen,
                   4,
                 ),
@@ -662,23 +668,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           _onboardingWordmark(foreground),
                           Row(
                             children: [
-                              Text(
-                                '${_slide + 1} / 3',
-                                style: Theme.of(context).textTheme.labelLarge
-                                    ?.copyWith(
-                                      color: foreground.withValues(alpha: .75),
-                                    ),
-                              ),
+                              _onboardingCounter(foreground),
                               const Spacer(),
-                              TextButton(
-                                onPressed: () => context.go(
-                                  LLRoutePaths.mobileScreen('G-04'),
-                                ),
-                                child: Text(
-                                  _copy('Skip', 'چھوڑیں'),
-                                  style: TextStyle(color: foreground),
-                                ),
-                              ),
+                              _onboardingSkip(foreground),
                             ],
                           ),
                         ],
@@ -687,24 +679,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         children: [
                           _onboardingWordmark(foreground),
                           const Spacer(),
-                          Text(
-                            '${_slide + 1} / 3',
-                            style: Theme.of(context).textTheme.labelLarge
-                                ?.copyWith(
-                                  color: foreground.withValues(alpha: .75),
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                          ),
-                          TextButton(
-                            onPressed: () =>
-                                context.go(LLRoutePaths.mobileScreen('G-04')),
-                            child: Text(
-                              _copy('Skip', 'چھوڑیں'),
-                              style: TextStyle(color: foreground),
-                            ),
-                          ),
+                          _onboardingCounter(foreground),
+                          _onboardingSkip(foreground),
                         ],
                       ),
               ),
@@ -718,78 +694,111 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     final color = isDark
                         ? LLColors.pureWhite
                         : LLColors.deepShadow;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: LLSpacing.screen,
-                      ),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) =>
-                            SingleChildScrollView(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: constraints.maxHeight,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    _onboardingIllustration(
-                                      index,
-                                      height: largeText ? 190 : 318,
+                    return LayoutBuilder(
+                      builder: (context, constraints) =>
+                          SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _onboardingIllustration(
+                                    index,
+                                    height: largeText
+                                        ? 190
+                                        : switch (index) {
+                                            0 => 360.0,
+                                            1 => 350.0,
+                                            _ => 262.0,
+                                          },
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 30,
                                     ),
-                                    const SizedBox(height: 30),
-                                    Text(
+                                    child: Text(
                                       _isUrdu
                                           ? titles[index].$2
                                           : titles[index].$1,
                                       textAlign: TextAlign.center,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineMedium
-                                          ?.copyWith(
-                                            color: color,
-                                            fontWeight: FontWeight.w800,
-                                            height: 1.05,
-                                            letterSpacing: -.6,
-                                          ),
+                                      style: TextStyle(
+                                        color: color,
+                                        fontSize: 36,
+                                        fontWeight: FontWeight.w800,
+                                        height: 38 / 36,
+                                        letterSpacing: _isUrdu ? 0 : -1.26,
+                                      ),
                                     ),
-                                    const SizedBox(height: 12),
-                                    Text(
+                                  ),
+                                  SizedBox(height: index == 2 ? 10 : 12),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 30,
+                                    ),
+                                    child: Text(
                                       _isUrdu
                                           ? descriptions[index].$2
                                           : descriptions[index].$1,
                                       textAlign: TextAlign.center,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.copyWith(
-                                            color: color.withValues(alpha: .86),
-                                            height: 1.45,
-                                          ),
+                                      style: TextStyle(
+                                        color: color.withValues(
+                                          alpha: isDark ? .85 : .78,
+                                        ),
+                                        fontSize: index == 2 ? 15 : 16,
+                                        height: index == 2 ? 22 / 15 : 1.5,
+                                      ),
                                     ),
-                                    if (index == 2) ...[
-                                      const SizedBox(height: 14),
-                                      TextButton.icon(
-                                        onPressed: _showSafetyNote,
-                                        icon: const Icon(
-                                          Icons.shield_outlined,
-                                          size: 18,
+                                  ),
+                                  if (index == 2) ...[
+                                    const SizedBox(height: 18),
+                                    _onboardingSteps(color),
+                                    const SizedBox(height: 14),
+                                    _onboardingChips(),
+                                    const SizedBox(height: 12),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 30,
+                                      ),
+                                      child: Text(
+                                        _copy(
+                                          'Free and voluntary. '
+                                          'Staff verify every request.',
+                                          'مفت اور رضاکارانہ۔ عملہ ہر '
+                                          'درخواست کی تصدیق کرتا ہے۔',
                                         ),
-                                        label: Text(
-                                          _copy(
-                                            'Medical safety information',
-                                            'طبی حفاظت کی معلومات',
-                                          ),
-                                        ),
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: color,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: color.withValues(alpha: .85),
+                                          fontSize: 13,
+                                          height: 18 / 13,
                                         ),
                                       ),
-                                    ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    TextButton.icon(
+                                      onPressed: _showSafetyNote,
+                                      icon: const Icon(
+                                        Icons.shield_outlined,
+                                        size: 18,
+                                      ),
+                                      label: Text(
+                                        _copy(
+                                          'Medical safety information',
+                                          'طبی حفاظت کی معلومات',
+                                        ),
+                                      ),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: color,
+                                      ),
+                                    ),
                                   ],
-                                ),
+                                ],
                               ),
                             ),
-                      ),
+                          ),
                     );
                   },
                 ),
@@ -799,7 +808,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   LLSpacing.screen,
                   6,
                   LLSpacing.screen,
-                  20,
+                  24,
                 ),
                 child: Column(
                   children: [
@@ -808,58 +817,64 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         'Step ${_slide + 1} of 3',
                         'تین میں سے مرحلہ ${_slide + 1}',
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          3,
-                          (index) => AnimatedContainer(
-                            duration: reducedMotion
-                                ? Duration.zero
-                                : LLMotion.fast,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: _slide == index ? 24 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: _slide == index
-                                  ? LLColors.lifeRed
-                                  : foreground.withValues(alpha: .34),
-                              borderRadius: BorderRadius.circular(LLRadii.pill),
-                            ),
-                          ),
+                      child: EcgProgress(
+                        fraction: (_slide + 1) / 3,
+                        fillColor: darkScene
+                            ? LLColors.pureWhite
+                            : LLColors.lifeRed,
+                        trackColor: foreground.withValues(
+                          alpha: darkScene ? .22 : .15,
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
-                    if (_slide == 1)
-                      Text(
-                        _copy(
-                          'Stylized scene · sample data',
-                          'تصوری منظر · نمونہ ڈیٹا',
-                        ),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: foreground.withValues(alpha: .72),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        child: _continueButton(
+                          label: _slide == 2
+                              ? _copy('Get started', 'شروع کریں')
+                              : _copy('Next', 'اگلا'),
+                          borderRadius: 28,
+                          onPressed: () {
+                            if (_slide < 2) {
+                              if (reducedMotion) {
+                                _onboardingController.jumpToPage(
+                                  _slide + 1,
+                                );
+                              } else {
+                                _onboardingController.animateToPage(
+                                  _slide + 1,
+                                  duration: LLMotion.base,
+                                  curve: LLMotion.standard,
+                                );
+                              }
+                            } else {
+                              context.go(
+                                LLRoutePaths.mobileScreen('G-04'),
+                              );
+                            }
+                          },
                         ),
                       ),
-                    const SizedBox(height: 8),
-                    _continueButton(
-                      label: _slide == 2
-                          ? _copy('Get started', 'شروع کریں')
-                          : _copy('Next', 'اگلا'),
-                      onPressed: () {
-                        if (_slide < 2) {
-                          if (reducedMotion) {
-                            _onboardingController.jumpToPage(_slide + 1);
-                          } else {
-                            _onboardingController.animateToPage(
-                              _slide + 1,
-                              duration: LLMotion.base,
-                              curve: LLMotion.standard,
-                            );
-                          }
-                        } else {
-                          context.go(LLRoutePaths.mobileScreen('G-04'));
-                        }
-                      },
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 24,
+                      child: _slide == 1
+                          ? Text(
+                              _copy(
+                                'Stylized scene · sample data',
+                                'تصوری منظر · نمونہ ڈیٹا',
+                              ),
+                              style: TextStyle(
+                                color: foreground.withValues(alpha: .7),
+                                fontSize: 13,
+                                height: 18 / 13,
+                              ),
+                            )
+                          : null,
                     ),
                   ],
                 ),
@@ -871,26 +886,168 @@ class _GeneralScreenState extends State<GeneralScreen> {
     );
   }
 
-  Widget _onboardingWordmark(Color color) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(
-        Icons.bloodtype,
-        color: color == LLColors.pureWhite
-            ? LLColors.pureWhite
-            : LLColors.lifeRed,
-        size: 24,
+  Widget _onboardingCounter(Color foreground) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Text(
+      '${_slide + 1} / 3',
+      style: TextStyle(
+        color: foreground.withValues(alpha: .75),
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
-      const SizedBox(width: 6),
-      Text(
-        'LifeLink',
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w800,
+    ),
+  );
+
+  Widget _onboardingSkip(Color foreground) => TextButton(
+    onPressed: () => context.go(LLRoutePaths.mobileScreen('G-04')),
+    style: TextButton.styleFrom(
+      foregroundColor: foreground,
+      minimumSize: const Size(48, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+    ),
+    child: Text(
+      _copy('Skip', 'چھوڑیں'),
+      style: TextStyle(
+        color: foreground.withValues(alpha: .85),
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+
+  Widget _onboardingWordmark(Color foreground) {
+    final onDark = foreground == LLColors.pureWhite;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LifeLinkLogoMark(
+          fill: onDark ? LLColors.pureWhite : LLColors.lifeRed,
+          pulse: onDark ? LLColors.lifeRed : LLColors.pureWhite,
+        ),
+        const SizedBox(width: 10),
+        Text(
+          'LifeLink',
+          style: TextStyle(
+            color: foreground,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -.36,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Slide 3 journey rail from the design: Get alerted, Give, Get thanked.
+  Widget _onboardingSteps(Color color) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    Widget step(String icon, String label, bool filled) => SizedBox(
+      width: 84,
+      child: Column(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: filled ? LLColors.lifeRed : Colors.transparent,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: filled
+                    ? LLColors.lifeRed
+                    : color.withValues(alpha: .53),
+                width: 1.5,
+              ),
+            ),
+            child: Center(
+              child: LLVectorIcon(
+                icon,
+                color: filled ? LLColors.pureWhite : color,
+                size: 18,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: color.withValues(alpha: .95),
+              fontSize: 13,
+              height: 16 / 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget arrow() => Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Transform.scale(
+        scaleX: rtl ? -1 : 1,
+        child: LLVectorIcon(
+          'chev',
+          color: color.withValues(alpha: .6),
+          size: 18,
         ),
       ),
-    ],
-  );
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        step('bell', _copy('Get alerted', 'الرٹ حاصل کریں'), false),
+        arrow(),
+        step('drop', _copy('Give', 'عطیہ کریں'), true),
+        arrow(),
+        step('heart', _copy('Get thanked', 'شکریہ حاصل کریں'), false),
+      ],
+    );
+  }
+
+  /// Slide 3 glass chips from the design: Eligibility, Nearby, Thank-you.
+  Widget _onboardingChips() {
+    Widget chip(String icon, String label) => Container(
+      height: 30,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(
+        color: LLColors.pureWhite.withValues(alpha: .12),
+        border: Border.all(
+          color: LLColors.pureWhite.withValues(alpha: .33),
+        ),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LLVectorIcon(
+            icon,
+            color: LLColors.pureWhite,
+            size: 14,
+            strokeWidth: 2.2,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: LLColors.pureWhite,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 6,
+      children: [
+        chip('shd', _copy('Eligibility', 'اہلیت')),
+        chip('pin', _copy('Nearby requests', 'قریبی درخواستیں')),
+        chip('heart', _copy('Thank-you', 'شکریہ')),
+      ],
+    );
+  }
 
   Widget _onboardingIllustration(int index, {required double height}) =>
       SizedBox(
@@ -5857,9 +6014,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
     String? label,
     VoidCallback? onPressed,
     IconData? icon,
+    double? borderRadius,
   }) => LLButton(
     label: label ?? _copy('Continue', 'جاری رکھیں'),
     icon: icon,
+    borderRadius: borderRadius,
     onPressed:
         onPressed ??
         () => context.go(LLRoutePaths.mobileScreen(widget.screenId)),

@@ -173,6 +173,8 @@ void main() {
     await tester.tap(find.text('Next'));
     await pumpBounded(tester);
     expect(find.text('Your blood.\nTheir tomorrow.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Medical safety information'));
+    await pumpBounded(tester);
     await tester.tap(find.text('Medical safety information'));
     await pumpBounded(tester);
     expect(

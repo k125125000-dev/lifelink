@@ -117,6 +117,7 @@ class LLButton extends StatelessWidget {
     this.state = LLButtonState.normal,
     this.icon,
     this.padding,
+    this.borderRadius,
   });
   final String label;
   final VoidCallback? onPressed;
@@ -126,6 +127,10 @@ class LLButton extends StatelessWidget {
 
   /// Extra room for tall scripts on filled buttons.
   final EdgeInsetsGeometry? padding;
+
+  /// Corner radius override; defaults to [LLRadii.button]. The onboarding
+  /// call to action is a full pill (28) in the design, not the standard 16.
+  final double? borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +205,7 @@ class LLButton extends StatelessWidget {
         color: color,
         onPressed: action,
         padding: padding,
+        borderRadius: borderRadius,
         minimumHeight: variant == LLButtonVariant.emergency
             ? LLSpacing.emergencyTarget
             : LLSpacing.touchTarget,
@@ -215,7 +221,9 @@ class LLButton extends StatelessWidget {
         duration: LLMotion.instant,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(LLRadii.button),
+            borderRadius: BorderRadius.circular(
+              borderRadius ?? LLRadii.button,
+            ),
             border: focused ? Border.all(color: color, width: 3) : null,
           ),
           child: Padding(
@@ -1841,6 +1849,7 @@ class _LLGradientSurface extends StatefulWidget {
     required this.minimumHeight,
     required this.child,
     this.padding,
+    this.borderRadius,
   });
 
   final Color color;
@@ -1848,6 +1857,7 @@ class _LLGradientSurface extends StatefulWidget {
   final double minimumHeight;
   final Widget child;
   final EdgeInsetsGeometry? padding;
+  final double? borderRadius;
 
   @override
   State<_LLGradientSurface> createState() => _LLGradientSurfaceState();
@@ -1865,7 +1875,8 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
   Widget build(BuildContext context) {
     final reduceMotion = LLMotionPreferences.shouldDisableAnimations(context);
     final enabled = widget.onPressed != null;
-    final radius = BorderRadius.circular(LLRadii.button);
+    final corner = widget.borderRadius ?? LLRadii.button;
+    final radius = BorderRadius.circular(corner);
     final light = Color.lerp(widget.color, LLColors.pureWhite, .24)!;
     final shade = Color.lerp(widget.color, LLColors.deepShadow, .24)!;
     final ink = Theme.of(context).colorScheme.onPrimary;
@@ -1891,7 +1902,7 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
             boxShadow: enabled ? LLElevation.glow(widget.color) : null,
           ),
           child: LLRimBorder(
-            radius: LLRadii.button,
+            radius: corner,
             strength: .9,
             child: Material(
               color: Colors.transparent,
