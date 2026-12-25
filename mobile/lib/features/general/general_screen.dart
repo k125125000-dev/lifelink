@@ -743,7 +743,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                       alpha: isDark ? .85 : .78,
                                     ),
                                     fontSize: index == 2 ? 15 : 16,
-                                        fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w500,
                                     height: index == 2 ? 22 / 15 : 1.5,
                                   ),
                                 ),
