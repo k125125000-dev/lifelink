@@ -550,14 +550,11 @@ class _DropHeroPainter extends CustomPainter {
       ..drawRect(
         const Rect.fromLTWH(0, 92, 100, 22),
         Paint()
-          ..shader = ui.Gradient.linear(
-            const Offset(0, 92),
-            const Offset(0, 112),
-            [
-              LLColors.deepShadow.withValues(alpha: 0),
-              LLColors.deepShadow.withValues(alpha: .42),
-            ],
-          ),
+          ..shader =
+              ui.Gradient.linear(const Offset(0, 92), const Offset(0, 112), [
+                LLColors.deepShadow.withValues(alpha: 0),
+                LLColors.deepShadow.withValues(alpha: .42),
+              ]),
       )
       ..restore();
     _centeredText(canvas, group, const Offset(52, 80), 29);

@@ -82,14 +82,7 @@ abstract final class LLPath {
         left + w * .88,
         top + h * .66,
       )
-      ..cubicTo(
-        left + w * .88,
-        top + h * .46,
-        tip,
-        top,
-        tip,
-        top,
-      )
+      ..cubicTo(left + w * .88, top + h * .46, tip, top, tip, top)
       ..close();
   }
 }
@@ -194,11 +187,7 @@ abstract final class LLTexture {
 
 /// Draws [LLTexture.grain] over its parent's box.
 class LLGrainOverlay extends StatelessWidget {
-  const LLGrainOverlay({
-    super.key,
-    this.color,
-    this.opacity = 1,
-  });
+  const LLGrainOverlay({super.key, this.color, this.opacity = 1});
 
   /// Defaults to white on dark themes and deep shadow on light themes.
   final Color? color;
@@ -214,10 +203,7 @@ class LLGrainOverlay extends StatelessWidget {
         );
     return IgnorePointer(
       child: RepaintBoundary(
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: _GrainPainter(tint),
-        ),
+        child: CustomPaint(size: Size.infinite, painter: _GrainPainter(tint)),
       ),
     );
   }

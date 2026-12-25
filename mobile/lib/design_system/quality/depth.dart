@@ -15,11 +15,7 @@ abstract final class LLElevation {
       spreadRadius: -6,
       offset: Offset(0, 8),
     ),
-    BoxShadow(
-      color: LLColors.shadowSoft,
-      blurRadius: 3,
-      offset: Offset(0, 1),
-    ),
+    BoxShadow(color: LLColors.shadowSoft, blurRadius: 3, offset: Offset(0, 1)),
   ];
 
   static List<BoxShadow> get raised => const [
@@ -29,11 +25,7 @@ abstract final class LLElevation {
       spreadRadius: -8,
       offset: Offset(0, 16),
     ),
-    BoxShadow(
-      color: LLColors.shadowSoft,
-      blurRadius: 4,
-      offset: Offset(0, 2),
-    ),
+    BoxShadow(color: LLColors.shadowSoft, blurRadius: 4, offset: Offset(0, 2)),
   ];
 
   static List<BoxShadow> glow(
@@ -60,11 +52,7 @@ abstract final class LLElevation {
       spreadRadius: 2,
       offset: Offset(0, 10),
     ),
-    BoxShadow(
-      color: LLColors.shadowSoft,
-      blurRadius: 10,
-      offset: Offset(0, 4),
-    ),
+    BoxShadow(color: LLColors.shadowSoft, blurRadius: 10, offset: Offset(0, 4)),
   ];
 }
 

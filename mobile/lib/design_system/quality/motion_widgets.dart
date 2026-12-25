@@ -99,8 +99,7 @@ class LLAppear extends StatefulWidget {
 class _LLAppearState extends State<LLAppear>
     with SingleTickerProviderStateMixin {
   late final Duration _total = widget.delay + widget.duration;
-  late final double _start =
-      _total.inMicroseconds == 0
+  late final double _start = _total.inMicroseconds == 0
       ? 0
       : widget.delay.inMicroseconds / _total.inMicroseconds;
   late final AnimationController _controller = AnimationController(
@@ -165,21 +164,14 @@ class LLStagger extends StatelessWidget {
   final int maxIndex;
 
   @override
-  Widget build(BuildContext context) => LLAppear(
-    delay: step * index.clamp(0, maxIndex),
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      LLAppear(delay: step * index.clamp(0, maxIndex), child: child);
 }
 
 /// Shimmering placeholder block. Falls back to a static tint when the platform
 /// asks for reduced motion.
 class LLShimmer extends StatefulWidget {
-  const LLShimmer({
-    super.key,
-    this.width,
-    this.height = 16,
-    this.radius = 8,
-  });
+  const LLShimmer({super.key, this.width, this.height = 16, this.radius = 8});
 
   final double? width;
   final double height;
@@ -273,16 +265,14 @@ class _LLPulseState extends State<LLPulse> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: LLMotion.base * 5,
   );
-  late final Animation<double> _scale = Tween<double>(
-    begin: 1,
-    end: 1 + widget.amount,
-  ).animate(
-    CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0, .35, curve: Curves.easeOut),
-      reverseCurve: const Interval(.35, 1, curve: Curves.easeInOut),
-    ),
-  );
+  late final Animation<double> _scale =
+      Tween<double>(begin: 1, end: 1 + widget.amount).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: const Interval(0, .35, curve: Curves.easeOut),
+          reverseCurve: const Interval(.35, 1, curve: Curves.easeInOut),
+        ),
+      );
   bool _started = false;
 
   @override
@@ -304,8 +294,6 @@ class _LLPulseState extends State<LLPulse> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => ScaleTransition(
-    scale: _scale,
-    child: widget.child,
-  );
+  Widget build(BuildContext context) =>
+      ScaleTransition(scale: _scale, child: widget.child);
 }

@@ -245,15 +245,17 @@ class LLGlassCard extends StatelessWidget {
           radius: LLRadii.card,
           strength: 1.2,
           child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: .86),
-          borderRadius: BorderRadius.circular(LLRadii.card),
-          border: Border.all(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: .12),
-          ),
-        ),
+            decoration: BoxDecoration(
+              color: Theme.of(
+                context,
+              ).colorScheme.surface.withValues(alpha: .86),
+              borderRadius: BorderRadius.circular(LLRadii.card),
+              border: Border.all(
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: .12),
+              ),
+            ),
             child: Material(
               type: MaterialType.transparency,
               child: Padding(padding: padding, child: child),
@@ -1562,9 +1564,8 @@ class LLBottomNav extends StatelessWidget {
                     strength: 1.15,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color:
-                            (dark ? LLColors.deepShadow : LLColors.pureWhite)
-                                .withValues(alpha: dark ? .82 : .88),
+                        color: (dark ? LLColors.deepShadow : LLColors.pureWhite)
+                            .withValues(alpha: dark ? .82 : .88),
                         borderRadius: BorderRadius.circular(LLRadii.navBar),
                       ),
                       child: SizedBox(
@@ -1848,9 +1849,7 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
                 splashColor: LLColors.pureWhite.withValues(alpha: .18),
                 highlightColor: LLColors.pureWhite.withValues(alpha: .08),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: widget.minimumHeight,
-                  ),
+                  constraints: BoxConstraints(minHeight: widget.minimumHeight),
                   child: Padding(
                     padding:
                         widget.padding ??
