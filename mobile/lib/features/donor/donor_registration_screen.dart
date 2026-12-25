@@ -1093,7 +1093,7 @@ class _DonorRegistrationScreenState extends State<DonorRegistrationScreen> {
           );
     final alertMessage = requestAlert != null
         ? '${_copy('Sample request', 'نمونہ درخواست')} · '
-              '${ltrIsolate('${requestAlert['bloodGroup'] ?? ''}')} · '
+              '${bidiSegment('${requestAlert['bloodGroup'] ?? ''}')} '
               '${_shownSample(requestAlert['units'])} · '
               '${_shownSample(requestAlert['hospital'])}'
         : localizedSample(

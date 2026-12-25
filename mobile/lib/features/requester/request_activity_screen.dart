@@ -302,7 +302,7 @@ class _RequestActivityScreenState extends State<RequestActivityScreen> {
     return Semantics(
       button: true,
       label: [
-        '${ltrIsolate(group)}, $units ${l10n.text('unitsLabel')}',
+        '${bidiSegment(group, separator: ', ')} $units ${l10n.text('unitsLabel')}',
         hospital,
         _statusLabel(l10n, status),
       ].join(', '),

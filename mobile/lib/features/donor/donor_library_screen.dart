@@ -577,7 +577,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
                         _c('Centre unavailable', 'مرکز دستیاب نہیں'),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  Text('${ltrIsolate(groupLabel)} · $recordLabel'),
+                  Text('${bidiSegment(groupLabel)} $recordLabel'),
                   const SizedBox(height: 6),
                   Text(
                     _c(
@@ -1988,7 +1988,7 @@ class _DonorLibraryScreenState extends State<DonorLibraryScreen> {
         ? Icons.remove_circle_outline
         : Icons.cancel_outlined;
     return Semantics(
-      label: '${ltrIsolate(group)} · $status',
+      label: '${bidiSegment(group)} $status',
       child: Chip(
         avatar: Icon(icon, size: 16),
         label: Text('$group  $status', textDirection: TextDirection.ltr),

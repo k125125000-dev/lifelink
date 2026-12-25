@@ -185,7 +185,7 @@ class _RequestClosureScreenState extends State<RequestClosureScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${ltrIsolate(group)} · $units ${l10n.text('unitsLabel')}',
+                '${bidiSegment(group)} $units ${l10n.text('unitsLabel')}',
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),

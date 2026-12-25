@@ -114,3 +114,15 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - CI green on `20b815c`: analyze clean, formatting clean, 336 widget/unit tests, all goldens consistent.
 - Open Urdu tenth: the `·` separator can fall outside an isolation mark at 200% text (see `docs/SCREEN_MATRIX.md`).
 - Next: fix that separator, then G-03 onboarding, then the requester flow, one screen at a time.
+
+## 2026-12-25: FR-GEN-018, separators inside the isolate
+
+- `bidiSegment(value, separator)` keeps the app's middot (or `, `) inside the left-to-right isolate instead of after
+  it, and `isolateValueRuns` now absorbs separators that sit between two values (`O- · A+ · B+` becomes one isolate)
+  while still leaving a trailing separator outside so punctuation is not swallowed.
+- Swept every screen and component: 15 call sites across donor, requester and general screens moved from
+  `'${ltrIsolate(x)} · …'` to `'${bidiSegment(x)}…'`; the remaining `ltrIsolate` uses are bare values inside
+  sentences or semantics labels and are correct as they are.
+- Tests: `TC-FR-GEN-018` in `mobile/test/bidi_blood_group_test.dart` — group alone, in a sentence, in a list, a
+  trailing separator, units and a phone code, plus a widget test in Urdu RTL asserting no `·` after an isolate and no
+  flipped sign. G-11 Urdu RTL re-scored 9.

@@ -260,7 +260,7 @@ class _RequestStatusTimelineScreenState
               Text(
                 group.isEmpty
                     ? l10n.text('requesterSampleLabel')
-                    : '${ltrIsolate(group)} · '
+                    : '${bidiSegment(group)} '
                           '$units ${l10n.text('unitsLabel')}',
                 style: Theme.of(
                   context,

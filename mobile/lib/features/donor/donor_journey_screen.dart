@@ -1886,7 +1886,7 @@ class _DonorJourneyScreenState extends State<DonorJourneyScreen> {
                           ),
                           const SizedBox(height: LLSpacing.unit),
                           Text(
-                            '${ltrIsolate(_requestText('bloodGroup', 'A+'))} · '
+                            '${bidiSegment(_requestText('bloodGroup', 'A+'))} '
                             '${_shown('units', 'Sample units')}',
                             textDirection: TextDirection.ltr,
                             style: Theme.of(context).textTheme.bodyMedium

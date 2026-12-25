@@ -579,7 +579,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
   Widget _summaryDock(AppLocalizations l10n, {required double scale}) {
     final summary = _bloodGroup == null || _component == null
         ? l10n.text('summaryIncomplete')
-        : '${ltrIsolate(_bloodGroup!)} · '
+        : '${bidiSegment(_bloodGroup!)} '
               '${_componentLabel(l10n, _component!)} · $_units';
     final urgency = _urgencyText(l10n);
     final action = LLButton(

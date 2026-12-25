@@ -2554,8 +2554,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   LLGlassChip(
                     icon: Icons.info_outline,
                     label: _copy(
-                      'Blood group ${ltrIsolate(bloodGroup)} · self-declared',
-                      'بلڈ گروپ ${ltrIsolate(bloodGroup)} · خود درج کردہ',
+                      'Blood group ${bidiSegment(bloodGroup)} self-declared',
+                      'بلڈ گروپ ${bidiSegment(bloodGroup)} خود درج کردہ',
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -3008,7 +3008,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     _profileActionRow(
                       icon: Icons.lock_outline,
                       title: _copy('Blood group', 'بلڈ گروپ'),
-                      subtitle: '${ltrIsolate(bloodGroup)} · $bloodGroupStatus',
+                      subtitle: '${bidiSegment(bloodGroup)} $bloodGroupStatus',
                       actionLabel: _copy('Request change', 'تبدیلی کی درخواست'),
                       onPressed: _showBloodGroupRequest,
                     ),
@@ -4087,7 +4087,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     ),
                     Text(
                       '${_copy('Blood group', 'بلڈ گروپ')}: '
-                      '${ltrIsolate(sampleGroup)} · '
+                      '${bidiSegment(sampleGroup)} '
                       '${_copy('sample', 'نمونہ')}',
                     ),
                     const SizedBox(height: LLSpacing.unit),

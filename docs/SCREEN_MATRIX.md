@@ -16,7 +16,7 @@ the seven categories, so the ones below are the developer's choice.
 | Typography | 9 | 9 | 9 |
 | Components and shapes | 9 | 9 | 9 |
 | Icons and art | 9 | 9 | 9 |
-| Urdu RTL and dark theme | 9 | 9 | 8.5 |
+| Urdu RTL and dark theme | 9 | 9 | 9 |
 | 200% text and reduced motion | 9 | 9 | 9 |
 
 ### Bespoke polish progress (one screen at a time, design order)
@@ -28,7 +28,7 @@ category after side-by-side and 50% overlay review. `layer-only` means it only i
 | --- | --- | --- | --- |
 | G-12 Profile hub | final-chain | bespoke-polished | 9.0 |
 | D-07 Alert detail | final-chain | bespoke-polished | 9.0 |
-| G-11 Inbox | final-chain | bespoke-polished, one Urdu tenth open | 8.9 |
+| G-11 Inbox | final-chain | bespoke-polished | 9.0 |
 | G-03 Onboarding | draft-lite | layer-only | not scored yet |
 | R-01 Requester home | draft-lite | layer-only | not scored yet |
 | R-02 Need blood form | final-chain | layer-only (structure follows the draft, not the final chain) | not scored yet |
@@ -42,8 +42,9 @@ bidi-safe values through `isolateValueRuns` / `ltrIsolate`.
 The wave edge now lands at y=251 against the prototype's 262 (11 px), the card stack is 87 px, and the mean
 absolute pixel difference against the rendered prototype is 29.0/255 (it was 41.1 before this pass).
 
-- At 200% text in Urdu a few isolation marks leave the `·` separator outside the isolate, so `A+ · 2` shows a stray
-  dot. Fix queued: keep the separator inside the run when it sits between two isolated values.
+- Value separators are now part of the isolate (FR-GEN-018): `bidiSegment` keeps the middot with the value and
+  `isolateValueRuns` absorbs separators that sit between two values, so no screen shows a stray dot next to a blood
+  group, time or code. Covered by `TC-FR-GEN-018`.
 - The prototype paints a grain overlay the app approximates with its shared atmosphere layer.
 - The demo footnote uses the app's own wording, and the sample inbox holds four items where the prototype shows five.
 

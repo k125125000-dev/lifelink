@@ -13,6 +13,17 @@ String ltrIsolate(String value) {
 
 final RegExp _arabicScript = RegExp('[\u0600-\u06FF\u0750-\u077F]');
 
+/// FR-GEN-018: a value that carries its own separator.
+///
+/// Blood groups, times and codes are almost always followed by the app's
+/// middot (`A+ · verified`). If the separator stays outside the isolate, a
+/// right-to-left paragraph parks it on the wrong side of the value, so it reads
+/// as a stray dot. This keeps the separator inside the isolate with the value.
+String bidiSegment(String value, {String separator = ' · '}) {
+  if (value.isEmpty) return value;
+  return ltrIsolate('$value$separator');
+}
+
 /// Isolates every left-to-right value inside a mixed string.
 ///
 /// A time such as `9:00 AM`, a date such as `4 Dec` or a count such as
@@ -31,6 +42,8 @@ String isolateValueRuns(String value) {
   });
 }
 
-/// A run of printable ASCII, plus any single spaces that join two such runs,
-/// so `9:00 AM` and `A+ · 2 units` stay one isolate each.
-final RegExp _ltrRun = RegExp('[!-~]+(?: [!-~]+)*');
+/// A run of printable ASCII, plus the spaces and separators that join two such
+/// runs, so `9:00 AM`, `A+ · 2 units` and `O-/O+` stay one isolate each. A
+/// separator with no value after it stays outside, which is what keeps trailing
+/// punctuation from being swallowed.
+final RegExp _ltrRun = RegExp(r'[!-~]+(?:(?:\s*[·•/]\s*| )[!-~]+)*');

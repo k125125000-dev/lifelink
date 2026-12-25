@@ -176,7 +176,7 @@ class _RequestSeriesDetailScreenState extends State<RequestSeriesDetailScreen> {
     final units = series['units'] as int? ?? 1;
     final component = series['component'] as String? ?? 'red_cells';
     final groupSummary =
-        '${ltrIsolate(group)} · $units ${l10n.text('unitsLabel')} · '
+        '${bidiSegment(group)} $units ${l10n.text('unitsLabel')} · '
         '${_componentLabel(l10n, component)}';
     final cadenceSummary =
         '${l10n.text('seriesEvery')} $interval ${l10n.text('seriesDays')} · '
