@@ -2126,7 +2126,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
     // The wave edge is painted at a fixed depth, so the hero grows with the
     // text scale or large-type users see labels sitting on the curve.
     final cappedScale = textScale > 2 ? 2.0 : textScale;
-    final heroBottom = 110 + (cappedScale - 1) * 36;
+    final heroBottom = 52 + (cappedScale - 1) * 20;
     final countLabel = isolateValueRuns(
       _copy('$unread unread', '$unread نہ پڑھے'),
     );
