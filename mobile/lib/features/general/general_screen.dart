@@ -2160,9 +2160,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     liveRegion: true,
                     child: Text(
                       _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleMedium?.copyWith(color: LLColors.pureWhite),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: LLColors.pureWhite,
+                      ),
                     ),
                   ),
                   Align(
@@ -2249,7 +2249,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 else ...[
                   if (fresh.isNotEmpty) ...[
                     _inboxGroupLabel(
-                      urgentMessages ? _copy('Urgent', 'فوری') : _copy('Today', 'آج'),
+                      urgentMessages
+                          ? _copy('Urgent', 'فوری')
+                          : _copy('Today', 'آج'),
                     ),
                     for (final item in fresh) _inboxTile(item),
                   ],
@@ -2332,8 +2334,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (unread)
-                      Container(width: 3, color: LLColors.lifeRed),
+                    if (unread) Container(width: 3, color: LLColors.lifeRed),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -2347,7 +2348,11 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                 shape: BoxShape.circle,
                                 color: LLColors.lifeRed.withValues(alpha: .1),
                               ),
-                              child: Icon(icon, size: 20, color: LLColors.lifeRed),
+                              child: Icon(
+                                icon,
+                                size: 20,
+                                color: LLColors.lifeRed,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -2357,7 +2362,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                   Text(
                                     localizedSample(
                                       item['title'] as String? ??
-                                          _copy('Sample message', 'نمونہ پیغام'),
+                                          _copy(
+                                            'Sample message',
+                                            'نمونہ پیغام',
+                                          ),
                                       urdu: _isUrdu,
                                     ),
                                     style: theme.textTheme.titleSmall?.copyWith(

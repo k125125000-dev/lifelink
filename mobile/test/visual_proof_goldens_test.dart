@@ -108,12 +108,7 @@ void main() {
       (
         screenId,
         route,
-        (
-          suffix: 'en_light_2x',
-          language: 'en',
-          theme: 'light',
-          scale: 2.0,
-        ),
+        (suffix: 'en_light_2x', language: 'en', theme: 'light', scale: 2.0),
         false,
       ),
     for (final (screenId, route) in const [
