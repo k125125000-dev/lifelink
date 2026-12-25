@@ -16,6 +16,19 @@ const _proofScreens = <(String, String)>[
   ('D-07', '/donor/D-07'),
   ('G-11', '/screen/G-11'),
   ('G-12', '/screen/G-12'),
+  ('R-01', '/screen/R-01'),
+  ('R-02', '/screen/R-02'),
+  ('R-03', '/screen/R-03'),
+];
+
+/// Screens that also get a 200% text frame, so long labels and the docked
+/// navigation are proven at the accessibility ceiling.
+const _largeTextScreens = <(String, String)>[
+  ('G-03', '/screen/G-03'),
+  ('G-11', '/screen/G-11'),
+  ('R-01', '/screen/R-01'),
+  ('R-02', '/screen/R-02'),
+  ('R-03', '/screen/R-03'),
 ];
 
 /// The prototype's own sample content, so goldens compare like with like.
@@ -91,6 +104,18 @@ void main() {
   final cases = [
     for (final (screenId, route) in _proofScreens)
       for (final variant in _proofVariants) (screenId, route, variant, false),
+    for (final (screenId, route) in _largeTextScreens)
+      (
+        screenId,
+        route,
+        (
+          suffix: 'en_light_2x',
+          language: 'en',
+          theme: 'light',
+          scale: 2.0,
+        ),
+        false,
+      ),
     for (final (screenId, route) in const [
       ('D-07', '/donor/D-07'),
       ('G-12', '/screen/G-12'),

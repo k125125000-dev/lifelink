@@ -34,7 +34,7 @@ TextStyle llHeroText(
   );
 }
 
-enum LLHeroKind { profile, alert }
+enum LLHeroKind { profile, alert, inbox }
 
 /// Full-bleed crimson header with layered glows and an optional wave edge.
 class LLHeroPanel extends StatelessWidget {

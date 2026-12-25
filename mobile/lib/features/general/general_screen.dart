@@ -2111,68 +2111,69 @@ class _GeneralScreenState extends State<GeneralScreen> {
       return item['type'] == _inboxFilter;
     }).toList();
     final urgentMessages = _inboxFilter == 'urgent';
-    final shown = matching.take(2).toList();
-    final earlier = matching.skip(2).toList();
+    final fresh = matching.where((item) => item['read'] != true).toList();
+    final earlier = matching.where((item) => item['read'] == true).toList();
     final filterLabels = <String, String>{
       'all': _copy('All', 'تمام'),
       'urgent': _copy('Urgent', 'فوری'),
       'updates': _copy('Updates', 'اپ ڈیٹس'),
     };
+    final top = math.max(18.0, MediaQuery.paddingOf(context).top + 8);
+    final wide = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(LLRadii.card + 8),
-                gradient: const RadialGradient(
-                  center: Alignment(1, -.8),
-                  radius: 1.4,
-                  colors: [LLColors.deepCrimson, LLColors.deepShadow],
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          LLHeroPanel(
+            kind: LLHeroKind.inbox,
+            padding: EdgeInsets.fromLTRB(20, top, 20, 46),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _copy('Inbox', 'ان باکس'),
+                        style: Theme.of(context).textTheme.headlineLarge
+                            ?.copyWith(
+                              color: LLColors.pureWhite,
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: _copy('Profile', 'پروفائل'),
+                      onPressed: () =>
+                          context.go(LLRoutePaths.mobileScreen('G-12')),
+                      icon: const Icon(
+                        Icons.account_circle_outlined,
+                        color: LLColors.pureWhite,
+                        size: 28,
+                      ),
+                    ),
+                  ],
                 ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: LLColors.redGlowShadow,
-                    blurRadius: 22,
-                    offset: Offset(0, 10),
+                if (wide) ...[
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: LLColors.pureWhite),
+                    ),
                   ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _markAllReadButton(unread),
+                  ),
+                ] else
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          _copy('Inbox', 'ان باکس'),
-                          style: Theme.of(context).textTheme.headlineLarge
-                              ?.copyWith(
-                                color: LLColors.pureWhite,
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: _copy('Profile', 'پروفائل'),
-                        onPressed: () =>
-                            context.go(LLRoutePaths.mobileScreen('G-12')),
-                        icon: const Icon(
-                          Icons.account_circle_outlined,
-                          color: LLColors.pureWhite,
-                          size: 28,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
+                        child: Semantics(
                           liveRegion: true,
                           child: Text(
                             _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
@@ -2180,169 +2181,252 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                 ?.copyWith(color: LLColors.pureWhite),
                           ),
                         ),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: TextButton(
-                            onPressed: unread == 0 ? null : _markInboxRead,
-                            child: Text(
-                              _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
-                              style: const TextStyle(
-                                color: LLColors.pureWhite,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  else
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(color: LLColors.pureWhite),
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: unread == 0 ? null : _markInboxRead,
-                          child: Text(
-                            _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
-                            style: const TextStyle(
-                              color: LLColors.pureWhite,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
+                      _markAllReadButton(unread),
+                    ],
+                  ),
+                const SizedBox(height: 12),
+                if (wide)
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final entry in filterLabels.entries)
+                        _inboxFilterButton(entry, compact: true),
+                    ],
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: LLColors.pureWhite.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(LLRadii.pill),
+                      border: Border.all(
+                        color: LLColors.pureWhite.withValues(alpha: .24),
+                      ),
                     ),
-                  const SizedBox(height: 12),
-                  if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.center,
+                    child: Row(
                       children: [
                         for (final entry in filterLabels.entries)
-                          _inboxFilterButton(entry, compact: true),
+                          Expanded(
+                            child: _inboxFilterButton(entry, compact: false),
+                          ),
                       ],
-                    )
-                  else
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: LLColors.pureWhite.withValues(alpha: .12),
-                        borderRadius: BorderRadius.circular(LLRadii.pill),
-                        border: Border.all(
-                          color: LLColors.pureWhite.withValues(alpha: .24),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          for (final entry in filterLabels.entries)
-                            Expanded(
-                              child: _inboxFilterButton(entry, compact: false),
-                            ),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: 6),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: LLColors.pureWhite.withValues(alpha: .78),
-                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 22),
-            Text(
-              urgentMessages
-                  ? _copy('Urgent', 'فوری')
-                  : _copy('Sample messages', 'نمونہ پیغامات'),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 10),
-            if (matching.isEmpty)
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 220),
-                child: LLEmptyState(
-                  title: urgentMessages
-                      ? _copy('No urgent messages', 'کوئی فوری پیغام نہیں')
-                      : _copy('No messages yet', 'ابھی کوئی پیغام نہیں'),
-                  message: _copy(
-                    'Sample alerts will appear here when available.',
-                    'نمونہ الرٹس دستیاب ہونے پر یہاں دکھائی دیں گے۔',
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: LLColors.pureWhite.withValues(alpha: .78),
+                    ),
                   ),
                 ),
-              )
-            else
-              for (final item in shown) _inboxTile(item),
-            if (earlier.isNotEmpty) ...[
-              const SizedBox(height: 22),
-              Text(
-                _copy('Earlier', 'پہلے'),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              for (final item in earlier) _inboxTile(item),
-            ],
-          ],
-        ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (matching.isEmpty)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 240),
+                    child: LLEmptyState(
+                      title: urgentMessages
+                          ? _copy('No urgent messages', 'کوئی فوری پیغام نہیں')
+                          : _copy('No messages yet', 'ابھی کوئی پیغام نہیں'),
+                      message: _copy(
+                        'Sample alerts will appear here when available.',
+                        'نمونہ الرٹس دستیاب ہونے پر یہاں دکھائی دیں گے۔',
+                      ),
+                    ),
+                  )
+                else ...[
+                  if (fresh.isNotEmpty) ...[
+                    _inboxGroupLabel(
+                      urgentMessages ? _copy('Urgent', 'فوری') : _copy('Today', 'آج'),
+                    ),
+                    for (final item in fresh) _inboxTile(item),
+                  ],
+                  if (earlier.isNotEmpty) ...[
+                    if (fresh.isNotEmpty) const SizedBox(height: 12),
+                    _inboxGroupLabel(_copy('Earlier', 'پہلے')),
+                    for (final item in earlier) _inboxTile(item),
+                  ],
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _inboxTile(Map<String, Object?> item) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(LLRadii.card),
-        border: Border.all(color: LLColors.redTint50),
-        boxShadow: const [
-          BoxShadow(
-            color: LLColors.shadowSoft,
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(LLRadii.card),
-        clipBehavior: Clip.antiAlias,
-        child: LLNotificationTile(
-          title: localizedSample(
-            item['title'] as String? ?? _copy('Sample message', 'نمونہ پیغام'),
-            urdu: _isUrdu,
-          ),
-          subtitle: localizedSample(
-            item['message'] as String? ??
-                _copy(
-                  'Sample details unavailable.',
-                  'نمونہ تفصیل دستیاب نہیں۔',
-                ),
-            urdu: _isUrdu,
-          ),
-          unread: item['read'] != true,
-          onTap: () => _markInboxRead(id: item['id'] as String?),
-        ),
+  Widget _markAllReadButton(int unread) => TextButton(
+    onPressed: unread == 0 ? null : _markInboxRead,
+    child: Text(
+      _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
+      style: const TextStyle(
+        color: LLColors.pureWhite,
+        decoration: TextDecoration.underline,
       ),
     ),
   );
+
+  Widget _inboxGroupLabel(String label) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(
+      label.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1.2,
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .68),
+      ),
+    ),
+  );
+
+  /// Notification card matching `.nt`: 24 radius, start accent for unread,
+  /// trailing time column with the unread dot, icon medallion.
+  Widget _inboxTile(Map<String, Object?> item) {
+    final theme = Theme.of(context);
+    final unread = item['read'] != true;
+    final time = item['time'] as String?;
+    final icon = item['type'] == 'updates'
+        ? Icons.local_hospital_outlined
+        : Icons.water_drop_outlined;
+    final radius = BorderRadius.circular(LLRadii.card);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: radius,
+          border: Border.all(
+            color: theme.colorScheme.onSurface.withValues(alpha: .09),
+          ),
+          boxShadow: [
+            if (unread)
+              BoxShadow(
+                color: LLColors.lifeRed.withValues(alpha: .19),
+                blurRadius: 20,
+              ),
+            BoxShadow(
+              color: LLColors.deepShadow.withValues(alpha: .1),
+              blurRadius: 26,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _markInboxRead(id: item['id'] as String?),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (unread)
+                      Container(width: 3, color: LLColors.lifeRed),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: LLColors.lifeRed.withValues(alpha: .1),
+                              ),
+                              child: Icon(icon, size: 20, color: LLColors.lifeRed),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    localizedSample(
+                                      item['title'] as String? ??
+                                          _copy('Sample message', 'نمونہ پیغام'),
+                                      urdu: _isUrdu,
+                                    ),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    localizedSample(
+                                      item['message'] as String? ??
+                                          _copy(
+                                            'Sample details unavailable.',
+                                            'نمونہ تفصیل دستیاب نہیں۔',
+                                          ),
+                                      urdu: _isUrdu,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: .77),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (time != null || unread) ...[
+                              const SizedBox(width: 10),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  if (time != null)
+                                    Text(
+                                      localizedSample(time, urdu: _isUrdu),
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: .77),
+                                          ),
+                                    ),
+                                  if (unread)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: const BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: LLColors.lifeRed,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _profileHubScreen() {
     final store = DemoStoreScope.of(context);

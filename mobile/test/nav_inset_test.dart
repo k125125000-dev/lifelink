@@ -46,8 +46,8 @@ void main() {
       await pumpBounded(tester);
 
       final row = find.text(label);
-      expect(row, findsOneWidget);
       await scrollToEnd(tester);
+      expect(row, findsOneWidget);
 
       final rowRect = tester.getRect(row);
       final navRect = tester.getRect(find.byType(LLBottomNav));

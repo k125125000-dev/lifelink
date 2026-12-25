@@ -1653,7 +1653,7 @@ class LLBottomNav extends StatelessWidget {
     final color = selected ? ink : ink.withValues(alpha: .7);
     final text = Text(
       label,
-      maxLines: centre ? 2 : 1,
+      maxLines: 1,
       textAlign: TextAlign.center,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
