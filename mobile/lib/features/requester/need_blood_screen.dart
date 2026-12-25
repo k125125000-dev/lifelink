@@ -336,7 +336,8 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                         color: LLColors.pureWhite,
                       ),
                     ),
-                    Expanded(
+                    Flexible(
+                      flex: 2,
                       child: Text(
                         l10n.text('needBloodTitle'),
                         textScaler: TextScaler.linear(
@@ -354,7 +355,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                             ),
                       ),
                     ),
-                    Flexible(child: _urgencyPill(l10n)),
+                    Flexible(flex: 3, child: _urgencyPill(l10n)),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -448,6 +449,11 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
             Flexible(
               child: Text(
                 _urgencyText(l10n),
+                textScaler: TextScaler.linear(
+                  MediaQuery.textScalerOf(context)
+                      .scale(1)
+                      .clamp(1, 1.3),
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
