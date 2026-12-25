@@ -1,0 +1,37 @@
+name: Database tests
+
+on:
+  push:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/database.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pgtap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      # Throwaway local Postgres; no hosted project or secrets involved.
+      - name: Start database and apply migrations
+        run: |
+          set -o pipefail
+          supabase db start 2>&1 | tee start.log || {
+            grep -iE 'error|fail' start.log | head -5 | sed 's/^/::error::/'
+            exit 1
+          }
+      - name: Run pgTAP tests
+        run: |
+          set -o pipefail
+          supabase test db 2>&1 | tee test.log || {
+            grep -vE '^\s*$' test.log | tail -40 | sed 's/^/::error::/'
+            exit 1
+          }
+          grep -E 'Files=|Result:' test.log | sed 's/^/::notice::/'

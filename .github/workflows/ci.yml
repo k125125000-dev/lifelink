@@ -1,0 +1,127 @@
+name: Flutter CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare safe build configuration
+        working-directory: mobile
+        run: cp env.example.json env.json
+
+      - name: Resolve Flutter packages
+        id: pub
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Resolve Flutter packages" flutter pub get
+
+      - name: Generate localizations
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Generate localizations" flutter gen-l10n
+
+      - name: Generate design tokens
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Generate design tokens" dart run tool/generate_tokens.dart
+
+      - name: Verify formatting
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Verify formatting" bash ../.github/scripts/format_check.sh
+
+      - name: Analyze
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Analyze" flutter analyze --no-pub
+
+      - name: Run complete test suite
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' }}
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Run complete test suite" flutter test --no-pub --concurrency=1 --reporter expanded
+
+      # mobile/android/gradle.properties is sized for low-memory developer machines.
+      # R8 cannot finish in that heap, so the runner overrides it (user home wins).
+      - name: Give Gradle enough memory on the runner
+        run: |
+          mkdir -p "$HOME/.gradle"
+          cat > "$HOME/.gradle/gradle.properties" <<'EOF'
+          org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m
+          org.gradle.workers.max=4
+          org.gradle.parallel=true
+          kotlin.daemon.jvmargs=-Xmx2g
+          EOF
+          free -h
+
+      - name: Build universal release APK
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Build universal release APK" timeout 40m flutter build apk --verbose --release --dart-define-from-file=env.json
+
+      - name: Build split release APKs
+        working-directory: mobile
+        run: bash ../.github/scripts/run.sh "Build split release APKs" timeout 30m flutter build apk --release --split-per-abi --dart-define-from-file=env.json
+
+      - name: Upload release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifelink-android-release-apks
+          path: mobile/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+
+  # Renders golden screenshots on request and commits them to the same branch,
+  # so they can be reviewed. Only runs when the commit message asks for it.
+  goldens:
+    if: contains(github.event.head_commit.message, '[render-goldens]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Render goldens
+        working-directory: mobile
+        run: |
+          cp env.example.json env.json
+          flutter pub get
+          flutter gen-l10n
+          dart run tool/generate_tokens.dart
+          flutter test --no-pub --update-goldens test/visual_proof_goldens_test.dart
+          dart format lib test tool
+      - name: Probe catalogue goldens
+        working-directory: mobile
+        continue-on-error: true
+        timeout-minutes: 12
+        run: flutter test --no-pub --update-goldens --reporter expanded test/goldens
+      - name: Commit rendered goldens
+        run: |
+          git add mobile/test mobile/lib mobile/tool
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "test(A8): render goldens for review"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

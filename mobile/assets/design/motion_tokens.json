@@ -1,0 +1,60 @@
+{
+  "name": "LifeLink Motion Tokens",
+  "version": "1.0.0",
+  "durationsMs": {
+    "instant": 100,
+    "fast": 160,
+    "base": 240,
+    "slow": 360,
+    "hero": 600,
+    "shimmer": 1400
+  },
+  "curves": {
+    "standard": [
+      0.2,
+      0,
+      0,
+      1
+    ],
+    "decelerate": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "accelerate": [
+      0.3,
+      0,
+      1,
+      1
+    ]
+  },
+  "spring": {
+    "mass": 1.0,
+    "stiffness": 300.0,
+    "dampingRatio": 0.8
+  },
+  "motion": {
+    "entranceOffsetDp": 16,
+    "staggerMsMin": 40,
+    "staggerMsMax": 50,
+    "maxStaggeredItems": 8,
+    "defaultAmbientLoops": 1,
+    "maxAmbientLoops": 2,
+    "pressScale": 0.97,
+    "heartbeatScale": 1.06,
+    "heartbeatPeriodMs": 1200,
+    "radarPeriodMs": 2400,
+    "routeDrawMs": 800,
+    "qrSweepMs": 4000,
+    "qrExpiryBorderSeconds": 60,
+    "ambientGlowMs": 20000,
+    "skeletonShimmerMs": 1400,
+    "sheetDimOpacity": 0.4
+  },
+  "reducedMotion": {
+    "pageTransitionMs": 160,
+    "ambientLoops": 0,
+    "shimmer": false
+  }
+}

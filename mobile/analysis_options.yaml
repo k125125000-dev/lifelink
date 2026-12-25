@@ -1,0 +1,11 @@
+include: package:very_good_analysis/analysis_options.yaml
+analyzer:
+  exclude:
+    - .dart_tool/**
+    - build/**
+    - android/**
+    - lib/l10n/generated/**
+linter:
+  rules:
+    always_use_package_imports: false
+    public_member_api_docs: false

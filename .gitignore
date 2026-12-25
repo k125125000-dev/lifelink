@@ -1,0 +1,40 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/.gradle/
+**/local.properties
+**/key.properties
+/mobile/android/app/lifelink-release.jks
+*.jks
+*.keystore
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+service-role*.json
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated logs and test diffs
+*.log
+*.exit
+**/failures/
+*.profdata
+*.lcov
+
+# Local app configuration contains public Supabase client settings only
+/mobile/env.json
+
+# Android release signing material
+/mobile/android/key.properties
