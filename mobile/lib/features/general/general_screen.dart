@@ -2363,83 +2363,83 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         width: 3,
                         child: ColoredBox(color: LLColors.lifeRed),
                       ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          LLIconMedallion(
-                            icon: icon,
-                            urgent: unread && item['type'] == 'urgent',
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  title,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontSize: 14,
-                                    height: 1.4,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  body,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontSize: 13,
-                                    height: 1.35,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: .77),
-                                  ),
-                                ),
-                              ],
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            LLIconMedallion(
+                              icon: icon,
+                              urgent: unread && item['type'] == 'urgent',
                             ),
-                          ),
-                          if (time.isNotEmpty || unread) ...[
-                            const SizedBox(width: 10),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                if (time.isNotEmpty)
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                                   Text(
-                                    time,
-                                    textAlign: TextAlign.end,
-                                    style: theme.textTheme.labelSmall
-                                        ?.copyWith(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: theme.colorScheme.onSurface
-                                              .withValues(alpha: .77),
-                                        ),
-                                  ),
-                                if (unread)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Container(
-                                      width: 8,
-                                      height: 8,
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: LLColors.lifeRed,
-                                      ),
+                                    title,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontSize: 14,
+                                      height: 1.4,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                              ],
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    body,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontSize: 13,
+                                      height: 1.35,
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: .77),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                            if (time.isNotEmpty || unread) ...[
+                              const SizedBox(width: 10),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  if (time.isNotEmpty)
+                                    Text(
+                                      time,
+                                      textAlign: TextAlign.end,
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: .77),
+                                          ),
+                                    ),
+                                  if (unread)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: const BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: LLColors.lifeRed,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
                   ],
                 ),
               ),
