@@ -2305,7 +2305,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
     );
   }
 
-
   Widget _inboxTile(Map<String, Object?> item) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: DecoratedBox(
@@ -2332,7 +2331,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
           ),
           subtitle: localizedSample(
             item['message'] as String? ??
-                _copy('Sample details unavailable.', 'نمونہ تفصیل دستیاب نہیں۔'),
+                _copy(
+                  'Sample details unavailable.',
+                  'نمونہ تفصیل دستیاب نہیں۔',
+                ),
             urdu: _isUrdu,
           ),
           unread: item['read'] != true,

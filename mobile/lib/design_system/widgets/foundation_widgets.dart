@@ -25,7 +25,8 @@ double llNavBarHeight(BuildContext context) {
 
 /// Full bottom reserve for content drawn behind [LLBottomNav].
 double llNavBottomInset(BuildContext context) =>
-    llNavBarHeight(context) + (MediaQuery.maybeOf(context)?.padding.bottom ?? 0);
+    llNavBarHeight(context) +
+    (MediaQuery.maybeOf(context)?.padding.bottom ?? 0);
 
 /// Scaffold whose body extends behind the floating navigation and receives the
 /// matching bottom inset in `MediaQuery.padding`.
