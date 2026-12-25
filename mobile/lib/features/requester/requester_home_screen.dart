@@ -92,9 +92,9 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
                             Text(
                               greeting,
                               textScaler: TextScaler.linear(
-                                MediaQuery.textScalerOf(context)
-                                    .scale(1)
-                                    .clamp(1, 1.35),
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(1).clamp(1, 1.35),
                               ),
                               style: TextStyle(
                                 color: ink,
@@ -107,9 +107,9 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
                             Text(
                               l10n.text('requesterHomeIntro'),
                               textScaler: TextScaler.linear(
-                                MediaQuery.textScalerOf(context)
-                                    .scale(1)
-                                    .clamp(1, 1.4),
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(1).clamp(1, 1.4),
                               ),
                               style: TextStyle(
                                 color: ink.withValues(alpha: .78),
@@ -476,8 +476,7 @@ class _RequesterDropButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isUrdu =
-        Localizations.localeOf(context).languageCode == 'ur';
+    final isUrdu = Localizations.localeOf(context).languageCode == 'ur';
     return Semantics(
       button: true,
       enabled: enabled,
@@ -519,9 +518,9 @@ class _RequesterDropButton extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               textScaler: TextScaler.linear(
-                                MediaQuery.textScalerOf(context)
-                                    .scale(1)
-                                    .clamp(.8, 1.15),
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(1).clamp(.8, 1.15),
                               ),
                               style: TextStyle(
                                 color: LLColors.pureWhite,

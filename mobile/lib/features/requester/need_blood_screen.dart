@@ -278,11 +278,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
         gradient: LinearGradient(
           begin: Alignment(.55, -1),
           end: Alignment(-.55, 1),
-          colors: [
-            Color(0xFF4A0202),
-            Color(0xFF370101),
-            Color(0xFF2A0101),
-          ],
+          colors: [Color(0xFF4A0202), Color(0xFF370101), Color(0xFF2A0101)],
         ),
       ),
       child: Stack(
@@ -355,12 +351,9 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                           'Response-time estimate is not configured',
                           'جواب کے وقت کا اندازہ ترتیب نہیں دیا گیا',
                         ),
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(
-                              color: LLColors.pureWhite.withValues(
-                                alpha: .9,
-                              ),
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: LLColors.pureWhite.withValues(alpha: .9),
+                        ),
                       ),
                     ),
                   ],
@@ -396,9 +389,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
             right: 0,
             bottom: 0,
             height: 34,
-            child: CustomPaint(
-              painter: _WavePainter(color: waveColor),
-            ),
+            child: CustomPaint(painter: _WavePainter(color: waveColor)),
           ),
         ],
       ),
@@ -421,9 +412,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
         decoration: BoxDecoration(
           color: LLColors.pureWhite.withValues(alpha: .12),
           borderRadius: BorderRadius.circular(LLRadii.pill),
-          border: Border.all(
-            color: LLColors.pureWhite.withValues(alpha: .25),
-          ),
+          border: Border.all(color: LLColors.pureWhite.withValues(alpha: .25)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -440,11 +429,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(
-              Icons.expand_more,
-              size: 16,
-              color: LLColors.pureWhite,
-            ),
+            const Icon(Icons.expand_more, size: 16, color: LLColors.pureWhite),
           ],
         ),
       ),
@@ -620,14 +605,11 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                   child: Text(
                     '$_units',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineLarge
-                        ?.copyWith(
-                          fontSize: 40,
-                          fontWeight: FontWeight.w800,
-                          fontFeatures: const [
-                            FontFeature.tabularFigures(),
-                          ],
-                        ),
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 Text(
@@ -911,10 +893,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CustomPaint(
-                    size: Size(
-                      scale >= 1.5 ? 30 : 38,
-                      scale >= 1.5 ? 35 : 44,
-                    ),
+                    size: Size(scale >= 1.5 ? 30 : 38, scale >= 1.5 ? 35 : 44),
                     painter: const _MedalPainter(),
                   ),
                   const SizedBox(width: LLSpacing.unit),
@@ -1268,11 +1247,7 @@ class _BloodDropBorder extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFDF7D7F),
-              LLColors.lifeRed,
-              LLColors.deepCrimson,
-            ],
+            colors: [Color(0xFFDF7D7F), LLColors.lifeRed, LLColors.deepCrimson],
             stops: [.22, .45, 1],
           ).createShader(rect),
       );
@@ -1307,22 +1282,8 @@ class _WavePainter extends CustomPainter {
     final h = size.height;
     final path = Path()
       ..moveTo(0, h * .65)
-      ..cubicTo(
-        w * .15,
-        h * .12,
-        w * .31,
-        h * .12,
-        w * .5,
-        h * .44,
-      )
-      ..cubicTo(
-        w * .69,
-        h * .76,
-        w * .85,
-        h * .82,
-        w,
-        h * .29,
-      )
+      ..cubicTo(w * .15, h * .12, w * .31, h * .12, w * .5, h * .44)
+      ..cubicTo(w * .69, h * .76, w * .85, h * .82, w, h * .29)
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
@@ -1376,11 +1337,7 @@ class _MedalPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFDF7D7F),
-            LLColors.lifeRed,
-            LLColors.deepCrimson,
-          ],
+          colors: [Color(0xFFDF7D7F), LLColors.lifeRed, LLColors.deepCrimson],
           stops: [.3, .55, 1],
         ).createShader(rect),
     );

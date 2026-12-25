@@ -720,9 +720,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                   _isUrdu ? titles[index].$2 : titles[index].$1,
                                   textAlign: TextAlign.center,
                                   textScaler: TextScaler.linear(
-                                    MediaQuery.textScalerOf(context)
-                                        .scale(1)
-                                        .clamp(.85, _isUrdu ? 1.3 : 1.2),
+                                    MediaQuery.textScalerOf(
+                                      context,
+                                    ).scale(1).clamp(.85, _isUrdu ? 1.3 : 1.2),
                                   ),
                                   style: TextStyle(
                                     color: color,
@@ -744,9 +744,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                       : descriptions[index].$1,
                                   textAlign: TextAlign.center,
                                   textScaler: TextScaler.linear(
-                                    MediaQuery.textScalerOf(context)
-                                        .scale(1)
-                                        .clamp(1, 1.35),
+                                    MediaQuery.textScalerOf(
+                                      context,
+                                    ).scale(1).clamp(1, 1.35),
                                   ),
                                   style: TextStyle(
                                     color: color.withValues(
