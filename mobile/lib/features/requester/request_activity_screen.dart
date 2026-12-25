@@ -297,13 +297,14 @@ class _RequestActivityScreenState extends State<RequestActivityScreen> {
         : '${l10n.text('activityNeededBy')} '
               '${DateFormat.yMMMd(locale).add_jm().format(deadline)}';
     final progress = units == 0 ? 0.0 : received / units;
+  final unitsLabel = '${bidiSegment(group, separator: ',')} '
+      '$units ${l10n.text('unitsLabel')}';
     final scale = textScale.clamp(1.0, LLTypography.textScaleMax);
 
     return Semantics(
       button: true,
       label: [
-        '${bidiSegment(group, separator: ', ')} '
-        '$units ${l10n.text('unitsLabel')}',
+        unitsLabel,
         hospital,
         _statusLabel(l10n, status),
       ].join(', '),

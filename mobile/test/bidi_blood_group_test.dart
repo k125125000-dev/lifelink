@@ -34,13 +34,16 @@ void main() {
 
     test('segment keeps the separator with the value', () {
       final text = '${bidiSegment('O-')}verified';
-      expect(text.startsWith('\u2066O- · \u2069'), isTrue);
+      expect(text.startsWith('\u2066O- ·\u2069'), isTrue);
       expect(text.contains('\u2069 ·'), isFalse);
     });
 
     test('units and codes are isolated the same way', () {
-      expect(bidiSegment('2 units'), '\u20662 units · \u2069');
-      expect(bidiSegment('+92 300 1234567'), '\u2066+92 300 1234567 · \u2069');
+      expect(bidiSegment('2 units'), '\u20662 units ·\u2069');
+      expect(
+        bidiSegment('+92 300 1234567'),
+        '\u2066+92 300 1234567 ·\u2069',
+      );
     });
   });
 

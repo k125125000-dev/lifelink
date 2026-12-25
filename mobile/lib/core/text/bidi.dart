@@ -18,8 +18,10 @@ final RegExp _arabicScript = RegExp('[\u0600-\u06FF\u0750-\u077F]');
 /// Blood groups, times and codes are almost always followed by the app's
 /// middot (`A+ · verified`). If the separator stays outside the isolate, a
 /// right-to-left paragraph parks it on the wrong side of the value, so it reads
-/// as a stray dot. This keeps the separator inside the isolate with the value.
-String bidiSegment(String value, {String separator = ' · '}) {
+/// as a stray dot. This keeps the separator inside the isolate with the value;
+/// the space that follows the value in the copy stays outside, so a call site
+/// keeps writing `'${bidiSegment(group)} $status'` and gets one space.
+String bidiSegment(String value, {String separator = ' ·'}) {
   if (value.isEmpty) return value;
   return ltrIsolate('$value$separator');
 }
