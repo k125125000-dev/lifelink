@@ -2328,124 +2328,126 @@ class _GeneralScreenState extends State<GeneralScreen> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 87),
         child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: radius,
-          border: Border.all(
-            color: theme.colorScheme.onSurface.withValues(alpha: .09),
-          ),
-          boxShadow: [
-            if (unread)
-              BoxShadow(
-                color: LLColors.lifeRed.withValues(alpha: .19),
-                blurRadius: 20,
-              ),
-            BoxShadow(
-              color: LLColors.deepShadow.withValues(alpha: .1),
-              blurRadius: 26,
-              offset: const Offset(0, 10),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: radius,
+            border: Border.all(
+              color: theme.colorScheme.onSurface.withValues(alpha: .09),
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => _markInboxRead(id: item['id'] as String?),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (unread)
-                      const SizedBox(
-                        width: 3,
-                        child: ColoredBox(color: LLColors.lifeRed),
-                      ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
+            boxShadow: [
+              if (unread)
+                BoxShadow(
+                  color: LLColors.lifeRed.withValues(alpha: .19),
+                  blurRadius: 20,
+                ),
+              BoxShadow(
+                color: LLColors.deepShadow.withValues(alpha: .1),
+                blurRadius: 26,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _markInboxRead(id: item['id'] as String?),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (unread)
+                        const SizedBox(
+                          width: 3,
+                          child: ColoredBox(color: LLColors.lifeRed),
                         ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            LLIconMedallion(
-                              icon: icon,
-                              urgent: unread && item['type'] == 'urgent',
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontSize: 14,
-                                      height: 1.4,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    body,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontSize: 13,
-                                      height: 1.35,
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: .77),
-                                    ),
-                                  ),
-                                ],
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              LLIconMedallion(
+                                icon: icon,
+                                urgent: unread && item['type'] == 'urgent',
                               ),
-                            ),
-                            if (time.isNotEmpty || unread) ...[
-                              const SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  if (time.isNotEmpty)
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                     Text(
-                                      time,
-                                      textAlign: TextAlign.end,
-                                      style: theme.textTheme.labelSmall
+                                      title,
+                                      style: theme.textTheme.titleSmall
                                           ?.copyWith(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      body,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            fontSize: 13,
+                                            height: 1.35,
                                             color: theme.colorScheme.onSurface
                                                 .withValues(alpha: .77),
                                           ),
                                     ),
-                                  if (unread)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 6),
-                                      child: Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: LLColors.lifeRed,
+                                  ],
+                                ),
+                              ),
+                              if (time.isNotEmpty || unread) ...[
+                                const SizedBox(width: 10),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    if (time.isNotEmpty)
+                                      Text(
+                                        time,
+                                        textAlign: TextAlign.end,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: theme.colorScheme.onSurface
+                                                  .withValues(alpha: .77),
+                                            ),
+                                      ),
+                                    if (unread)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: const BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: LLColors.lifeRed,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                ],
-                              ),
+                                  ],
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
