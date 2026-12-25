@@ -12,6 +12,7 @@ import 'app/app_routes.dart';
 import 'core/permissions/permission_service.dart';
 import 'data/demo_store.dart';
 import 'design_system/app_theme.dart';
+import 'design_system/quality/depth.dart';
 import 'l10n/app_localizations.dart';
 
 class LifeLinkApp extends StatefulWidget {
@@ -102,12 +103,15 @@ class _LifeLinkAppState extends State<LifeLinkApp> {
         themeMode: _themeMode,
         routerConfig: _router,
         builder: (context, child) {
-          if (!_largeSimpleMode) return child ?? const SizedBox.shrink();
+          final content = child ?? const SizedBox.shrink();
+          if (!_largeSimpleMode) return LLAtmosphere(child: content);
           final mediaQuery = MediaQuery.of(context);
           final scale = max(1.3, mediaQuery.textScaler.scale(1));
-          return MediaQuery(
-            data: mediaQuery.copyWith(textScaler: TextScaler.linear(scale)),
-            child: child ?? const SizedBox.shrink(),
+          return LLAtmosphere(
+            child: MediaQuery(
+              data: mediaQuery.copyWith(textScaler: TextScaler.linear(scale)),
+              child: content,
+            ),
           );
         },
         locale: _locale,

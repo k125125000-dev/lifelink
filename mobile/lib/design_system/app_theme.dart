@@ -1,10 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'design_tokens.dart';
+import 'quality/page_transitions.dart';
 
 abstract final class LifeLinkTheme {
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
+
+  /// Every platform uses the same fade-through transition so the app feels
+  /// identical on Android and on the desktop test harness.
+  static const _pageTransitions = PageTransitionsTheme(
+    builders: <TargetPlatform, PageTransitionsBuilder>{
+      TargetPlatform.android: LLPageTransitionsBuilder(),
+      TargetPlatform.fuchsia: LLPageTransitionsBuilder(),
+      TargetPlatform.iOS: LLPageTransitionsBuilder(),
+      TargetPlatform.linux: LLPageTransitionsBuilder(),
+      TargetPlatform.macOS: LLPageTransitionsBuilder(),
+      TargetPlatform.windows: LLPageTransitionsBuilder(),
+    },
+  );
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
@@ -53,6 +67,92 @@ abstract final class LifeLinkTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
       visualDensity: VisualDensity.standard,
+      splashFactory: InkSparkle.splashFactory,
+      pageTransitionsTheme: _pageTransitions,
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LLRadii.card),
+        ),
+        titleTextStyle: TextStyle(
+          fontFamily: LLTypography.latin,
+          fontFamilyFallback: const [LLTypography.urdu],
+          color: foreground,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: surface,
+        showDragHandle: true,
+        dragHandleColor: foreground.withValues(alpha: .18),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LLRadii.sheetTop),
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: LLColors.deepCrimson,
+        contentTextStyle: const TextStyle(
+          fontFamily: LLTypography.latin,
+          fontFamilyFallback: [LLTypography.urdu],
+          color: LLColors.pureWhite,
+          fontWeight: FontWeight.w600,
+        ),
+        actionTextColor: LLColors.redTint50,
+        behavior: SnackBarBehavior.floating,
+        elevation: 8,
+        insetPadding: const EdgeInsets.all(LLSpacing.screen),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LLRadii.button),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: foreground.withValues(alpha: .10),
+        thickness: 1,
+        space: 1,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: LLColors.lifeRed,
+        linearTrackColor: foreground.withValues(alpha: .08),
+        circularTrackColor: foreground.withValues(alpha: .08),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surface,
+        selectedColor: LLColors.lifeRed,
+        secondarySelectedColor: LLColors.lifeRed,
+        side: BorderSide(color: foreground.withValues(alpha: .12)),
+        shape: const StadiumBorder(),
+        labelStyle: TextStyle(
+          fontFamily: LLTypography.latin,
+          fontFamilyFallback: const [LLTypography.urdu],
+          color: foreground,
+          fontWeight: FontWeight.w700,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: LLTypography.latin,
+          fontFamilyFallback: [LLTypography.urdu],
+          color: LLColors.pureWhite,
+          fontWeight: FontWeight.w700,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: LLColors.deepCrimson,
+          borderRadius: BorderRadius.circular(LLRadii.input),
+        ),
+        textStyle: const TextStyle(color: LLColors.pureWhite, fontSize: 13),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: LLColors.lifeRed,
+        selectionColor: LLColors.lifeRed.withValues(alpha: .28),
+        selectionHandleColor: LLColors.lifeRed,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: foreground,
@@ -69,6 +169,8 @@ abstract final class LifeLinkTheme {
       cardTheme: CardThemeData(
         color: surface,
         elevation: isDark ? 1 : 0,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: LLColors.deepShadow.withValues(alpha: .16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(LLRadii.card),
           side: BorderSide(color: foreground.withValues(alpha: 0.10)),
@@ -110,6 +212,7 @@ abstract final class LifeLinkTheme {
             fontFamily: LLTypography.latin,
             fontFamilyFallback: [LLTypography.urdu],
             fontWeight: FontWeight.w800,
+            letterSpacing: .1,
           ),
         ),
       ),

@@ -6,7 +6,8 @@
     "fast": 160,
     "base": 240,
     "slow": 360,
-    "hero": 600
+    "hero": 600,
+    "shimmer": 1400
   },
   "curves": {
     "standard": [

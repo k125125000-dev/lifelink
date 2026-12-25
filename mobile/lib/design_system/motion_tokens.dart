@@ -7,6 +7,7 @@ abstract final class LLMotion {
   static const base = Duration(milliseconds: 240);
   static const slow = Duration(milliseconds: 360);
   static const hero = Duration(milliseconds: 600);
+  static const shimmer = Duration(milliseconds: 1400);
   static const standard = Cubic(0.2, 0, 0, 1);
   static const decelerate = Cubic(0, 0, 0, 1);
   static const accelerate = Cubic(0.3, 0, 1, 1);

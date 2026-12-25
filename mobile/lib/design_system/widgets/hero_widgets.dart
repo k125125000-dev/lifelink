@@ -454,6 +454,12 @@ class _DropHeroPainter extends CustomPainter {
     canvas
       ..save()
       ..scale(size.width / 100, size.height / 112);
+    canvas.drawOval(
+      const Rect.fromLTWH(18, 103, 64, 11),
+      Paint()
+        ..color = LLColors.deepShadow.withValues(alpha: .38)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+    );
     final drop = Path()
       ..moveTo(50, 5)
       ..cubicTo(50, 5, 17, 45, 17, 67)
@@ -536,6 +542,22 @@ class _DropHeroPainter extends CustomPainter {
       ..drawOval(
         Rect.fromCenter(center: Offset.zero, width: 8, height: 5),
         Paint()..color = LLColors.pureWhite.withValues(alpha: .85),
+      )
+      ..restore();
+    canvas
+      ..save()
+      ..clipPath(drop)
+      ..drawRect(
+        const Rect.fromLTWH(0, 92, 100, 22),
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(0, 92),
+            const Offset(0, 112),
+            [
+              LLColors.deepShadow.withValues(alpha: 0),
+              LLColors.deepShadow.withValues(alpha: .42),
+            ],
+          ),
       )
       ..restore();
     _centeredText(canvas, group, const Offset(52, 80), 29);
@@ -673,21 +695,64 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8 * unit
       ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 8 * unit
+        ..strokeCap = StrokeCap.round
+        ..color = LLColors.pureWhite.withValues(alpha: .17),
+    );
+    if (fraction <= 0) return;
+    final sweep = math.pi * 2 * fraction;
     canvas
       ..drawArc(
         rect,
-        0,
-        math.pi * 2,
+        -math.pi / 2,
+        sweep,
         false,
-        base..color = LLColors.pureWhite.withValues(alpha: .17),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 11 * unit
+          ..strokeCap = StrokeCap.round
+          ..color = LLColors.lifeRed.withValues(alpha: .45)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * unit),
       )
       ..drawArc(
         rect,
         -math.pi / 2,
-        math.pi * 2 * fraction,
+        sweep,
         false,
-        base..color = LLColors.lifeRed,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 8 * unit
+          ..strokeCap = StrokeCap.round
+          ..shader = ui.Gradient.sweep(
+            rect.center,
+            const [LLColors.redTint50, LLColors.lifeRed, LLColors.redTint25],
+            const [0, .55, 1],
+            TileMode.clamp,
+            -math.pi / 2,
+            -math.pi / 2 + sweep,
+          ),
       );
+    final tipAngle = -math.pi / 2 + sweep;
+    final tip =
+        rect.center +
+        Offset(math.cos(tipAngle), math.sin(tipAngle)) * (rect.width / 2);
+    canvas
+      ..drawCircle(
+        tip,
+        6 * unit,
+        Paint()
+          ..color = LLColors.lifeRed.withValues(alpha: .5)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * unit),
+      )
+      ..drawCircle(tip, 4.4 * unit, Paint()..color = LLColors.pureWhite)
+      ..drawCircle(tip, 2.8 * unit, Paint()..color = LLColors.lifeRed);
   }
 
   @override
@@ -902,14 +967,34 @@ class _RouteMapPainter extends CustomPainter {
         )
         ..drawRRect(shape, Paint()..color = LLColors.pureWhite);
     }
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 350, 200),
+      Paint()
+        ..shader = ui.Gradient.radial(
+          const Offset(175, 100),
+          210,
+          [
+            LLColors.deepCrimson.withValues(alpha: 0),
+            LLColors.deepCrimson.withValues(alpha: .12),
+          ],
+          const [.5, 1],
+        ),
+    );
     final route = Path()
       ..moveTo(62, 156)
       ..cubicTo(104, 158, 98, 128, 148, 124)
       ..cubicTo(198, 120, 214, 124, 248, 110);
     final line = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
     canvas
+      ..drawPath(
+        route,
+        line
+          ..strokeWidth = 14
+          ..color = LLColors.pureWhite.withValues(alpha: .95),
+      )
       ..drawPath(
         route,
         line

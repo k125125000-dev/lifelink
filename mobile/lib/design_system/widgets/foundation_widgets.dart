@@ -1,12 +1,17 @@
+import 'dart:async';
 import 'dart:math' show max;
 import 'dart:ui' show FontFeature, ImageFilter;
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/text/bidi.dart';
 import '../design_tokens.dart';
 import '../motion_preferences.dart';
 import '../motion_tokens.dart';
+import '../quality/canvas_kit.dart';
+import '../quality/depth.dart';
+import '../quality/motion_widgets.dart';
 
 /// Shared F0 widgets. Feature screens should compose these rather than
 /// re-implementing LifeLink's palette, radius, or interaction behavior.
@@ -137,18 +142,13 @@ class LLButton extends StatelessWidget {
         ),
       );
     } else {
-      button = FilledButton(
+      button = _LLGradientSurface(
+        color: color,
         onPressed: action,
-        style: FilledButton.styleFrom(
-          backgroundColor: color,
-          padding: padding,
-          minimumSize: Size(
-            0,
-            variant == LLButtonVariant.emergency
-                ? LLSpacing.emergencyTarget
-                : LLSpacing.touchTarget,
-          ),
-        ),
+        padding: padding,
+        minimumHeight: variant == LLButtonVariant.emergency
+            ? LLSpacing.emergencyTarget
+            : LLSpacing.touchTarget,
         child: child,
       );
     }
@@ -185,13 +185,42 @@ class LLCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => Card(
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(LLRadii.card),
-      child: Padding(padding: padding, child: child),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(LLRadii.card);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        color: surface,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(surface, LLColors.pureWhite, dark ? .07 : .55)!,
+            surface,
+          ],
+        ),
+        boxShadow: LLElevation.card,
+      ),
+      child: LLRimBorder(
+        radius: LLRadii.card,
+        strength: .8,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            splashColor: LLColors.lifeRed.withValues(alpha: .08),
+            highlightColor: LLColors.lifeRed.withValues(alpha: .04),
+            child: Padding(padding: padding, child: child),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class LLGlassCard extends StatelessWidget {
@@ -203,11 +232,19 @@ class LLGlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(LLRadii.card),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-      child: DecoratedBox(
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(LLRadii.card),
+      boxShadow: LLElevation.raised,
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(LLRadii.card),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: LLRimBorder(
+          radius: LLRadii.card,
+          strength: 1.2,
+          child: DecoratedBox(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface.withValues(alpha: .86),
           borderRadius: BorderRadius.circular(LLRadii.card),
@@ -217,9 +254,11 @@ class LLGlassCard extends StatelessWidget {
             ).colorScheme.onSurface.withValues(alpha: .12),
           ),
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Padding(padding: padding, child: child),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(padding: padding, child: child),
+            ),
+          ),
         ),
       ),
     ),
@@ -724,7 +763,24 @@ class LLBottomSheet {
       ),
     ),
     builder: (_) => SafeArea(
-      child: Padding(padding: const EdgeInsets.all(20), child: child),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: LLSpacing.cardGap),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: LLColors.redTint50.withValues(alpha: .5),
+              borderRadius: BorderRadius.circular(LLRadii.pill),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(LLSpacing.screen),
+            child: child,
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -738,37 +794,119 @@ class LLDialog {
     bool otpStepUp = false,
   }) => showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message),
-          if (otpStepUp)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: TextField(
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: 'Verification code'),
-              ),
-            ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          style: destructive
-              ? FilledButton.styleFrom(backgroundColor: LLColors.lifeRed)
-              : null,
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Confirm'),
-        ),
-      ],
+    builder: (context) => _LLConfirmDialog(
+      title: title,
+      message: message,
+      destructive: destructive,
+      otpStepUp: otpStepUp,
     ),
   );
+}
+
+class _LLConfirmDialog extends StatelessWidget {
+  const _LLConfirmDialog({
+    required this.title,
+    required this.message,
+    required this.destructive,
+    required this.otpStepUp,
+  });
+
+  final String title;
+  final String message;
+  final bool destructive;
+  final bool otpStepUp;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final surface = theme.colorScheme.surface;
+    final icon = destructive
+        ? Icons.warning_amber_rounded
+        : otpStepUp
+        ? Icons.lock_outline
+        : Icons.help_outline;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(LLSpacing.screen),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(LLRadii.sheetTop),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(surface, LLColors.pureWhite, .5)!, surface],
+          ),
+          boxShadow: LLElevation.raised,
+        ),
+        child: LLRimBorder(
+          radius: LLRadii.sheetTop,
+          strength: 1.2,
+          child: Padding(
+            padding: const EdgeInsets.all(LLSpacing.screen + 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(LLRadii.button),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: destructive
+                          ? const [LLColors.lifeRed, LLColors.deepCrimson]
+                          : const [LLColors.redTint50, LLColors.lifeRed],
+                    ),
+                  ),
+                  child: Icon(icon, color: LLColors.pureWhite, size: 24),
+                ),
+                const SizedBox(height: LLSpacing.cardGap + 4),
+                Text(
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(message),
+                if (otpStepUp)
+                  const Padding(
+                    padding: EdgeInsets.only(top: LLSpacing.cardGap),
+                    child: TextField(
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: 'Verification code',
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: LLSpacing.screen),
+                Row(
+                  children: [
+                    Expanded(
+                      child: LLButton(
+                        label: 'Cancel',
+                        variant: LLButtonVariant.outline,
+                        onPressed: () => Navigator.pop(context, false),
+                      ),
+                    ),
+                    const SizedBox(width: LLSpacing.cardGap),
+                    Expanded(
+                      child: LLButton(
+                        label: 'Confirm',
+                        onPressed: () => Navigator.pop(context, true),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class LLToast extends StatelessWidget {
@@ -782,22 +920,44 @@ class LLToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Material(
-      color: LLColors.deepCrimson,
-      borderRadius: BorderRadius.circular(LLRadii.input),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Icon(icon, color: LLColors.pureWhite),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: LLColors.pureWhite),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(LLRadii.input),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LLColors.deepCrimson, LLColors.deepShadow],
+        ),
+        boxShadow: LLElevation.raised,
+      ),
+      child: LLRimBorder(
+        radius: LLRadii.input,
+        strength: 1.4,
+        child: Padding(
+          padding: const EdgeInsets.all(LLSpacing.cardGap),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: LLColors.pureWhite.withValues(alpha: .12),
+                ),
+                child: Icon(icon, color: LLColors.pureWhite, size: 20),
               ),
-            ),
-          ],
+              const SizedBox(width: LLSpacing.cardGap),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: LLColors.pureWhite,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -847,8 +1007,8 @@ class LLEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: LLColors.redTint25),
-          const SizedBox(height: 12),
+          _LLEmptyArt(icon: icon),
+          const SizedBox(height: LLSpacing.cardGap),
           Text(
             title,
             style: Theme.of(context).textTheme.titleLarge,
@@ -870,19 +1030,8 @@ class LLSkeleton extends StatelessWidget {
   final double height;
   final double radius;
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Loading',
-    child: ExcludeSemantics(
-      child: Container(
-        width: width ?? double.infinity,
-        height: height,
-        decoration: BoxDecoration(
-          color: LLColors.redTint50.withValues(alpha: .24),
-          borderRadius: BorderRadius.circular(radius),
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      LLShimmer(width: width, height: height, radius: radius);
 }
 
 class LLMapPin extends StatelessWidget {
@@ -1401,30 +1550,35 @@ class LLBottomNav extends StatelessWidget {
             maxScaleFactor: 1.3,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: (dark ? LLColors.deepShadow : LLColors.pureWhite)
-                    .withValues(alpha: .93),
                 borderRadius: BorderRadius.circular(LLRadii.navBar),
-                border: Border.all(
-                  color: dark
-                      ? LLColors.redTint50.withValues(alpha: .35)
-                      : LLColors.pearlMist,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: LLColors.deepShadow.withValues(alpha: .19),
-                    blurRadius: 30,
-                    offset: const Offset(0, 14),
-                  ),
-                ],
+                boxShadow: LLElevation.raised,
               ),
-              child: SizedBox(
-                height: navHeight,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < _items.length; i++)
-                      Expanded(child: _navItem(context, i)),
-                  ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(LLRadii.navBar),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                  child: LLRimBorder(
+                    radius: LLRadii.navBar,
+                    strength: 1.15,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color:
+                            (dark ? LLColors.deepShadow : LLColors.pureWhite)
+                                .withValues(alpha: dark ? .82 : .88),
+                        borderRadius: BorderRadius.circular(LLRadii.navBar),
+                      ),
+                      child: SizedBox(
+                        height: navHeight,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < _items.length; i++)
+                              Expanded(child: _navItem(context, i)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1463,7 +1617,9 @@ class LLBottomNav extends StatelessWidget {
           )
         : Icon(icon, color: color, size: LLSpacing.navIcon);
     if (selected && !centre) {
-      glyph = Container(
+      glyph = AnimatedContainer(
+        duration: LLMotion.fast,
+        curve: LLMotion.standard,
         width: 54,
         height: 34,
         decoration: BoxDecoration(
@@ -1497,7 +1653,10 @@ class LLBottomNav extends StatelessWidget {
                 clipBehavior: Clip.none,
                 alignment: Alignment.topCenter,
                 children: [
-                  const Positioned(top: -35, child: _NavDrop()),
+                  const Positioned(
+                    top: -35,
+                    child: LLPulse(amount: .05, child: _NavDrop()),
+                  ),
                   Positioned(left: 2, right: 2, bottom: 15, child: text),
                 ],
               )
@@ -1610,4 +1769,161 @@ class _DropBeatPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DropBeatPainter old) => false;
+}
+
+/// Gradient-filled primary surface used by [LLButton].
+///
+/// Material's FilledButton cannot carry a gradient or a glow, so the filled
+/// variants paint their own surface while keeping ink, semantics and the
+/// 48dp target.
+class _LLGradientSurface extends StatefulWidget {
+  const _LLGradientSurface({
+    required this.color,
+    required this.onPressed,
+    required this.minimumHeight,
+    required this.child,
+    this.padding,
+  });
+
+  final Color color;
+  final VoidCallback? onPressed;
+  final double minimumHeight;
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  State<_LLGradientSurface> createState() => _LLGradientSurfaceState();
+}
+
+class _LLGradientSurfaceState extends State<_LLGradientSurface> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = LLMotionPreferences.shouldDisableAnimations(context);
+    final enabled = widget.onPressed != null;
+    final radius = BorderRadius.circular(LLRadii.button);
+    final light = Color.lerp(widget.color, LLColors.pureWhite, .24)!;
+    final shade = Color.lerp(widget.color, LLColors.deepShadow, .24)!;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: AnimatedScale(
+        scale: _pressed && !reduceMotion ? .97 : 1,
+        duration: LLMotion.instant,
+        curve: LLMotion.standard,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [light, widget.color, shade],
+              stops: const [0, .55, 1],
+            ),
+            boxShadow: enabled
+                ? LLElevation.glow(widget.color, opacity: .34, blur: 22)
+                : null,
+          ),
+          child: LLRimBorder(
+            radius: LLRadii.button,
+            strength: .9,
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: radius,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: enabled
+                    ? () {
+                        unawaited(HapticFeedback.selectionClick());
+                        widget.onPressed!();
+                      }
+                    : null,
+                onHighlightChanged: _setPressed,
+                splashColor: LLColors.pureWhite.withValues(alpha: .18),
+                highlightColor: LLColors.pureWhite.withValues(alpha: .08),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: widget.minimumHeight,
+                  ),
+                  child: Padding(
+                    padding:
+                        widget.padding ??
+                        const EdgeInsets.symmetric(
+                          horizontal: LLSpacing.screen,
+                          vertical: LLSpacing.cardGap,
+                        ),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: widget.child,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Illustrated halo behind [LLEmptyState] content.
+class _LLEmptyArt extends StatelessWidget {
+  const _LLEmptyArt({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 104,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        CustomPaint(
+          size: const Size.square(104),
+          painter: const _EmptyHaloPainter(),
+        ),
+        Icon(icon, size: 40, color: LLColors.lifeRed),
+      ],
+    ),
+  );
+}
+
+class _EmptyHaloPainter extends CustomPainter {
+  const _EmptyHaloPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final centre = bounds.center;
+    canvas
+      ..drawCircle(
+        centre,
+        size.width * .5,
+        LLBrush.radial(bounds, [
+          LLColors.redTint50.withValues(alpha: .18),
+          LLColors.redTint50.withValues(alpha: 0),
+        ]),
+      )
+      ..drawCircle(
+        centre,
+        size.width * .34,
+        LLBrush.stroke(LLColors.lifeRed.withValues(alpha: .26), 1.2),
+      )
+      ..drawCircle(
+        centre,
+        size.width * .5 - .6,
+        LLBrush.stroke(LLColors.lifeRed.withValues(alpha: .12), 1),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_EmptyHaloPainter oldDelegate) => false;
 }
