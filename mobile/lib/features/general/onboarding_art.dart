@@ -226,6 +226,22 @@ class _PawnScenePainter extends CustomPainter {
     );
     _pawn(canvas, size, w * .27, urgent: false);
     _pawn(canvas, size, w * .70, urgent: true);
+    // Blurred reflections of the pawns under the glass disc.
+    for (final (x, color) in [
+      (w * .27, LLColors.pureWhite.withValues(alpha: .16)),
+      (w * .70, LLColors.lifeRed.withValues(alpha: .28)),
+    ]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(x, h * .815),
+          width: w * .20,
+          height: h * .09,
+        ),
+        Paint()
+          ..color = color
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      );
+    }
     // Bright front rim of the disc, drawn over the pawn bases.
     canvas.drawArc(
       disc,
@@ -545,7 +561,22 @@ class _MapArtPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5,
       );
-      canvas.drawCircle(marker, 4, Paint()..color = LLColors.lifeRed);
+      canvas.drawCircle(
+        marker.translate(0, -3),
+        3,
+        Paint()..color = LLColors.lifeRed,
+      );
+      canvas.drawArc(
+        Rect.fromCenter(
+          center: marker.translate(0, 3),
+          width: 11,
+          height: 9,
+        ),
+        3.14159,
+        3.14159,
+        true,
+        Paint()..color = LLColors.lifeRed,
+      );
       canvas.drawCircle(point, 4, Paint()..color = LLColors.lifeRed);
     }
   }
