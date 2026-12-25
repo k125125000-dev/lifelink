@@ -267,7 +267,7 @@ class _PawnScenePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final baseY = h * .715;
-    final bodyTop = h * .415;
+    final bodyTop = h * .40;
     final bodyH = baseY - bodyTop;
     final bw = w * .255;
     final body = Path()
@@ -302,7 +302,7 @@ class _PawnScenePainter extends CustomPainter {
               : const [Color(0xFFFFFFFF), Color(0xFFF4EBF2), Color(0xFFD8B9C9)],
         ).createShader(bodyRect),
     );
-    final headCenter = Offset(cx, h * .315);
+    final headCenter = Offset(cx, h * .34);
     final headR = w * .061;
     canvas.drawCircle(
       headCenter,

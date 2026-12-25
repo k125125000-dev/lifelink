@@ -743,6 +743,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                       alpha: isDark ? .85 : .78,
                                     ),
                                     fontSize: index == 2 ? 15 : 16,
+                                        fontWeight: FontWeight.w500,
                                     height: index == 2 ? 22 / 15 : 1.5,
                                   ),
                                 ),
@@ -832,6 +833,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                               ? _copy('Get started', 'شروع کریں')
                               : _copy('Next', 'اگلا'),
                           borderRadius: 28,
+                          expanded: true,
                           onPressed: () {
                             if (_slide < 2) {
                               if (reducedMotion) {
@@ -6002,10 +6004,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
     VoidCallback? onPressed,
     IconData? icon,
     double? borderRadius,
+    bool expanded = false,
   }) => LLButton(
     label: label ?? _copy('Continue', 'جاری رکھیں'),
     icon: icon,
     borderRadius: borderRadius,
+    expanded: expanded,
     onPressed:
         onPressed ??
         () => context.go(LLRoutePaths.mobileScreen(widget.screenId)),
