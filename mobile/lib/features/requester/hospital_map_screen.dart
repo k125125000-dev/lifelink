@@ -71,20 +71,43 @@ class _HospitalMapScreenState extends State<HospitalMapScreen> {
                 ),
               )
               .toList();
+    final ur = Localizations.localeOf(context).languageCode == 'ur';
     return Scaffold(
-      appBar: LLAppBar(
-        title: l10n.text('hospitalMapTitle'),
-        leading: IconButton(
-          tooltip: l10n.text('needBloodTitle'),
-          onPressed: () => context.go(LLRoutePaths.mobileScreen('R-02')),
-          icon: const Icon(Icons.arrow_back),
-        ),
-      ),
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.all(LLSpacing.screen),
+          padding: const EdgeInsets.fromLTRB(
+            LLSpacing.screen,
+            LLSpacing.cardGap,
+            LLSpacing.screen,
+            LLSpacing.screen,
+          ),
           children: [
+            Row(
+              children: [
+                IconButton(
+                  tooltip: l10n.text('needBloodTitle'),
+                  onPressed: () =>
+                      context.go(LLRoutePaths.mobileScreen('R-02')),
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                Expanded(
+                  child: Text(
+                    l10n.text('hospitalMapTitle'),
+                    textScaler: TextScaler.linear(
+                      MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.35),
+                    ),
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      height: ur ? 2 : 1.35,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: LLSpacing.unit),
             LLBanner(
               message: l10n.text('requesterSampleLabel'),
               kind: LLBannerKind.info,
@@ -113,7 +136,20 @@ class _HospitalMapScreenState extends State<HospitalMapScreen> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.text('hospitalSearchHint'),
-                border: const OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LLRadii.card),
+                  borderSide: BorderSide(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: .12),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LLRadii.card),
+                  borderSide: const BorderSide(color: LLColors.lifeRed),
+                ),
                 suffixIcon: IconButton(
                   tooltip: l10n.text('requesterTryAgain'),
                   onPressed: () => setState(() => _search.clear()),
@@ -123,7 +159,7 @@ class _HospitalMapScreenState extends State<HospitalMapScreen> {
             ),
             const SizedBox(height: LLSpacing.cardGap),
             if (widget.state == 'loading')
-              const LLSkeleton(height: 210, radius: LLRadii.card)
+              const LLSkeleton(height: 330, radius: 32)
             else
               _sampleMap(l10n),
             const SizedBox(height: LLSpacing.cardGap),
@@ -145,13 +181,29 @@ class _HospitalMapScreenState extends State<HospitalMapScreen> {
                     onTap: () => setState(() => _selected = hospital),
                     child: Row(
                       children: [
-                        const Icon(Icons.local_hospital_outlined),
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: LLColors.deepCrimson,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.local_hospital_outlined,
+                            color: LLColors.pureWhite,
+                            size: 24,
+                          ),
+                        ),
                         const SizedBox(width: LLSpacing.cardGap),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(hospital),
+                              Text(
+                                hospital,
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
                               Text(
                                 l10n.text('sampleAreaDistance'),
                                 style: Theme.of(context).textTheme.bodySmall,
@@ -170,6 +222,12 @@ class _HospitalMapScreenState extends State<HospitalMapScreen> {
                 ),
             const SizedBox(height: LLSpacing.cardGap),
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
               onPressed: () => setState(() => _manualEntry = !_manualEntry),
               icon: const Icon(Icons.edit_location_alt_outlined),
               label: Text(l10n.text('manualHospitalEntry')),
@@ -210,52 +268,141 @@ class _HospitalMapScreenState extends State<HospitalMapScreen> {
   Widget _sampleMap(AppLocalizations l10n) => Semantics(
     label: l10n.text('placeMapPin'),
     child: Container(
-      height: 210,
+      height: 330,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(LLRadii.card),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE5EBDD), Color(0xFFD5E2D0), Color(0xFFC9DBD1)],
+        borderRadius: BorderRadius.circular(32),
+        gradient: const RadialGradient(
+          center: Alignment(0, -.3),
+          radius: 1.05,
+          colors: [Color(0xAAC20303), Color(0xFF370101), Color(0xFF170100)],
+          stops: [0, .65, 1],
         ),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(child: CustomPaint(painter: _SampleRoadPainter())),
-          Positioned(
-            top: 20,
-            left: 18,
-            child: Chip(
-              avatar: const Icon(Icons.info_outline, size: 16),
-              label: Text(l10n.text('requesterSampleLabel')),
-            ),
-          ),
-          Center(
-            child: IconButton.filled(
-              tooltip: l10n.text('placeMapPin'),
-              onPressed: () {
-                final options = [
-                  l10n.text('requesterSampleHospital1'),
-                  l10n.text('requesterSampleHospital2'),
-                ];
-                setState(() {
-                  _selected = _selected == options.first
-                      ? options.last
-                      : options.first;
-                });
-              },
-              icon: const Icon(Icons.location_on, size: 32),
-            ),
-          ),
-          Positioned(
-            right: 12,
-            bottom: 10,
-            child: Text(
-              l10n.text('sampleAreaDistance'),
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x55370101),
+            blurRadius: 24,
+            offset: Offset(0, 12),
           ),
         ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final w = constraints.maxWidth;
+          final h = constraints.maxHeight;
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(painter: _SampleRoadPainter()),
+              ),
+              Positioned(
+                top: 14,
+                left: 14,
+                right: w * .28,
+                child: Material(
+                  color: LLColors.pureWhite.withValues(alpha: .14),
+                  borderRadius: BorderRadius.circular(LLRadii.pill),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          size: 14,
+                          color: LLColors.pureWhite,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            l10n.text('requesterSampleLabel'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: LLColors.pureWhite,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: w * .429 - 28,
+                top: h * .41 - 28,
+                child: Semantics(
+                  button: true,
+                  label: l10n.text('placeMapPin'),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(28),
+                    onTap: () {
+                      final options = [
+                        l10n.text('requesterSampleHospital1'),
+                        l10n.text('requesterSampleHospital2'),
+                      ];
+                      setState(() {
+                        _selected = _selected == options.first
+                            ? options.last
+                            : options.first;
+                      });
+                    },
+                    child: Tooltip(
+                      message: l10n.text('placeMapPin'),
+                      child: Transform.rotate(
+                        angle: -.785398,
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: LLColors.lifeRed,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(28),
+                              topRight: Radius.circular(28),
+                              bottomRight: Radius.circular(28),
+                            ),
+                            border: Border.all(
+                              color: LLColors.pureWhite,
+                              width: 3,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0xAA170100),
+                                blurRadius: 16,
+                                offset: Offset(-10, 14),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.add,
+                            color: Color(0xFF170100),
+                            size: 30,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 12,
+                bottom: 10,
+                child: Text(
+                  l10n.text('sampleAreaDistance'),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: LLColors.pureWhite.withValues(alpha: .88),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     ),
   );
@@ -271,45 +418,30 @@ class _HospitalMapScreenState extends State<HospitalMapScreen> {
 class _SampleRoadPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
     final road = Paint()
-      ..color = const Color(0x99FCF7FC)
-      ..strokeWidth = 12
+      ..color = LLColors.pureWhite.withValues(alpha: .13)
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.round;
     canvas
-      ..drawLine(
-        Offset(0, size.height * .25),
-        Offset(size.width, size.height * .7),
-        road,
-      )
-      ..drawLine(
-        Offset(size.width * .22, 0),
-        Offset(size.width * .55, size.height),
-        road,
-      )
-      ..drawLine(
-        Offset(size.width, size.height * .13),
-        Offset(0, size.height * .82),
-        road,
-      );
-    final fine = Paint()
-      ..color = const Color(0x55370101)
-      ..strokeWidth = 1.2;
-    canvas
-      ..drawLine(
-        Offset(0, size.height * .25),
-        Offset(size.width, size.height * .7),
-        fine,
-      )
-      ..drawLine(
-        Offset(size.width * .22, 0),
-        Offset(size.width * .55, size.height),
-        fine,
-      )
-      ..drawLine(
-        Offset(size.width, size.height * .13),
-        Offset(0, size.height * .82),
-        fine,
-      );
+      ..drawLine(Offset(0, h * .256), Offset(w, h * .41), road)
+      ..drawLine(Offset(0, h * .769), Offset(w, h * .641), road)
+      ..drawLine(Offset(w * .257, 0), Offset(w * .371, h), road)
+      ..drawLine(Offset(w * .743, 0), Offset(w * .657, h), road);
+    final cross = Paint()
+      ..color = LLColors.pureWhite.withValues(alpha: .92);
+    for (final (cx, cy) in [(w * .171, h * .205), (w * .771, h * .769)]) {
+      canvas
+        ..drawRect(
+          Rect.fromCenter(center: Offset(cx, cy), width: 26, height: 8),
+          cross,
+        )
+        ..drawRect(
+          Rect.fromCenter(center: Offset(cx, cy), width: 8, height: 26),
+          cross,
+        );
+    }
   }
 
   @override
