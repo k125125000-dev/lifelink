@@ -1372,11 +1372,7 @@ class _MedalPainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFDF7D7F),
-              LLColors.lifeRed,
-              LLColors.deepCrimson,
-            ],
+            colors: [Color(0xFFDF7D7F), LLColors.lifeRed, LLColors.deepCrimson],
             stops: [.3, .55, 1],
           ).createShader(rect),
       )
