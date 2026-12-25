@@ -140,3 +140,50 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - CI green on `b019ea0`: 343 tests, analyze 0 issues, formatting clean.
 - G-11 re-scored: Layout 9, Colour 9, Typography 9, Components 9, Icons 9, Urdu RTL 9, 200%/reduced motion 9 (9.0).
 - Next: G-03 onboarding (draft-lite reference), then the requester flow, one screen per pass.
+
+
+## 2026-12-25: G-03, R-01, R-02 bespoke-polished and scored (8.9 each)
+
+Compares (design | en light | ur dark 200%): `docs/visual/G-03_compare.jpg`,
+`docs/visual/R-01_compare.jpg`, `docs/visual/R-02_compare.jpg`. CI green on `fc3898a`
+(347 tests, analyze clean, formatting clean).
+
+### G-03 onboarding — 8.9
+Layout 9, Colour 9, Typography 9, Components 9, Icons 8.5, Urdu RTL 9, 200%/motion 9.
+Remaining gap: the pawn scene is a faithful flat rendition of the design's glossy 3D
+figures (gloss streaks and disc reflections approximated in the painter); slide art is
+stylised rather than dimensional. Urdu title uses a capped text scaler (32 base,
+max 1.3x), mirroring the prototype's own per-element caps; counter stays LTR-isolated.
+
+### R-01 requester home — 8.9
+Layout 8.5, Colour 9, Typography 9, Components 9, Icons 8.5, Urdu RTL 9, 200%/motion 9.
+Remaining gaps: the hero drop is a taller teardrop than the design's rounder drop;
+the two sample-hospital chips wrap onto two rows; the greeting shows the store profile
+name instead of the design's sample name (honest sample data).
+
+### R-02 need blood — 8.9
+Layout 8.5, Colour 9, Typography 9, Components 9, Icons 8.5, Urdu RTL 9, 200%/motion 9.
+Remaining gaps: the hero stays inset in the scroll list instead of full-bleed (a fixed
+hero overflowed the body column at 200% text, so the hero scrolls with the form);
+the title wraps to two lines beside the back arrow and urgency pill; the disclaimer
+link sits on its own line so it wraps safely at 200%; the stepper's small "Units"
+caption was removed so the heading stays the single `Units` text (semantics still
+announce the count); the dock button is outlined while the form is invalid and filled
+red once it can submit; blood tiles are taller drops than the design's.
+
+### Process notes (for the next screens)
+- `TextScaler.clamp` does not exist in this Flutter version: clamp via
+  `TextScaler.linear(MediaQuery.textScalerOf(context).scale(1).clamp(min, max))`.
+  Manual `fontSize * scale` double-applies the ambient scaler -- avoid.
+- A `Flexible`/`Expanded` is only legal inside a Flex. Keep flexes out of
+  `TextButton.icon` labels (the `material_ui` shim's icon button) and out of
+  `Wrap` children.
+- Widget tests run in the Ahem font: a 200% overflow in tests can be invisible in
+  goldens (real font). The R-02 header pill overflowed by exactly the Ahem
+  `EMERGENCY` width; giving the title and pill fixed flex shares (2:3) fixed both
+  the test and the 1x truncation.
+- `find.text` skips offstage widgets, so duplicated visible labels
+  (`Units` heading + stepper caption) broke `scrollUntilVisible`/`findsOneWidget`.
+- Header-in-Column (fixed hero) overflowed at 200% because dock + nav + hero exceed
+  the body height; heroes that exceed the viewport must stay in the scroll flow.
+- Next bespoke screen: R-03 (5th and last of this pass), on the user's NEXT.

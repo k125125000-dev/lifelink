@@ -29,9 +29,9 @@ category after side-by-side and 50% overlay review. `layer-only` means it only i
 | G-12 Profile hub | final-chain | bespoke-polished | 9.0 |
 | D-07 Alert detail | final-chain | bespoke-polished | 9.0 |
 | G-11 Inbox | final-chain | bespoke-polished | 9.0 |
-| G-03 Onboarding | draft-lite | layer-only | not scored yet |
-| R-01 Requester home | draft-lite | layer-only | not scored yet |
-| R-02 Need blood form | final-chain | layer-only (structure follows the draft, not the final chain) | not scored yet |
+| G-03 Onboarding | draft-lite | bespoke-polished | 8.9 (Icons 8.5; see below) |
+| R-01 Requester home | draft-lite | bespoke-polished | 8.9 (Layout/Icons 8.5) |
+| R-02 Need blood form | final-chain | bespoke-polished | 8.9 (Layout/Icons 8.5) |
 | all other screens | mixed | layer-only | not scored yet |
 
 G-11 now matches the prototype's computed CSS: hero depth 110 px (growing 36 px per text-scale step), 87 px cards
