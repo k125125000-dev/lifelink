@@ -2127,7 +2127,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
         children: [
           LLHeroPanel(
             kind: LLHeroKind.inbox,
-            padding: EdgeInsets.fromLTRB(20, top, 20, 46),
+            padding: EdgeInsets.fromLTRB(20, top, 20, 62),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -2155,6 +2155,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 18),
                 if (wide) ...[
                   Semantics(
                     liveRegion: true,
@@ -2215,16 +2216,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       ],
                     ),
                   ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: LLColors.pureWhite.withValues(alpha: .78),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -2260,6 +2251,16 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     _inboxGroupLabel(_copy('Earlier', 'پہلے')),
                     for (final item in earlier) _inboxTile(item),
                   ],
+                  const SizedBox(height: 6),
+                  Text(
+                    _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: .55),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -2337,7 +2338,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     if (unread) Container(width: 3, color: LLColors.lifeRed),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 16,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

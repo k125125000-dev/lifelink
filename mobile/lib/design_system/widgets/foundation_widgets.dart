@@ -1710,7 +1710,12 @@ class LLBottomNav extends StatelessWidget {
                     top: -35,
                     child: LLPulse(amount: .05, child: _NavDrop()),
                   ),
-                  Positioned(left: 2, right: 2, bottom: 15, child: text),
+                  Positioned(
+                    left: -14,
+                    right: -14,
+                    bottom: 15,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                  ),
                 ],
               )
             : FittedBox(
