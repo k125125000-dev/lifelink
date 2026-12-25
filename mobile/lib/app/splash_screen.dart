@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../design_system/design_tokens.dart';
 import '../design_system/motion_preferences.dart';
 import '../design_system/motion_tokens.dart';
+import '../design_system/quality/canvas_kit.dart';
+import '../design_system/quality/depth.dart';
+import '../design_system/quality/motion_widgets.dart';
 import '../design_system/widgets/foundation_widgets.dart';
 import '../l10n/app_localizations.dart';
 import 'app_routes.dart';
@@ -62,12 +65,41 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
         ),
         child: Stack(
           children: [
-            const Positioned(
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -.55),
+                      radius: .95,
+                      colors: [
+                        LLColors.lifeRed.withValues(alpha: .2),
+                        LLColors.lifeRed.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Positioned.fill(child: LLGrainOverlay()),
+            Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               height: 156,
-              child: CustomPaint(painter: _SplashWavePainter()),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: LLColors.redGlowShadow,
+                      blurRadius: 34,
+                      spreadRadius: 4,
+                      offset: Offset(0, -6),
+                    ),
+                  ],
+                ),
+                child: const CustomPaint(painter: _SplashWavePainter()),
+              ),
             ),
             SafeArea(
               child: Center(
@@ -108,14 +140,16 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                                   ),
                                   width: 1.5,
                                 ),
-                                boxShadow: const [
-                                  BoxShadow(
+                                boxShadow: [
+                                  const BoxShadow(
                                     color: LLColors.redGlowShadow,
                                     blurRadius: 40,
                                     spreadRadius: 5,
                                   ),
                                   BoxShadow(
-                                    color: Color(0x99000000),
+                                    color: LLColors.deepShadow.withValues(
+                                      alpha: .6,
+                                    ),
                                     blurRadius: 28,
                                     offset: Offset(0, 18),
                                   ),
@@ -166,22 +200,25 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                                 ),
                           ),
                           const SizedBox(height: 24),
-                          const SizedBox(
+                          SizedBox(
                             width: 120,
                             height: 28,
-                            child: CustomPaint(
-                              painter: _SplashHeartbeatPainter(),
+                            child: AnimatedBuilder(
+                              animation: _controller,
+                              builder: (context, _) => CustomPaint(
+                                painter: _SplashHeartbeatPainter(
+                                  progress: Curves.easeOutCubic.transform(
+                                    _controller.value,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Text(
-                            isUrdu ? 'ڈیمو سیشن تیار ہے' : 'Demo session ready',
-                            style: Theme.of(context).textTheme.labelLarge
-                                ?.copyWith(
-                                  color: LLColors.pureWhite.withValues(
-                                    alpha: .8,
-                                  ),
-                                ),
+                          _SplashStatusChip(
+                            label: isUrdu
+                                ? 'ڈیمو سیشن تیار ہے'
+                                : 'Demo session ready',
                           ),
                           if (kDebugMode) ...[
                             const SizedBox(height: 10),
@@ -231,7 +268,9 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
 }
 
 class _SplashHeartbeatPainter extends CustomPainter {
-  const _SplashHeartbeatPainter();
+  const _SplashHeartbeatPainter({required this.progress});
+
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -261,10 +300,24 @@ class _SplashHeartbeatPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
+    if (progress <= 0 || progress >= 1) return;
+    final metrics = path.computeMetrics().toList();
+    if (metrics.isEmpty) return;
+    final metric = metrics.first;
+    canvas.drawPath(
+      metric.extractPath(0, metric.length * progress),
+      Paint()
+        ..color = LLColors.lifeRed
+        ..strokeWidth = 3.4
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_SplashHeartbeatPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _SplashWavePainter extends CustomPainter {
@@ -293,17 +346,103 @@ class _SplashWavePainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(
-      wave,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x88C20303), Color(0xFFF00000)],
-        ).createShader(Offset.zero & size),
-    );
+    canvas
+      ..drawPath(
+        wave,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              LLColors.lifeRed.withValues(alpha: .55),
+              LLColors.lifeRed,
+              LLColors.deepCrimson,
+            ],
+            stops: const [0, .55, 1],
+          ).createShader(Offset.zero & size),
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(0, size.height * .24)
+          ..cubicTo(
+            size.width * .24,
+            size.height * .08,
+            size.width * .36,
+            size.height * .36,
+            size.width * .58,
+            size.height * .22,
+          )
+          ..cubicTo(
+            size.width * .78,
+            size.height * .08,
+            size.width * .85,
+            size.height * .32,
+            size.width,
+            size.height * .2,
+          ),
+        Paint()
+          ..color = LLColors.pureWhite.withValues(alpha: .35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Frosted status pill with a live dot, used on the splash screen.
+class _SplashStatusChip extends StatelessWidget {
+  const _SplashStatusChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(LLRadii.pill),
+      color: LLColors.pureWhite.withValues(alpha: .08),
+    ),
+    child: LLRimBorder(
+      radius: LLRadii.pill,
+      strength: 1.6,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: LLSpacing.cardGap,
+          vertical: 6,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LLPulse(
+              amount: .25,
+              child: Container(
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: LLColors.lifeRed,
+                  boxShadow: [
+                    BoxShadow(
+                      color: LLColors.redGlowShadow,
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: LLColors.pureWhite.withValues(alpha: .86),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -346,3 +346,5 @@ grant execute on function private.can_view_request(uuid, uuid) to authenticated;
 grant execute on function private.can_access_request_document(uuid, uuid) to authenticated;
 
 commit;
+
+-- Re-applied: hardening pass is validated by tests/database/hardening.test.sql.
