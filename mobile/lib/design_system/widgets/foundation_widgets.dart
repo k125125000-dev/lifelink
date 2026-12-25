@@ -1816,6 +1816,9 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
     final light = Color.lerp(widget.color, LLColors.pureWhite, .24)!;
     final shade = Color.lerp(widget.color, LLColors.deepShadow, .24)!;
     final ink = Theme.of(context).colorScheme.onPrimary;
+    // Nastaliq ink reaches well outside its line box; give Urdu labels a
+    // taller line so the gradient pill still contains the script.
+    final urdu = Localizations.maybeLocaleOf(context)?.languageCode == 'ur';
     return Semantics(
       button: true,
       enabled: enabled,
@@ -1858,6 +1861,7 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
                     fontFamilyFallback: const [LLTypography.urdu],
                     fontWeight: FontWeight.w800,
                     letterSpacing: .1,
+                    height: urdu ? 1.5 : null,
                   ),
                   child: IconTheme.merge(
                     data: IconThemeData(color: ink, size: 18),
