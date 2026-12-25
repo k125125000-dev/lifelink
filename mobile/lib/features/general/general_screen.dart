@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_routes.dart';
 import '../../core/permissions/permission_service.dart';
 import '../../core/text/bidi.dart';
-import '../../design_system/icons/ll_vector_icon.dart';
 import '../../core/text/sample_copy.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
+import '../../design_system/icons/ll_vector_icon.dart';
 import '../../design_system/motion_preferences.dart';
 import '../../design_system/motion_tokens.dart';
 import '../../design_system/widgets/batch_3b_hero.dart';
@@ -2176,8 +2176,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         liveRegion: true,
                         child: Text(
                           countLabel,
-                          textAlign: TextAlign.start,
-                          style: Theme.of(context).textTheme.titleMedium
+                                style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(color: LLColors.pureWhite),
                         ),
                       ),
@@ -2193,8 +2192,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           liveRegion: true,
                           child: Text(
                             countLabel,
-                            textAlign: TextAlign.start,
-                            style: Theme.of(context).textTheme.titleMedium
+                                style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(color: LLColors.pureWhite),
                           ),
                         ),
@@ -2207,7 +2205,6 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    alignment: WrapAlignment.start,
                     children: [
                       for (final entry in filterLabels.entries)
                         _inboxFilterButton(entry, compact: true),

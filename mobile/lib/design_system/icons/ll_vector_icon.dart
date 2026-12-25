@@ -11,16 +11,14 @@ import '../design_tokens.dart';
 const Map<String, String> llIconPaths = {
   'drop': 'M12 3C12 3 6 10 6 14a6 6 0 0012 0c0-4-6-11-6-11z',
   'shd': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
-  // ignore: missing_whitespace_between_adjacent_strings
   'route':
-      'M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4z'
+      'M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4z' +
       'M8 17h6a3 3 0 000-6h-4a3 3 0 010-6h6',
   'heart': 'M12 20S4 14 4 9a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 5-8 11-8 11z',
   'cal': 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
   'clock': 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z',
-  // ignore: missing_whitespace_between_adjacent_strings
   'pin':
-      'M12 21s-7-6-7-11a7 7 0 1014 0c0 5-7 11-7 11z'
+      'M12 21s-7-6-7-11a7 7 0 1014 0c0 5-7 11-7 11z' +
       'M12 12a2 2 0 100-4 2 2 0 000 4z',
   'chk': 'M5 12.5l4.5 4.5L19 7.5',
   'bell': 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0',
