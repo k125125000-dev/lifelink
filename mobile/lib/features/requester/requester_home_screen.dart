@@ -91,6 +91,10 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
                           children: [
                             Text(
                               greeting,
+                              textScaler: TextScaler.clamp(
+                                minScaleFactor: 1,
+                                maxScaleFactor: 1.35,
+                              ),
                               style: TextStyle(
                                 color: ink,
                                 fontSize: 24,
@@ -101,10 +105,14 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
                             const SizedBox(height: 4),
                             Text(
                               l10n.text('requesterHomeIntro'),
+                              textScaler: TextScaler.clamp(
+                                minScaleFactor: 1,
+                                maxScaleFactor: 1.4,
+                              ),
                               style: TextStyle(
                                 color: ink.withValues(alpha: .78),
                                 fontSize: 15,
-                                height: 1.5,
+                                height: isUrdu ? 1.9 : 1.5,
                               ),
                             ),
                           ],
@@ -466,9 +474,8 @@ class _RequesterDropButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelScale = MediaQuery.textScalerOf(
-      context,
-    ).scale(1).clamp(.8, 1.15);
+    final isUrdu =
+        Localizations.localeOf(context).languageCode == 'ur';
     return Semantics(
       button: true,
       enabled: enabled,
@@ -509,10 +516,15 @@ class _RequesterDropButton extends StatelessWidget {
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
+                              textScaler: TextScaler.clamp(
+                                minScaleFactor: .8,
+                                maxScaleFactor: 1.15,
+                              ),
                               style: TextStyle(
                                 color: LLColors.pureWhite,
-                                fontSize: 20 * labelScale,
+                                fontSize: 20,
                                 fontWeight: FontWeight.w800,
+                                height: isUrdu ? 1.6 : 1.2,
                               ),
                             ),
                           ],

@@ -719,11 +719,15 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                 child: Text(
                                   _isUrdu ? titles[index].$2 : titles[index].$1,
                                   textAlign: TextAlign.center,
+                                  textScaler: TextScaler.clamp(
+                                    minScaleFactor: .85,
+                                    maxScaleFactor: _isUrdu ? 1.3 : 1.2,
+                                  ),
                                   style: TextStyle(
                                     color: color,
-                                    fontSize: 36,
+                                    fontSize: _isUrdu ? 28 : 36,
                                     fontWeight: FontWeight.w800,
-                                    height: 38 / 36,
+                                    height: _isUrdu ? 2 : 38 / 36,
                                     letterSpacing: _isUrdu ? 0 : -1.26,
                                   ),
                                 ),
@@ -738,13 +742,19 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                       ? descriptions[index].$2
                                       : descriptions[index].$1,
                                   textAlign: TextAlign.center,
+                                  textScaler: TextScaler.clamp(
+                                    minScaleFactor: 1,
+                                    maxScaleFactor: 1.35,
+                                  ),
                                   style: TextStyle(
                                     color: color.withValues(
                                       alpha: isDark ? .85 : .78,
                                     ),
                                     fontSize: index == 2 ? 15 : 16,
                                     fontWeight: FontWeight.w500,
-                                    height: index == 2 ? 22 / 15 : 1.5,
+                                    height: index == 2
+                                        ? 22 / 15
+                                        : (_isUrdu ? 1.9 : 1.5),
                                   ),
                                 ),
                               ),
