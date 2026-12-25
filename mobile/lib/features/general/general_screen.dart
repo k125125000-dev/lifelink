@@ -628,9 +628,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
     final darkScene = _slide != 1;
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     final foreground = darkScene ? LLColors.pureWhite : LLColors.deepShadow;
-    final reducedMotion = LLMotionPreferences.shouldDisableAnimations(
-      context,
-    );
+    final reducedMotion = LLMotionPreferences.shouldDisableAnimations(context);
     // The design header sits 52 px from the frame top on every device.
     final topInset = MediaQuery.paddingOf(context).top;
     final headerTop = (52 - topInset).clamp(8.0, 52.0);
@@ -695,110 +693,107 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         ? LLColors.pureWhite
                         : LLColors.deepShadow;
                     return LayoutBuilder(
-                      builder: (context, constraints) =>
-                          SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  _onboardingIllustration(
-                                    index,
-                                    height: largeText
-                                        ? 190
-                                        : switch (index) {
-                                            0 => 360.0,
-                                            1 => 350.0,
-                                            _ => 262.0,
-                                          },
-                                  ),
-                                  const SizedBox(height: 24),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 30,
-                                    ),
-                                    child: Text(
-                                      _isUrdu
-                                          ? titles[index].$2
-                                          : titles[index].$1,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: color,
-                                        fontSize: 36,
-                                        fontWeight: FontWeight.w800,
-                                        height: 38 / 36,
-                                        letterSpacing: _isUrdu ? 0 : -1.26,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: index == 2 ? 10 : 12),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 30,
-                                    ),
-                                    child: Text(
-                                      _isUrdu
-                                          ? descriptions[index].$2
-                                          : descriptions[index].$1,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: color.withValues(
-                                          alpha: isDark ? .85 : .78,
-                                        ),
-                                        fontSize: index == 2 ? 15 : 16,
-                                        height: index == 2 ? 22 / 15 : 1.5,
-                                      ),
-                                    ),
-                                  ),
-                                  if (index == 2) ...[
-                                    const SizedBox(height: 18),
-                                    _onboardingSteps(color),
-                                    const SizedBox(height: 14),
-                                    _onboardingChips(),
-                                    const SizedBox(height: 12),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 30,
-                                      ),
-                                      child: Text(
-                                        _copy(
-                                          'Free and voluntary. '
-                                          'Staff verify every request.',
-                                          'مفت اور رضاکارانہ۔ عملہ ہر '
-                                          'درخواست کی تصدیق کرتا ہے۔',
-                                        ),
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: color.withValues(alpha: .85),
-                                          fontSize: 13,
-                                          height: 18 / 13,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    TextButton.icon(
-                                      onPressed: _showSafetyNote,
-                                      icon: const Icon(
-                                        Icons.shield_outlined,
-                                        size: 18,
-                                      ),
-                                      label: Text(
-                                        _copy(
-                                          'Medical safety information',
-                                          'طبی حفاظت کی معلومات',
-                                        ),
-                                      ),
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: color,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
                           ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _onboardingIllustration(
+                                index,
+                                height: largeText
+                                    ? 190
+                                    : switch (index) {
+                                        0 => 360.0,
+                                        1 => 350.0,
+                                        _ => 262.0,
+                                      },
+                              ),
+                              const SizedBox(height: 24),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 30,
+                                ),
+                                child: Text(
+                                  _isUrdu ? titles[index].$2 : titles[index].$1,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: color,
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w800,
+                                    height: 38 / 36,
+                                    letterSpacing: _isUrdu ? 0 : -1.26,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: index == 2 ? 10 : 12),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 30,
+                                ),
+                                child: Text(
+                                  _isUrdu
+                                      ? descriptions[index].$2
+                                      : descriptions[index].$1,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: color.withValues(
+                                      alpha: isDark ? .85 : .78,
+                                    ),
+                                    fontSize: index == 2 ? 15 : 16,
+                                    height: index == 2 ? 22 / 15 : 1.5,
+                                  ),
+                                ),
+                              ),
+                              if (index == 2) ...[
+                                const SizedBox(height: 18),
+                                _onboardingSteps(color),
+                                const SizedBox(height: 14),
+                                _onboardingChips(),
+                                const SizedBox(height: 12),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 30,
+                                  ),
+                                  child: Text(
+                                    _copy(
+                                      'Free and voluntary. '
+                                          'Staff verify every request.',
+                                      'مفت اور رضاکارانہ۔ عملہ ہر '
+                                          'درخواست کی تصدیق کرتا ہے۔',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: color.withValues(alpha: .85),
+                                      fontSize: 13,
+                                      height: 18 / 13,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                TextButton.icon(
+                                  onPressed: _showSafetyNote,
+                                  icon: const Icon(
+                                    Icons.shield_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _copy(
+                                      'Medical safety information',
+                                      'طبی حفاظت کی معلومات',
+                                    ),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: color,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -840,9 +835,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           onPressed: () {
                             if (_slide < 2) {
                               if (reducedMotion) {
-                                _onboardingController.jumpToPage(
-                                  _slide + 1,
-                                );
+                                _onboardingController.jumpToPage(_slide + 1);
                               } else {
                                 _onboardingController.animateToPage(
                                   _slide + 1,
@@ -851,9 +844,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                 );
                               }
                             } else {
-                              context.go(
-                                LLRoutePaths.mobileScreen('G-04'),
-                              );
+                              context.go(LLRoutePaths.mobileScreen('G-04'));
                             }
                           },
                         ),
@@ -953,9 +944,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
               color: filled ? LLColors.lifeRed : Colors.transparent,
               shape: BoxShape.circle,
               border: Border.all(
-                color: filled
-                    ? LLColors.lifeRed
-                    : color.withValues(alpha: .53),
+                color: filled ? LLColors.lifeRed : color.withValues(alpha: .53),
                 width: 1.5,
               ),
             ),
@@ -1012,9 +1001,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
         color: LLColors.pureWhite.withValues(alpha: .12),
-        border: Border.all(
-          color: LLColors.pureWhite.withValues(alpha: .33),
-        ),
+        border: Border.all(color: LLColors.pureWhite.withValues(alpha: .33)),
         borderRadius: BorderRadius.circular(15),
       ),
       child: Row(

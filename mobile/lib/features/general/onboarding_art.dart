@@ -177,14 +177,15 @@ class _PawnScenePainter extends CustomPainter {
       Offset(cx, h * .58),
       w * .44,
       Paint()
-        ..shader = RadialGradient(
-          colors: [
-            LLColors.lifeRed.withValues(alpha: .34),
-            LLColors.lifeRed.withValues(alpha: 0),
-          ],
-        ).createShader(
-          Rect.fromCircle(center: Offset(cx, h * .58), radius: w * .44),
-        ),
+        ..shader =
+            RadialGradient(
+              colors: [
+                LLColors.lifeRed.withValues(alpha: .34),
+                LLColors.lifeRed.withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(center: Offset(cx, h * .58), radius: w * .44),
+            ),
     );
     _dotHalo(canvas, Offset(w * .24, h * .48), w * .20);
     _dotHalo(canvas, Offset(w * .72, h * .48), w * .20);
@@ -253,16 +254,8 @@ class _PawnScenePainter extends CustomPainter {
   void _dotHalo(Canvas canvas, Offset center, double radius) {
     final paint = Paint()..color = LLColors.pureWhite.withValues(alpha: .13);
     const step = 17.0;
-    for (
-      var x = center.dx - radius;
-      x <= center.dx + radius;
-      x += step
-    ) {
-      for (
-        var y = center.dy - radius;
-        y <= center.dy + radius;
-        y += step
-      ) {
+    for (var x = center.dx - radius; x <= center.dx + radius; x += step) {
+      for (var y = center.dy - radius; y <= center.dy + radius; y += step) {
         if ((Offset(x, y) - center).distance <= radius) {
           canvas.drawCircle(Offset(x, y), 1.8, paint);
         }
@@ -306,11 +299,7 @@ class _PawnScenePainter extends CustomPainter {
           end: Alignment.bottomCenter,
           colors: urgent
               ? const [Color(0xFFED3B3B), LLColors.lifeRed, Color(0xFF6E0202)]
-              : const [
-                  Color(0xFFFFFFFF),
-                  Color(0xFFF4EBF2),
-                  Color(0xFFD8B9C9),
-                ],
+              : const [Color(0xFFFFFFFF), Color(0xFFF4EBF2), Color(0xFFD8B9C9)],
         ).createShader(bodyRect),
     );
     final headCenter = Offset(cx, h * .315);
@@ -332,16 +321,16 @@ class _PawnScenePainter extends CustomPainter {
       chest,
       chestR * 1.45,
       Paint()
-        ..color = (urgent ? LLColors.pureWhite : LLColors.lifeRed)
-            .withValues(alpha: .35)
+        ..color = (urgent ? LLColors.pureWhite : LLColors.lifeRed).withValues(
+          alpha: .35,
+        )
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.6,
     );
     canvas.drawCircle(
       chest,
       chestR,
-      Paint()
-        ..color = urgent ? const Color(0xFFFF8A7A) : LLColors.lifeRed,
+      Paint()..color = urgent ? const Color(0xFFFF8A7A) : LLColors.lifeRed,
     );
     final shine = Path()
       ..moveTo(cx - bw * .33, bodyTop + bodyH * .30)
@@ -407,9 +396,7 @@ class MapOnboardingArt extends StatelessWidget {
       final h = constraints.maxHeight;
       return Stack(
         children: [
-          const Positioned.fill(
-            child: CustomPaint(painter: _MapArtPainter()),
-          ),
+          const Positioned.fill(child: CustomPaint(painter: _MapArtPainter())),
           Positioned(left: 22, top: h * .19, child: _chip('pin', 'Nearby')),
           Positioned(right: 22, top: h * .70, child: _chip('shd', 'Verified')),
         ],

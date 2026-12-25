@@ -86,15 +86,9 @@ void main() {
     expect(find.text('Eligibility'), findsOneWidget);
     expect(find.text('Nearby requests'), findsOneWidget);
     expect(find.text('Thank-you'), findsOneWidget);
-    expect(
-      find.textContaining('Free and voluntary.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Free and voluntary.'), findsOneWidget);
     expect(find.text('Medical safety information'), findsOneWidget);
-    expect(
-      tester.widget<EcgProgress>(find.byType(EcgProgress)).fraction,
-      1,
-    );
+    expect(tester.widget<EcgProgress>(find.byType(EcgProgress)).fraction, 1);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Get started'));
@@ -112,8 +106,13 @@ void main() {
     await tester.tap(find.text('Next'));
     await pumpBounded(tester);
     expect(find.text('Get alerted'), findsOneWidget);
-    expect(find.text('Free and voluntary. '
-        'Staff verify every request.'), findsOneWidget);
+    expect(
+      find.text(
+        'Free and voluntary. '
+        'Staff verify every request.',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -143,9 +142,7 @@ void main() {
       Directionality.of(tester.element(find.text('1 / 3'))),
       TextDirection.ltr,
     );
-    final title = tester.widget<Text>(
-      find.text('ایک قطرہ۔\nدو زندگیاں۔'),
-    );
+    final title = tester.widget<Text>(find.text('ایک قطرہ۔\nدو زندگیاں۔'));
     expect(title.style?.letterSpacing, 0);
     expect(
       tester.widget<EcgProgress>(find.byType(EcgProgress)).fraction,

@@ -221,9 +221,7 @@ class LLButton extends StatelessWidget {
         duration: LLMotion.instant,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(
-              borderRadius ?? LLRadii.button,
-            ),
+            borderRadius: BorderRadius.circular(borderRadius ?? LLRadii.button),
             border: focused ? Border.all(color: color, width: 3) : null,
           ),
           child: Padding(
