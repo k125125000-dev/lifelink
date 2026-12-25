@@ -101,6 +101,11 @@ class LLButton extends StatelessWidget {
             child: CircularProgressIndicator(
               value: reduceMotion ? 0.62 : null,
               strokeWidth: 2,
+              color: variant == LLButtonVariant.outline ||
+                      variant == LLButtonVariant.secondary ||
+                      variant == LLButtonVariant.text
+                  ? color
+                  : Theme.of(context).colorScheme.onPrimary,
             ),
           ),
           const SizedBox(width: 8),
@@ -1809,6 +1814,7 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
     final radius = BorderRadius.circular(LLRadii.button);
     final light = Color.lerp(widget.color, LLColors.pureWhite, .24)!;
     final shade = Color.lerp(widget.color, LLColors.deepShadow, .24)!;
+    final ink = Theme.of(context).colorScheme.onPrimary;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -1844,19 +1850,33 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
                 onHighlightChanged: _setPressed,
                 splashColor: LLColors.pureWhite.withValues(alpha: .18),
                 highlightColor: LLColors.pureWhite.withValues(alpha: .08),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: widget.minimumHeight),
-                  child: Padding(
-                    padding:
-                        widget.padding ??
-                        const EdgeInsets.symmetric(
-                          horizontal: LLSpacing.screen,
-                          vertical: LLSpacing.cardGap,
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(
+                    color: ink,
+                    fontFamily: LLTypography.latin,
+                    fontFamilyFallback: const [LLTypography.urdu],
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .1,
+                  ),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: ink, size: 18),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: widget.minimumHeight,
+                      ),
+                      child: Padding(
+                        padding:
+                            widget.padding ??
+                            const EdgeInsets.symmetric(
+                              horizontal: LLSpacing.screen,
+                              vertical: LLSpacing.cardGap,
+                            ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: widget.child,
                         ),
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: widget.child,
+                      ),
                     ),
                   ),
                 ),
