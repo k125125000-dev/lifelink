@@ -2370,7 +2370,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LLMedallion(
+                          LLIconMedallion(
                             icon: icon,
                             urgent: unread && item['type'] == 'urgent',
                           ),

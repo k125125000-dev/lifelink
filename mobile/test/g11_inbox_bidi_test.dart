@@ -28,14 +28,14 @@ void main() {
   ) async {
     disableMotionForTest();
     await pumpInbox(tester);
-    expect(find.byType(LLMedallion), findsWidgets);
+    expect(find.byType(LLIconMedallion), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('G-11 keeps card metrics from the design', (tester) async {
     disableMotionForTest();
     await pumpInbox(tester);
-    final card = tester.getSize(find.byType(LLMedallion).first);
+    final card = tester.getSize(find.byType(LLIconMedallion).first);
     expect(card.width, 40);
     expect(card.height, 40);
     final title = tester.widget<Text>(find.text('Sample donor alert'));
@@ -49,7 +49,7 @@ void main() {
     disableMotionForTest();
     await pumpInbox(tester, language: 'ur');
     expect(
-      Directionality.of(tester.element(find.byType(LLMedallion).first)),
+      Directionality.of(tester.element(find.byType(LLIconMedallion).first)),
       TextDirection.rtl,
     );
     final times = find.textContaining('9:00 AM');

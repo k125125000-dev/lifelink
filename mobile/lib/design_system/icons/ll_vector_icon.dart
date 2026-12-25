@@ -87,10 +87,10 @@ class _VectorPainter extends CustomPainter {
       old.strokeWidth != strokeWidth;
 }
 
-/// Circle medallion used by the inbox rows: crimson for urgent items, the
-/// deep ink token otherwise, with the design's own glyph in pure white.
-class LLMedallion extends StatelessWidget {
-  const LLMedallion({
+/// 40 px circle used by the inbox rows: the crimson token for urgent items,
+/// the deep ink token otherwise, with the design's own glyph in pure white.
+class LLIconMedallion extends StatelessWidget {
+  const LLIconMedallion({
     required this.icon,
     required this.urgent,
     this.size = 40,

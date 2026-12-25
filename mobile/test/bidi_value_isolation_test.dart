@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelink/core/text/bidi.dart';
+import 'package:lifelink_mobile/core/text/bidi.dart';
 
 void main() {
   group('isolateValueRuns', () {
