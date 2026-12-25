@@ -474,7 +474,7 @@ class _RequesterDropButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelScale = MediaQuery.textScalerOf(
       context,
-    ).scale(1).clamp(.8, 1.3);
+    ).scale(1).clamp(.8, 1.15);
     return Semantics(
       button: true,
       enabled: enabled,
@@ -499,8 +499,10 @@ class _RequesterDropButton extends StatelessWidget {
                         LLSpacing.unit,
                         LLSpacing.cardGap,
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
                             Icons.favorite_rounded,
@@ -520,6 +522,7 @@ class _RequesterDropButton extends StatelessWidget {
                             ),
                           ),
                         ],
+                        ),
                       ),
                     ),
                   ),

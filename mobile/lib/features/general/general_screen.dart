@@ -780,12 +780,16 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                     Icons.shield_outlined,
                                     size: 18,
                                   ),
-                                  label: Text(
-                                    _copy(
-                                      'Medical safety information',
-                                      'طبی حفاظت کی معلومات',
-                                    ),
-                                  ),
+                                  label: Flexible(
+                                        child: Text(
+                                          _copy(
+                                            'Medical safety information',
+                                            'طبی حفاظت کی معلومات',
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
                                   style: TextButton.styleFrom(
                                     foregroundColor: color,
                                   ),
@@ -935,42 +939,41 @@ class _GeneralScreenState extends State<GeneralScreen> {
   /// Slide 3 journey rail from the design: Get alerted, Give, Get thanked.
   Widget _onboardingSteps(Color color) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    Widget step(String icon, String label, bool filled) => SizedBox(
-      width: 84,
-      child: Column(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: filled ? LLColors.lifeRed : Colors.transparent,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: filled ? LLColors.lifeRed : color.withValues(alpha: .53),
-                width: 1.5,
-              ),
-            ),
-            child: Center(
-              child: LLVectorIcon(
-                icon,
-                color: filled ? LLColors.pureWhite : color,
-                size: 18,
-              ),
+    Widget step(String icon, String label, bool filled) => Column(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: filled ? LLColors.lifeRed : Colors.transparent,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: filled ? LLColors.lifeRed : color.withValues(alpha: .53),
+              width: 1.5,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: color.withValues(alpha: .95),
-              fontSize: 13,
-              height: 16 / 13,
-              fontWeight: FontWeight.w700,
+          child: Center(
+            child: LLVectorIcon(
+              icon,
+              color: filled ? LLColors.pureWhite : color,
+              size: 18,
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: color.withValues(alpha: .95),
+            fontSize: 13,
+            height: 16 / 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
     Widget arrow() => Padding(
       padding: const EdgeInsets.only(bottom: 22),
@@ -984,23 +987,26 @@ class _GeneralScreenState extends State<GeneralScreen> {
       ),
     );
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        step('bell', _copy('Get alerted', 'الرٹ حاصل کریں'), false),
+        Expanded(
+          child: step('bell', _copy('Get alerted', 'الرٹ حاصل کریں'), false),
+        ),
         arrow(),
-        step('drop', _copy('Give', 'عطیہ کریں'), true),
+        Expanded(child: step('drop', _copy('Give', 'عطیہ کریں'), true)),
         arrow(),
-        step('heart', _copy('Get thanked', 'شکریہ حاصل کریں'), false),
+        Expanded(
+          child: step('heart', _copy('Get thanked', 'شکریہ حاصل کریں'), false),
+        ),
       ],
     );
   }
 
   /// Slide 3 glass chips from the design: Eligibility, Nearby, Thank-you.
   Widget _onboardingChips() {
-    Widget chip(String icon, String label) => Container(
-      height: 30,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
+    Widget chip(String icon, String label, double maxWidth) => Container(
+      constraints: BoxConstraints(minHeight: 30, maxWidth: maxWidth),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: LLColors.pureWhite.withValues(alpha: .12),
         border: Border.all(color: LLColors.pureWhite.withValues(alpha: .33)),
@@ -1016,25 +1022,36 @@ class _GeneralScreenState extends State<GeneralScreen> {
             strokeWidth: 2.2,
           ),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              color: LLColors.pureWhite,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: LLColors.pureWhite,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
       ),
     );
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 6,
-      children: [
-        chip('shd', _copy('Eligibility', 'اہلیت')),
-        chip('pin', _copy('Nearby requests', 'قریبی درخواستیں')),
-        chip('heart', _copy('Thank-you', 'شکریہ')),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) => Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          chip('shd', _copy('Eligibility', 'اہلیت'), constraints.maxWidth),
+          chip(
+            'pin',
+            _copy('Nearby requests', 'قریبی درخواستیں'),
+            constraints.maxWidth,
+          ),
+          chip('heart', _copy('Thank-you', 'شکریہ'), constraints.maxWidth),
+        ],
+      ),
     );
   }
 
