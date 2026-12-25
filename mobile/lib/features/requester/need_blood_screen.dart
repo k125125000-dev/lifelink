@@ -100,6 +100,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
         bottom: false,
         child: Column(
           children: [
+            _requestHeader(l10n),
             Expanded(
               child: FadeTransition(
                 opacity: motionOff
@@ -113,7 +114,6 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                     LLSpacing.screen,
                   ),
                   children: [
-                    _requestHeader(l10n),
                     if (_state == 'offline')
                       Padding(
                         padding: const EdgeInsets.only(top: LLSpacing.cardGap),
@@ -272,7 +272,8 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
   );
 
   Widget _requestHeader(AppLocalizations l10n) {
-    final waveColor = Theme.of(context).colorScheme.surface;
+    final waveColor = Theme.of(context).scaffoldBackgroundColor;
+    final ur = Localizations.localeOf(context).languageCode == 'ur';
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -318,12 +319,18 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                     Expanded(
                       child: Text(
                         l10n.text('needBloodTitle'),
+                        textScaler: TextScaler.linear(
+                          MediaQuery.textScalerOf(context)
+                              .scale(1)
+                              .clamp(1, 1.3),
+                        ),
                         style: Theme.of(context).textTheme.headlineLarge
                             ?.copyWith(
                               color: LLColors.pureWhite,
-                              fontSize: 32,
+                              fontSize: ur ? 24 : 28,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -.64,
+                              height: ur ? 2 : 1.15,
+                              letterSpacing: ur ? 0 : -.6,
                             ),
                       ),
                     ),
@@ -353,6 +360,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                         ),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: LLColors.pureWhite.withValues(alpha: .9),
+                          height: ur ? 1.9 : 1.4,
                         ),
                       ),
                     ),
@@ -406,8 +414,8 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
       borderRadius: BorderRadius.circular(LLRadii.pill),
       onTap: _showUrgencyDialog,
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: LLColors.pureWhite.withValues(alpha: .12),
