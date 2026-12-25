@@ -78,7 +78,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
   bool _notificationsEnabled = false;
   bool _areaLocationEnabled = false;
   bool _liveLocationEnabled = false;
-  String _inboxFilter = 'urgent';
+  String _inboxFilter = 'all';
   final TextEditingController _profileNameController = TextEditingController();
   final TextEditingController _profileBirthYearController =
       TextEditingController();
@@ -735,7 +735,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                       index,
                                       height: largeText ? 190 : 318,
                                     ),
-                                    const SizedBox(height: 18),
+                                    const SizedBox(height: 30),
                                     Text(
                                       _isUrdu
                                           ? titles[index].$2
@@ -2186,7 +2186,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                       _markAllReadButton(unread),
                     ],
                   ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 20),
                 if (wide)
                   Wrap(
                     spacing: 8,
@@ -2350,12 +2350,22 @@ class _GeneralScreenState extends State<GeneralScreen> {
                               height: 40,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: LLColors.lifeRed.withValues(alpha: .1),
+                                gradient: unread
+                                    ? const LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          LLColors.lifeRed,
+                                          LLColors.deepCrimson,
+                                        ],
+                                      )
+                                    : null,
+                                color: unread ? null : LLColors.deepShadow,
                               ),
                               child: Icon(
                                 icon,
                                 size: 20,
-                                color: LLColors.lifeRed,
+                                color: LLColors.pureWhite,
                               ),
                             ),
                             const SizedBox(width: 12),
