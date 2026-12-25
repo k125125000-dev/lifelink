@@ -65,3 +65,8 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
   grants, admin-only audit read policy.
 - Fixed `donor_acceptance_flow_test` to scroll the card above the docked nav before tapping
   (content legitimately grew when the empty-state art did).
+- Verified: analyze clean (0 issues), full widget suite green, both release APK builds green,
+  pgTAP 20/20 (+14 new hardening assertions) at `3fe76e5`.
+- Known nits for the next batch: the countdown ring's outer glow reaches the card edge in
+  D-07, the inbox "Earlier" section is an empty band, and scroll views have no nav-height
+  bottom inset so the last row sits under the floating bar.

@@ -46,3 +46,8 @@ The app-wide polish pass lives in `mobile/lib/design_system/quality/` and is wir
   measured on a physical device yet.
 - The grain picture cache is keyed by size, so a screen that changes size constantly
   (rotation, foldables) builds a new picture per size. The cache is small and deliberate.
+
+## Preview
+
+`docs/visual/quality_pass.jpg` shows the splash, inbox, profile and donor-ask screens as
+rendered by the golden suite.
