@@ -187,3 +187,25 @@ red once it can submit; blood tiles are taller drops than the design's.
 - Header-in-Column (fixed hero) overflowed at 200% because dock + nav + hero exceed
   the body height; heroes that exceed the viewport must stay in the scroll flow.
 - Next bespoke screen: R-03 (5th and last of this pass), on the user's NEXT.
+
+## 2026-12-23: R-03 hospital picker bespoke-polished and scored (8.9)
+
+R-03 (`HospitalMapScreen`; router chain R-02 -> R-03 -> R-04) restyled from the master
+prototype's embedded draft b6a, screen 3 ("Choose the hospital"): in-flow header with
+back button and 24px w800 title, card-style filled search, 330px crimson radial map
+hero (r32) with a white-road painter and plus marks, a rotated teardrop pin with a
+dark plus (tap toggles the two sample hospitals), a glass sample pill, a white
+distance label, 44px deep-crimson hospital icon boxes with bold names, and a 56px
+manual-entry outlined button. Logic untouched: draft hydration, search filter, and
+the draft save on confirm.
+
+Score 8.9 (Layout 8.5, Icons 8.5, all other categories 9). Gaps: the map hero is
+330px against the design's 390px (viewport fit); the demo banner and glass sample
+pill are retained as honest demo affordances; the design's single result card is our
+two-row sample list; the pin's plus renders as a times under the Ahem test font
+(cosmetic, real on device); roads are straight chords rather than the design's
+street web. Compare: `docs/visual/R-03_compare.jpg`. This closes the five-screen
+bespoke pass (G-11, G-03, R-01, R-02, R-03).
+
+Next bespoke screen: R-04 upload requisition (draft b6a, screen 4), on the user's
+NEXT. Backend wiring still waits for the user's GO.

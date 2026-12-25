@@ -32,6 +32,7 @@ category after side-by-side and 50% overlay review. `layer-only` means it only i
 | G-03 Onboarding | draft-lite | bespoke-polished | 8.9 (Icons 8.5; see below) |
 | R-01 Requester home | draft-lite | bespoke-polished | 8.9 (Layout/Icons 8.5) |
 | R-02 Need blood form | final-chain | bespoke-polished | 8.9 (Layout/Icons 8.5) |
+| R-03 Hospital picker | draft-lite | bespoke-polished | 8.9 (Layout/Icons 8.5) |
 | all other screens | mixed | layer-only | not scored yet |
 
 G-11 now matches the prototype's computed CSS: hero depth 110 px (growing 36 px per text-scale step), 87 px cards
