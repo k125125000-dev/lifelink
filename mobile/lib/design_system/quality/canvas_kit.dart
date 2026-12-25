@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../design_tokens.dart';
+
 /// Shape, brush and texture helpers for LifeLink's hand-painted surfaces.
 ///
 /// Everything here is deterministic: the same size and colour always produce
