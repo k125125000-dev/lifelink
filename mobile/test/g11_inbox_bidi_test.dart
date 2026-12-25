@@ -8,7 +8,7 @@ import 'package:lifelink_mobile/design_system/icons/ll_vector_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../test_pump.dart';
+import 'test_pump.dart';
 
 void main() {
   Future<void> pumpInbox(WidgetTester tester, {String language = 'en'}) async {

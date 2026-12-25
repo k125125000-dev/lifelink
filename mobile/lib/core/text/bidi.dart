@@ -33,4 +33,4 @@ String isolateValueRuns(String value) {
 
 /// A run of printable ASCII, plus any single spaces that join two such runs,
 /// so `9:00 AM` and `A+ · 2 units` stay one isolate each.
-final RegExp _ltrRun = RegExp(r'[!-~]+(?: [!-~]+)*');
+final RegExp _ltrRun = RegExp('[!-~]+(?: [!-~]+)*');

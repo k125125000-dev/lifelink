@@ -11,11 +11,13 @@ import '../design_tokens.dart';
 const Map<String, String> llIconPaths = {
   'drop': 'M12 3C12 3 6 10 6 14a6 6 0 0012 0c0-4-6-11-6-11z',
   'shd': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+  // ignore: missing_whitespace_between_adjacent_strings
   'route': 'M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4z'
       'M8 17h6a3 3 0 000-6h-4a3 3 0 010-6h6',
   'heart': 'M12 20S4 14 4 9a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 5-8 11-8 11z',
   'cal': 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
   'clock': 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z',
+  // ignore: missing_whitespace_between_adjacent_strings
   'pin': 'M12 21s-7-6-7-11a7 7 0 1014 0c0 5-7 11-7 11z'
       'M12 12a2 2 0 100-4 2 2 0 000 4z',
   'chk': 'M5 12.5l4.5 4.5L19 7.5',
@@ -32,9 +34,9 @@ const Map<String, String> llIconPaths = {
 class LLVectorIcon extends StatelessWidget {
   const LLVectorIcon(
     this.icon, {
+    required this.color,
     super.key,
     this.size = 24,
-    required this.color,
     this.strokeWidth = 2,
     this.semanticLabel,
   });
@@ -141,69 +143,67 @@ class LLIconMedallion extends StatelessWidget {
   }
 }
 
-/// Minimal SVG path parser for the command set the primary source uses:
-/// `M m L l H h V v C c S s Q q T t A a Z z`, absolute and relative.
+/// Minimal SVG path scanner for the command set the primary source uses:
+/// `M m L l H h V v C c S s Q q T t A a Z z`, absolute and relative, with
+/// implicit repeats and the compact `a6 6 0 0012 0` arc-flag form.
 Path parseSvgPath(String data) {
+  final scanner = _PathScanner(data);
   final path = Path();
-  final tokens = _tokenize(data);
-  var i = 0;
   var command = '';
-  var lastCommand = '';
   var current = Offset.zero;
   var start = Offset.zero;
   var lastControl = Offset.zero;
+  var lastCommand = '';
 
-  Offset absolute(double x, double y) =>
-      command == command.toLowerCase() ? current + Offset(x, y) : Offset(x, y);
+  while (true) {
+    scanner.skipSeparators();
+    if (!scanner.hasMore) break;
+    if (scanner.isLetter) {
+      command = scanner.letter();
+      if (command == 'z' || command == 'Z') {
+        path.close();
+        current = start;
+        lastCommand = command;
+        continue;
+      }
+    } else if (command.isEmpty) {
+      break;
+    } else if (command == 'M') {
+      command = 'L';
+    } else if (command == 'm') {
+      command = 'l';
+    }
 
-  while (i < tokens.length) {
-    if (tokens[i] is String) {
-      command = tokens[i] as String;
-      i++;
-    }
-    if (command == 'z' || command == 'Z') {
-      path.close();
-      current = start;
-      lastCommand = command;
-      continue;
-    }
+    final relative = command == command.toLowerCase();
+    Offset point(double x, double y) =>
+        relative ? current + Offset(x, y) : Offset(x, y);
+
     switch (command.toUpperCase()) {
       case 'M':
-        current = absolute(_number(tokens, i), _number(tokens, i + 1));
-        i += 2;
+        current = point(scanner.number(), scanner.number());
         start = current;
         path.moveTo(current.dx, current.dy);
       case 'L':
-        current = absolute(_number(tokens, i), _number(tokens, i + 1));
-        i += 2;
+        current = point(scanner.number(), scanner.number());
         path.lineTo(current.dx, current.dy);
       case 'H':
-        final x = _number(tokens, i);
-        i += 1;
-        final horizontal = command == 'h' ? current.dx + x : x;
-        current = Offset(horizontal, current.dy);
+        final x = scanner.number();
+        current = Offset(relative ? current.dx + x : x, current.dy);
         path.lineTo(current.dx, current.dy);
       case 'V':
-        final y = _number(tokens, i);
-        i += 1;
-        final vertical = command == 'v' ? current.dy + y : y;
-        current = Offset(current.dx, vertical);
+        final y = scanner.number();
+        current = Offset(current.dx, relative ? current.dy + y : y);
         path.lineTo(current.dx, current.dy);
       case 'C':
-        final c1 = absolute(_number(tokens, i), _number(tokens, i + 1));
-        final c2 = absolute(_number(tokens, i + 2), _number(tokens, i + 3));
-        current = absolute(_number(tokens, i + 4), _number(tokens, i + 5));
-        i += 6;
+        final c1 = point(scanner.number(), scanner.number());
+        final c2 = point(scanner.number(), scanner.number());
+        current = point(scanner.number(), scanner.number());
         path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, current.dx, current.dy);
         lastControl = c2;
       case 'S':
-        final reflected =
-            lastCommand.toUpperCase() == 'C' || lastCommand.toUpperCase() == 'S'
-                ? current * 2 - lastControl
-                : current;
-        final c2 = absolute(_number(tokens, i), _number(tokens, i + 1));
-        current = absolute(_number(tokens, i + 2), _number(tokens, i + 3));
-        i += 4;
+        final reflected = _mirror(lastCommand, current, lastControl);
+        final c2 = point(scanner.number(), scanner.number());
+        current = point(scanner.number(), scanner.number());
         path.cubicTo(
           reflected.dx,
           reflected.dy,
@@ -214,18 +214,13 @@ Path parseSvgPath(String data) {
         );
         lastControl = c2;
       case 'Q':
-        final c = absolute(_number(tokens, i), _number(tokens, i + 1));
-        current = absolute(_number(tokens, i + 2), _number(tokens, i + 3));
-        i += 4;
+        final c = point(scanner.number(), scanner.number());
+        current = point(scanner.number(), scanner.number());
         path.quadraticBezierTo(c.dx, c.dy, current.dx, current.dy);
         lastControl = c;
       case 'T':
-        final reflected =
-            lastCommand.toUpperCase() == 'Q' || lastCommand.toUpperCase() == 'T'
-                ? current * 2 - lastControl
-                : current;
-        current = absolute(_number(tokens, i), _number(tokens, i + 1));
-        i += 2;
+        final reflected = _mirror(lastCommand, current, lastControl);
+        current = point(scanner.number(), scanner.number());
         path.quadraticBezierTo(
           reflected.dx,
           reflected.dy,
@@ -234,12 +229,12 @@ Path parseSvgPath(String data) {
         );
         lastControl = reflected;
       case 'A':
-        final rx = _number(tokens, i);
-        final ry = _number(tokens, i + 1);
-        final largeArc = _number(tokens, i + 3) != 0;
-        final clockwise = _number(tokens, i + 4) != 0;
-        final target = absolute(_number(tokens, i + 5), _number(tokens, i + 6));
-        i += 7;
+        final rx = scanner.number();
+        final ry = scanner.number();
+        scanner.number(); // x-axis rotation: every shipped arc is circular
+        final largeArc = scanner.flag();
+        final clockwise = scanner.flag();
+        final target = point(scanner.number(), scanner.number());
         if (rx == 0 || ry == 0) {
           path.lineTo(target.dx, target.dy);
         } else {
@@ -252,51 +247,71 @@ Path parseSvgPath(String data) {
         }
         current = target;
       default:
-        while (i < tokens.length && tokens[i] is double) {
-          i++;
-        }
+        // Unknown command: step one character so the scanner always advances.
+        scanner.index++;
     }
     lastCommand = command;
   }
   return path;
 }
 
-double _number(List<Object?> tokens, int index) =>
-    index < tokens.length ? tokens[index] as double : 0;
-
-final RegExp _letter = RegExp('[A-Za-z]');
-final RegExp _separator = RegExp(r'[\s,]');
-
-/// Numbers stay doubles and commands stay strings, in one flat token stream.
-List<Object> _tokenize(String data) {
-  final out = <Object>[];
-  final buffer = StringBuffer();
-
-  void flush() {
-    if (buffer.isEmpty) return;
-    out.add(double.parse(buffer.toString()));
-    buffer.clear();
+Offset _mirror(String lastCommand, Offset current, Offset control) {
+  final upper = lastCommand.toUpperCase();
+  if (upper == 'C' || upper == 'S' || upper == 'Q' || upper == 'T') {
+    return current * 2 - control;
   }
-
-  for (var i = 0; i < data.length; i++) {
-    final char = data[i];
-    if (_letter.hasMatch(char)) {
-      flush();
-      out.add(char);
-    } else if (char == '-' || char == '+') {
-      flush();
-      buffer.write(char);
-    } else if (char == '.' || _isDigit(char)) {
-      buffer.write(char);
-    } else if (_separator.hasMatch(char)) {
-      flush();
-    }
-  }
-  flush();
-  return out;
+  return current;
 }
 
-bool _isDigit(String char) {
-  final code = char.codeUnitAt(0);
-  return code >= 0x30 && code <= 0x39;
+/// Character scanner: SVG lets arc flags sit directly against the next number
+/// (`a6 6 0 0012 0`), so flags are read one character at a time.
+class _PathScanner {
+  _PathScanner(this.data);
+
+  final String data;
+  int index = 0;
+
+  bool get hasMore => index < data.length;
+
+  bool get isLetter {
+    final code = data.codeUnitAt(index);
+    return (code >= 0x41 && code <= 0x5A) || (code >= 0x61 && code <= 0x7A);
+  }
+
+  String letter() => data[index++];
+
+  void skipSeparators() {
+    while (hasMore && _isSeparator(data.codeUnitAt(index))) {
+      index++;
+    }
+  }
+
+  bool flag() {
+    skipSeparators();
+    final value = data[index] == '1';
+    index++;
+    return value;
+  }
+
+  double number() {
+    skipSeparators();
+    final start = index;
+    if (hasMore && (data[index] == '-' || data[index] == '+')) index++;
+    while (hasMore && _isDigit(data.codeUnitAt(index))) {
+      index++;
+    }
+    if (hasMore && data[index] == '.') {
+      index++;
+      while (hasMore && _isDigit(data.codeUnitAt(index))) {
+        index++;
+      }
+    }
+    if (start == index) return 0;
+    return double.tryParse(data.substring(start, index)) ?? 0;
+  }
+
+  static bool _isDigit(int code) => code >= 0x30 && code <= 0x39;
+
+  static bool _isSeparator(int code) =>
+      code == 0x20 || code == 0x2C || code == 0x0A || code == 0x09;
 }

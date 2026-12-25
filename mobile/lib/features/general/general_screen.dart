@@ -2256,7 +2256,9 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 else ...[
                   if (fresh.isNotEmpty) ...[
                     _inboxGroupLabel(
-                      urgentOnly ? _copy('Urgent', 'فوری') : _copy('Today', 'آج'),
+                      urgentOnly
+                          ? _copy('Urgent', 'فوری')
+                          : _copy('Today', 'آج'),
                     ),
                     for (final item in fresh) _inboxTile(item),
                   ],
