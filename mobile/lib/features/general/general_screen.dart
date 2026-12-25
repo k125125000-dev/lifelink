@@ -726,7 +726,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                   ),
                                   style: TextStyle(
                                     color: color,
-                                    fontSize: _isUrdu ? 28 : 36,
+                                    fontSize: _isUrdu ? 32 : 36,
                                     fontWeight: FontWeight.w800,
                                     height: _isUrdu ? 2 : 38 / 36,
                                     letterSpacing: _isUrdu ? 0 : -1.26,

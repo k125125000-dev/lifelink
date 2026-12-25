@@ -228,8 +228,8 @@ class _PawnScenePainter extends CustomPainter {
     _pawn(canvas, size, w * .70, urgent: true);
     // Blurred reflections of the pawns under the glass disc.
     for (final (x, color) in [
-      (w * .27, LLColors.pureWhite.withValues(alpha: .16)),
-      (w * .70, LLColors.lifeRed.withValues(alpha: .28)),
+      (w * .27, LLColors.pureWhite.withValues(alpha: .22)),
+      (w * .70, LLColors.lifeRed.withValues(alpha: .34)),
     ]) {
       canvas.drawOval(
         Rect.fromCenter(
@@ -318,6 +318,19 @@ class _PawnScenePainter extends CustomPainter {
               : const [Color(0xFFFFFFFF), Color(0xFFF4EBF2), Color(0xFFD8B9C9)],
         ).createShader(bodyRect),
     );
+    canvas.save();
+    canvas.clipPath(body);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx - bw * .22, bodyTop + bodyH * .34),
+        width: bw * .34,
+        height: bodyH * .52,
+      ),
+      Paint()
+        ..color = LLColors.pureWhite.withValues(alpha: urgent ? .28 : .55)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+    );
+    canvas.restore();
     final headCenter = Offset(cx, h * .34);
     final headR = w * .061;
     canvas.drawCircle(
