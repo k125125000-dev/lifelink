@@ -244,6 +244,11 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                           ),
                           if (isUrdu) const SizedBox(height: 12),
                           TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: LLColors.pureWhite.withValues(
+                                alpha: .88,
+                              ),
+                            ),
                             onPressed: () =>
                                 context.go(LLRoutePaths.mobileScreen('G-04')),
                             child: Text(
