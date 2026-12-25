@@ -2118,12 +2118,14 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'urgent': _copy('Urgent', 'فوری'),
       'updates': _copy('Updates', 'اپ ڈیٹس'),
     };
-    final top = math.max(18, MediaQuery.paddingOf(context).top + 8);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    const double minTopPad = 18;
+    final top = math.max(minTopPad, MediaQuery.paddingOf(context).top + 8);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     final wide = textScale > 1.3;
     // The wave edge is painted at a fixed depth, so the hero has to grow with
     // the text or large-type users see labels sitting on the curve.
-    final heroBottom = 62.0 * math.min(textScale, 2.0);
+    final cappedScale = textScale > 2 ? 2.0 : textScale;
+    final heroBottom = 62 * cappedScale;
 
     return Scaffold(
       body: ListView(
