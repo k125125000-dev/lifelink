@@ -101,7 +101,8 @@ class LLButton extends StatelessWidget {
             child: CircularProgressIndicator(
               value: reduceMotion ? 0.62 : null,
               strokeWidth: 2,
-              color: variant == LLButtonVariant.outline ||
+              color:
+                  variant == LLButtonVariant.outline ||
                       variant == LLButtonVariant.secondary ||
                       variant == LLButtonVariant.text
                   ? color
