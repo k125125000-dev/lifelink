@@ -159,3 +159,4 @@ select ok(
 
 select * from finish();
 rollback;
+-- run 2
