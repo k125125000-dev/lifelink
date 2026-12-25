@@ -1266,20 +1266,26 @@ class _BloodDropBorder extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = const _BloodDropClipper().getClip(size);
     if (selected) {
-      canvas.save();
-      canvas.clipPath(path);
+      canvas
+        ..save()
+        ..clipPath(path);
       final rect = Offset.zero & size;
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFDF7D7F), LLColors.lifeRed, LLColors.deepCrimson],
-            stops: [.22, .45, 1],
-          ).createShader(rect),
-      );
-      canvas.restore();
+      canvas
+        ..drawRect(
+          rect,
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFDF7D7F),
+                LLColors.lifeRed,
+                LLColors.deepCrimson,
+              ],
+              stops: [.22, .45, 1],
+            ).createShader(rect),
+        )
+        ..restore();
     }
     canvas.drawPath(
       path,
@@ -1359,23 +1365,28 @@ class _MedalPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = const _BloodDropClipper().getClip(size);
     final rect = Offset.zero & size;
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFDF7D7F), LLColors.lifeRed, LLColors.deepCrimson],
-          stops: [.3, .55, 1],
-        ).createShader(rect),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = LLColors.pureWhite.withValues(alpha: .9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFDF7D7F),
+              LLColors.lifeRed,
+              LLColors.deepCrimson,
+            ],
+            stops: [.3, .55, 1],
+          ).createShader(rect),
+      )
+      ..drawPath(
+        path,
+        Paint()
+          ..color = LLColors.pureWhite.withValues(alpha: .9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
     final w = size.width;
     final h = size.height;
     final ecg = Path()
