@@ -2176,7 +2176,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         liveRegion: true,
                         child: Text(
                           countLabel,
-                                style: Theme.of(context).textTheme.titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(color: LLColors.pureWhite),
                         ),
                       ),
@@ -2192,7 +2192,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                           liveRegion: true,
                           child: Text(
                             countLabel,
-                                style: Theme.of(context).textTheme.titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(color: LLColors.pureWhite),
                           ),
                         ),
