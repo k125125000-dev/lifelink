@@ -82,13 +82,13 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
               ),
             ),
             const Positioned.fill(child: LLGrainOverlay()),
-            Positioned(
+            const Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               height: 156,
               child: DecoratedBox(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   boxShadow: [
                     BoxShadow(
                       color: LLColors.redGlowShadow,
@@ -98,7 +98,7 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                     ),
                   ],
                 ),
-                child: const CustomPaint(painter: _SplashWavePainter()),
+                child: CustomPaint(painter: _SplashWavePainter()),
               ),
             ),
             SafeArea(
@@ -151,7 +151,7 @@ class _LifeLinkSplashScreenState extends State<LifeLinkSplashScreen>
                                       alpha: .6,
                                     ),
                                     blurRadius: 28,
-                                    offset: Offset(0, 18),
+                                    offset: const Offset(0, 18),
                                   ),
                                 ],
                               ),

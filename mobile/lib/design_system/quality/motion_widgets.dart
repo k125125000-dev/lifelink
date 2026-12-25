@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -120,7 +118,7 @@ class _LLAppearState extends State<LLAppear>
     if (LLMotionPreferences.shouldDisableAnimations(context)) {
       _controller.value = 1;
     } else {
-      unawaited(_controller.forward());
+      _controller.forward();
     }
   }
 
@@ -195,11 +193,12 @@ class _LLShimmerState extends State<LLShimmer>
     final reduce = LLMotionPreferences.shouldDisableAnimations(context);
     if (reduce) {
       _running = false;
-      _controller.stop();
-      _controller.value = 0;
+      _controller
+        ..stop()
+        ..value = 0;
     } else if (!_running) {
       _running = true;
-      unawaited(_controller.repeat());
+      _controller.repeat();
     }
   }
 
@@ -283,7 +282,7 @@ class _LLPulseState extends State<LLPulse> with SingleTickerProviderStateMixin {
     if (LLMotionPreferences.shouldDisableAnimations(context)) {
       _controller.value = 0;
     } else {
-      unawaited(_controller.repeat(reverse: true));
+      _controller.repeat(reverse: true);
     }
   }
 

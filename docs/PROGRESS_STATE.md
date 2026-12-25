@@ -50,3 +50,18 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - D-07 now has docked Accept (goes to D-08) and Decline (asks for confirmation, records `declined`).
 - Scores and limits: `docs/SCREEN_MATRIX.md`. Data is still the on-device demo store; no backend wiring.
 - Next: five MISSING/PARTIAL screens (not started), then wait for the owner's NEXT.
+
+## 2026-12-25: world-class pass, batch 1 (design layer + backend hardening)
+
+- New app-wide quality layer: `docs/DESIGN_QUALITY.md` (depth, rim light, grain, atmosphere,
+  press/haptics, entrances, shimmer, page transitions).
+- Shared widgets upgraded once, so all 80 screens inherit: gradient `LLButton`, layered
+  `LLCard`/`LLGlassCard`, shimmer `LLSkeleton`, illustrated `LLEmptyState`, glass dialog,
+  sheet, toast, frosted bottom nav, richer hero art and map route casing.
+- Splash: grain, top glow, lit wave crest, self-drawing heartbeat, frosted status pill.
+- Migration `0005_hardening.sql` + `tests/database/hardening.test.sql` (14 assertions, green):
+  audit trail with append-only grants, fixed-window rate limits, reservation capacity guard,
+  `updated_at` triggers, integrity constraints, 14 hot-path indexes, least-privilege function
+  grants, admin-only audit read policy.
+- Fixed `donor_acceptance_flow_test` to scroll the card above the docked nav before tapping
+  (content legitimately grew when the empty-state art did).

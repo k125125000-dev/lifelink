@@ -453,13 +453,13 @@ class _DropHeroPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas
       ..save()
-      ..scale(size.width / 100, size.height / 112);
-    canvas.drawOval(
-      const Rect.fromLTWH(18, 103, 64, 11),
-      Paint()
-        ..color = LLColors.deepShadow.withValues(alpha: .38)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-    );
+      ..scale(size.width / 100, size.height / 112)
+      ..drawOval(
+        const Rect.fromLTWH(18, 103, 64, 11),
+        Paint()
+          ..color = LLColors.deepShadow.withValues(alpha: .38)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+      );
     final drop = Path()
       ..moveTo(50, 5)
       ..cubicTo(50, 5, 17, 45, 17, 67)
@@ -543,8 +543,7 @@ class _DropHeroPainter extends CustomPainter {
         Rect.fromCenter(center: Offset.zero, width: 8, height: 5),
         Paint()..color = LLColors.pureWhite.withValues(alpha: .85),
       )
-      ..restore();
-    canvas
+      ..restore()
       ..save()
       ..clipPath(drop)
       ..drawRect(
@@ -688,10 +687,6 @@ class _RingPainter extends CustomPainter {
       center: size.center(Offset.zero),
       radius: 43 * unit,
     );
-    final base = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8 * unit
-      ..strokeCap = StrokeCap.round;
     canvas.drawArc(
       rect,
       0,

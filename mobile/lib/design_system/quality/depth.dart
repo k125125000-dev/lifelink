@@ -203,16 +203,16 @@ class _AtmospherePainter extends CustomPainter {
       ],
       const [0, .62, 1],
     );
-    canvas.drawRect(bounds, Paint()..shader = vignette);
-
-    canvas.drawPicture(
-      LLTexture.grain(
-        size: size,
-        color: (dark ? LLColors.pureWhite : LLColors.deepShadow).withValues(
-          alpha: (dark ? .05 : .035) * strength,
+    canvas
+      ..drawRect(bounds, Paint()..shader = vignette)
+      ..drawPicture(
+        LLTexture.grain(
+          size: size,
+          color: (dark ? LLColors.pureWhite : LLColors.deepShadow).withValues(
+            alpha: (dark ? .05 : .035) * strength,
+          ),
         ),
-      ),
-    );
+      );
   }
 
   @override

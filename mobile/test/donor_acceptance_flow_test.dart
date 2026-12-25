@@ -46,6 +46,9 @@ void main() {
       await tester.drag(find.byType(ListView).first, const Offset(0, -700));
       await pumpBounded(tester);
       expect(find.text('Requester-submitted sample request'), findsOneWidget);
+      // Park the card above the docked navigation before tapping it.
+      await tester.ensureVisible(find.text('Review sample alert'));
+      await pumpBounded(tester);
       await tester.tap(find.text('Review sample alert'));
       await pumpBounded(tester);
       expect(find.byType(DonorJourneyScreen), findsOneWidget);

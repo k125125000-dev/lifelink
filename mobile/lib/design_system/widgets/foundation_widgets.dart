@@ -204,7 +204,6 @@ class LLCard extends StatelessWidget {
         boxShadow: LLElevation.card,
       ),
       child: LLRimBorder(
-        radius: LLRadii.card,
         strength: .8,
         child: Material(
           color: Colors.transparent,
@@ -242,7 +241,6 @@ class LLGlassCard extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: LLRimBorder(
-          radius: LLRadii.card,
           strength: 1.2,
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -1827,9 +1825,7 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
               colors: [light, widget.color, shade],
               stops: const [0, .55, 1],
             ),
-            boxShadow: enabled
-                ? LLElevation.glow(widget.color, opacity: .34, blur: 22)
-                : null,
+            boxShadow: enabled ? LLElevation.glow(widget.color) : null,
           ),
           child: LLRimBorder(
             radius: LLRadii.button,
@@ -1885,9 +1881,9 @@ class _LLEmptyArt extends StatelessWidget {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        CustomPaint(
-          size: const Size.square(104),
-          painter: const _EmptyHaloPainter(),
+        const CustomPaint(
+          size: Size.square(104),
+          painter: _EmptyHaloPainter(),
         ),
         Icon(icon, size: 40, color: LLColors.lifeRed),
       ],

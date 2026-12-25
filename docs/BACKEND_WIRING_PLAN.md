@@ -22,3 +22,16 @@ Today: the app has a Supabase bootstrap and `LifeLinkApi` with only `getHealth` 
 | later | D-10, R-08 live location; D-16–D-18 campaigns; R-12, R-13 series; M-06–M-12 | no tables/functions found | MISSING |
 
 Rules for every step: RLS test before the screen is switched over; no patient name or requester phone before acceptance; never log tokens, phone numbers or coordinates; Demo mode stays as the fallback.
+
+
+## Applied hardening (migration 0005)
+
+| Concern | Mechanism |
+| --- | --- |
+| Who changed what | `private.record_audit()` triggers on requests, responses, memberships, inventory, donor profiles; `audit_log` is insert-only for clients and readable only by platform admins |
+| Abuse | `private.take_rate_token()` fixed-window buckets; 6 request creations and 5 complaints per user per hour |
+| Oversell | `private.check_reservation_capacity()` refuses any reservation beyond `unexpired holds + new units` |
+| Stale timestamps | `private.touch_updated_at()` on every table with `updated_at` |
+| Data quality | unit range, deadline-after-create, verified pair, event-type format, metadata size, description and device-token length (all `NOT VALID` for live projects) |
+| Speed | 14 indexes including request timeline, response status, available donors by group, low stock, audit lookup |
+| Least privilege | `revoke execute` from `public`/`anon` on every function, then explicit grants; default privileges hardened for future functions |
