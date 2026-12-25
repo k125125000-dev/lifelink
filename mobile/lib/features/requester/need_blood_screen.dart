@@ -354,7 +354,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                             ),
                       ),
                     ),
-                    _urgencyPill(l10n),
+                    Flexible(child: _urgencyPill(l10n)),
                   ],
                 ),
                 const SizedBox(height: 10),
