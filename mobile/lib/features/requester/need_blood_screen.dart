@@ -450,9 +450,7 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
               child: Text(
                 _urgencyText(l10n),
                 textScaler: TextScaler.linear(
-                  MediaQuery.textScalerOf(context)
-                      .scale(1)
-                      .clamp(1, 1.3),
+                  MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.3),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
