@@ -38,8 +38,7 @@ void main() {
     expect(find.text('Recent:'), findsOneWidget);
     final drop = find.byWidgetPredicate(
       (widget) =>
-          widget is Semantics &&
-          widget.properties.label == 'I need blood',
+          widget is Semantics && widget.properties.label == 'I need blood',
     );
     expect(tester.getSize(drop), const Size(200, 200));
     expect(find.text('I need blood'), findsWidgets);
@@ -60,10 +59,7 @@ void main() {
     await pumpBounded(tester);
     await tester.tap(find.text('Medical disclaimer'));
     await pumpBounded(tester);
-    expect(
-      find.textContaining('does not give medical advice'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('does not give medical advice'), findsOneWidget);
     await tester.tap(find.text('Close'));
     await pumpBounded(tester);
     expect(find.textContaining('does not give medical advice'), findsNothing);
@@ -147,9 +143,7 @@ void main() {
     );
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      const LifeLinkApp(initialLocation: '/screen/R-01'),
-    );
+    await tester.pumpWidget(const LifeLinkApp(initialLocation: '/screen/R-01'));
     await pumpBounded(tester);
 
     expect(find.textContaining('نمونہ عطیہ دہندہ'), findsOneWidget);
@@ -168,5 +162,4 @@ void main() {
     expect(find.text('نمونہ ہسپتال 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }

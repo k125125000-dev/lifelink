@@ -227,7 +227,7 @@ abstract class AppLocalizationsGenerated {
   /// No description provided for @requesterHomeIntro.
   ///
   /// In en, this message translates to:
-  /// **'Tell us what you need. We will guide you through each step.'**
+  /// **'Tell us what you need. We will do the rest.'**
   String get requesterHomeIntro;
 
   /// No description provided for @requesterNeedBlood.
@@ -337,6 +337,36 @@ abstract class AppLocalizationsGenerated {
   /// In en, this message translates to:
   /// **'Offline · sample information is available on this device.'**
   String get requesterOffline;
+
+  /// No description provided for @requesterGreetingWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get requesterGreetingWord;
+
+  /// No description provided for @requesterRecentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get requesterRecentLabel;
+
+  /// No description provided for @requesterDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical disclaimer'**
+  String get requesterDisclaimer;
+
+  /// No description provided for @requesterDisclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeLink connects donors and blood banks. It does not give medical advice.'**
+  String get requesterDisclaimerBody;
+
+  /// No description provided for @requesterClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get requesterClose;
 
   /// No description provided for @activityDonations.
   ///

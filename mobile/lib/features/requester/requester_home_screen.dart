@@ -205,11 +205,7 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
         gradient: const RadialGradient(
           center: Alignment(0, -.3),
           radius: .95,
-          colors: [
-            LLColors.lifeRed,
-            LLColors.deepCrimson,
-            LLColors.deepShadow,
-          ],
+          colors: [LLColors.lifeRed, LLColors.deepCrimson, LLColors.deepShadow],
           stops: [0, .65, 1],
         ),
         border: Border.all(color: LLColors.pureWhite.withValues(alpha: .18)),
@@ -224,10 +220,8 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
       child: Center(
         child: AnimatedBuilder(
           animation: _pulse,
-          builder: (context, child) => Transform.scale(
-            scale: 1 + (_pulse.value * 0.04),
-            child: child,
-          ),
+          builder: (context, child) =>
+              Transform.scale(scale: 1 + (_pulse.value * 0.04), child: child),
           child: _RequesterDropButton(
             label: l10n.text('requesterNeedBlood'),
             dimension: dropSize,
@@ -503,25 +497,25 @@ class _RequesterDropButton extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.favorite_rounded,
-                            color: LLColors.pureWhite,
-                            size: 18,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+                          children: [
+                            const Icon(
+                              Icons.favorite_rounded,
                               color: LLColors.pureWhite,
-                              fontSize: 20 * labelScale,
-                              fontWeight: FontWeight.w800,
+                              size: 18,
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 6),
+                            Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: LLColors.pureWhite,
+                                fontSize: 20 * labelScale,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

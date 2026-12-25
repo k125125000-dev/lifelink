@@ -72,8 +72,7 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
   String get requesterHomeTitle => 'درخواست گزار ہوم';
 
   @override
-  String get requesterHomeIntro =>
-      'اپنی ضرورت بتائیں، ہم ہر مرحلے میں رہنمائی کریں گے۔';
+  String get requesterHomeIntro => 'اپنی ضرورت بتائیں، باقی ہم کریں گے۔';
 
   @override
   String get requesterNeedBlood => 'مجھے خون چاہیے';
@@ -130,6 +129,22 @@ class AppLocalizationsGeneratedUr extends AppLocalizationsGenerated {
   @override
   String get requesterOffline =>
       'آف لائن · اس ڈیوائس پر نمونہ معلومات دستیاب ہیں۔';
+
+  @override
+  String get requesterGreetingWord => 'السلام علیکم';
+
+  @override
+  String get requesterRecentLabel => 'حالیہ';
+
+  @override
+  String get requesterDisclaimer => 'طبی وضاحت';
+
+  @override
+  String get requesterDisclaimerBody =>
+      'لائف لنک عطیہ دہندگان اور بلڈ بینک کو جوڑتا ہے۔ یہ طبی مشورہ نہیں دیتا۔';
+
+  @override
+  String get requesterClose => 'بند کریں';
 
   @override
   String get activityDonations => 'عطیات';

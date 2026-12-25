@@ -781,15 +781,15 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                     size: 18,
                                   ),
                                   label: Flexible(
-                                        child: Text(
-                                          _copy(
-                                            'Medical safety information',
-                                            'طبی حفاظت کی معلومات',
-                                          ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
+                                    child: Text(
+                                      _copy(
+                                        'Medical safety information',
+                                        'طبی حفاظت کی معلومات',
                                       ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                   style: TextButton.styleFrom(
                                     foregroundColor: color,
                                   ),

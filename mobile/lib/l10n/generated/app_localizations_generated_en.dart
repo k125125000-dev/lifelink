@@ -73,7 +73,7 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
 
   @override
   String get requesterHomeIntro =>
-      'Tell us what you need. We will guide you through each step.';
+      'Tell us what you need. We will do the rest.';
 
   @override
   String get requesterNeedBlood => 'I need blood';
@@ -132,6 +132,22 @@ class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
   @override
   String get requesterOffline =>
       'Offline · sample information is available on this device.';
+
+  @override
+  String get requesterGreetingWord => 'Hello';
+
+  @override
+  String get requesterRecentLabel => 'Recent';
+
+  @override
+  String get requesterDisclaimer => 'Medical disclaimer';
+
+  @override
+  String get requesterDisclaimerBody =>
+      'LifeLink connects donors and blood banks. It does not give medical advice.';
+
+  @override
+  String get requesterClose => 'Close';
 
   @override
   String get activityDonations => 'Donations';

@@ -567,11 +567,7 @@ class _MapArtPainter extends CustomPainter {
         Paint()..color = LLColors.lifeRed,
       );
       canvas.drawArc(
-        Rect.fromCenter(
-          center: marker.translate(0, 3),
-          width: 11,
-          height: 9,
-        ),
+        Rect.fromCenter(center: marker.translate(0, 3), width: 11, height: 9),
         3.14159,
         3.14159,
         true,
