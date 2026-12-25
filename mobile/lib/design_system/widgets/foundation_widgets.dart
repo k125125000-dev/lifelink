@@ -1881,10 +1881,7 @@ class _LLEmptyArt extends StatelessWidget {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        const CustomPaint(
-          size: Size.square(104),
-          painter: _EmptyHaloPainter(),
-        ),
+        const CustomPaint(size: Size.square(104), painter: _EmptyHaloPainter()),
         Icon(icon, size: 40, color: LLColors.lifeRed),
       ],
     ),
