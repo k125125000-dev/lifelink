@@ -708,10 +708,10 @@ class _RingPainter extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 11 * unit
+          ..strokeWidth = 8 * unit
           ..strokeCap = StrokeCap.round
-          ..color = LLColors.lifeRed.withValues(alpha: .45)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * unit),
+          ..color = LLColors.lifeRed.withValues(alpha: .5)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 * unit),
       )
       ..drawArc(
         rect,
@@ -738,10 +738,10 @@ class _RingPainter extends CustomPainter {
     canvas
       ..drawCircle(
         tip,
-        6 * unit,
+        4.6 * unit,
         Paint()
-          ..color = LLColors.lifeRed.withValues(alpha: .5)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * unit),
+          ..color = LLColors.lifeRed.withValues(alpha: .55)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1.8 * unit),
       )
       ..drawCircle(tip, 4.4 * unit, Paint()..color = LLColors.pureWhite)
       ..drawCircle(tip, 2.8 * unit, Paint()..color = LLColors.lifeRed);

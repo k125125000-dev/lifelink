@@ -16,6 +16,53 @@ import '../quality/motion_widgets.dart';
 /// Shared F0 widgets. Feature screens should compose these rather than
 /// re-implementing LifeLink's palette, radius, or interaction behavior.
 
+/// Height of the floating pill plus its outer margins, without the system
+/// inset. Mirrors the geometry inside [LLBottomNav].
+double llNavBarHeight(BuildContext context) {
+  final scale = MediaQuery.maybeOf(context)?.textScaler.scale(1) ?? 1;
+  return LLSpacing.navHeight + (scale - 1).clamp(0, 1) * 48 + 18;
+}
+
+/// Full bottom reserve for content drawn behind [LLBottomNav].
+double llNavBottomInset(BuildContext context) =>
+    llNavBarHeight(context) + (MediaQuery.maybeOf(context)?.padding.bottom ?? 0);
+
+/// Scaffold whose body extends behind the floating navigation and receives the
+/// matching bottom inset in `MediaQuery.padding`.
+///
+/// Scroll views and `SafeArea`s inside the body then reserve exactly the right
+/// space without every screen re-deriving the nav height.
+class LLNavScaffold extends StatelessWidget {
+  const LLNavScaffold({
+    super.key,
+    required this.body,
+    required this.navigation,
+    this.extendBody = true,
+  });
+
+  final Widget body;
+  final Widget navigation;
+  final bool extendBody;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final reserved = extendBody ? llNavBarHeight(context) : 0.0;
+    return Scaffold(
+      extendBody: extendBody,
+      body: MediaQuery(
+        data: media.copyWith(
+          padding: media.padding.copyWith(
+            bottom: media.padding.bottom + reserved,
+          ),
+        ),
+        child: body,
+      ),
+      bottomNavigationBar: navigation,
+    );
+  }
+}
+
 class LLAppBar extends StatelessWidget implements PreferredSizeWidget {
   const LLAppBar({
     super.key,

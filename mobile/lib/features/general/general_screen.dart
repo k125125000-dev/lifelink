@@ -2111,6 +2111,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
       return item['type'] == _inboxFilter;
     }).toList();
     final urgentMessages = _inboxFilter == 'urgent';
+    final shown = matching.take(2).toList();
+    final earlier = matching.skip(2).toList();
     final filterLabels = <String, String>{
       'all': _copy('All', 'تمام'),
       'urgent': _copy('Urgent', 'فوری'),
@@ -2285,65 +2287,60 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 ),
               )
             else
-              for (final item in matching)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(LLRadii.card),
-                      border: Border.all(color: LLColors.redTint50),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: LLColors.shadowSoft,
-                          blurRadius: 12,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Material(
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(LLRadii.card),
-                      clipBehavior: Clip.antiAlias,
-                      child: LLNotificationTile(
-                        title: localizedSample(
-                          item['title'] as String? ??
-                              _copy('Sample message', 'نمونہ پیغام'),
-                          urdu: _isUrdu,
-                        ),
-                        subtitle: localizedSample(
-                          item['message'] as String? ??
-                              _copy(
-                                'Sample details unavailable.',
-                                'نمونہ تفصیل دستیاب نہیں۔',
-                              ),
-                          urdu: _isUrdu,
-                        ),
-                        unread: item['read'] != true,
-                        onTap: () => _markInboxRead(id: item['id'] as String?),
-                      ),
-                    ),
-                  ),
-                ),
-            const SizedBox(height: 14),
-            Text(
-              _copy('Earlier', 'پہلے'),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            Text(
-              _copy(
-                'Older sample notifications appear here when available.',
-                'پرانے نمونہ نوٹیفکیشن دستیاب ہونے پر یہاں دکھائی دیں گے۔',
+              for (final item in shown) _inboxTile(item),
+            if (earlier.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              Text(
+                _copy('Earlier', 'پہلے'),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+              const SizedBox(height: 10),
+              for (final item in earlier) _inboxTile(item),
+            ],
           ],
         ),
       ),
     );
   }
+
+
+  Widget _inboxTile(Map<String, Object?> item) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(LLRadii.card),
+        border: Border.all(color: LLColors.redTint50),
+        boxShadow: const [
+          BoxShadow(
+            color: LLColors.shadowSoft,
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(LLRadii.card),
+        clipBehavior: Clip.antiAlias,
+        child: LLNotificationTile(
+          title: localizedSample(
+            item['title'] as String? ?? _copy('Sample message', 'نمونہ پیغام'),
+            urdu: _isUrdu,
+          ),
+          subtitle: localizedSample(
+            item['message'] as String? ??
+                _copy('Sample details unavailable.', 'نمونہ تفصیل دستیاب نہیں۔'),
+            urdu: _isUrdu,
+          ),
+          unread: item['read'] != true,
+          onTap: () => _markInboxRead(id: item['id'] as String?),
+        ),
+      ),
+    ),
+  );
 
   Widget _profileHubScreen() {
     final store = DemoStoreScope.of(context);
@@ -2378,8 +2375,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
         .where((item) => item['read'] != true)
         .length;
 
-    return Scaffold(
-      extendBody: true,
+    return LLNavScaffold(
       body: ListView(
         padding: EdgeInsets.only(
           bottom: MediaQuery.paddingOf(context).bottom + 24,
@@ -2582,7 +2578,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: LLBottomNav(
+      navigation: LLBottomNav(
         selectedIndex: 4,
         inboxBadge: unread,
         labels: [
