@@ -99,7 +99,7 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
                               style: TextStyle(
                                 color: ink,
                                 fontSize: 24,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 height: isUrdu ? 2 : 1.35,
                               ),
                             ),

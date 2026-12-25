@@ -348,10 +348,10 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                         style: Theme.of(context).textTheme.headlineLarge
                             ?.copyWith(
                               color: LLColors.pureWhite,
-                              fontSize: ur ? 24 : 28,
+                              fontSize: ur ? 24 : 32,
                               fontWeight: FontWeight.w800,
                               height: ur ? 2 : 1.15,
-                              letterSpacing: ur ? 0 : -.6,
+                              letterSpacing: ur ? 0 : -.64,
                             ),
                       ),
                     ),
