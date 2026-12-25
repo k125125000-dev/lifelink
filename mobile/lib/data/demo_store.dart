@@ -64,6 +64,7 @@ class DemoStore extends ChangeNotifier {
     'inbox': [
       {
         'id': 'sample-alert-01',
+        'icon': 'drop',
         'type': 'urgent',
         'title': 'Sample donor alert',
         'message': 'Sample request · A+ · 2 units · Sample Hospital 1',
@@ -72,6 +73,7 @@ class DemoStore extends ChangeNotifier {
       },
       {
         'id': 'sample-update-01',
+        'icon': 'shd',
         'type': 'updates',
         'title': 'Sample request update',
         'message': 'Sample status · verified by sample staff',
@@ -80,6 +82,7 @@ class DemoStore extends ChangeNotifier {
       },
       {
         'id': 'sample-urgent-02',
+        'icon': 'cal',
         'type': 'urgent',
         'title': 'Sample cooldown reminder',
         'message': 'Sample eligibility returns in 12 days · sample data',
@@ -88,6 +91,7 @@ class DemoStore extends ChangeNotifier {
       },
       {
         'id': 'sample-update-02',
+        'icon': 'route',
         'type': 'updates',
         'title': 'Sample centre update',
         'message': 'Sample blood bank updated its opening hours',

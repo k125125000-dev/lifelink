@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_routes.dart';
 import '../../core/permissions/permission_service.dart';
 import '../../core/text/bidi.dart';
+import '../../design_system/icons/ll_vector_icon.dart';
 import '../../core/text/sample_copy.dart';
 import '../../data/demo_store.dart';
 import '../../design_system/design_tokens.dart';
@@ -2110,22 +2111,25 @@ class _GeneralScreenState extends State<GeneralScreen> {
       if (_inboxFilter == 'all') return true;
       return item['type'] == _inboxFilter;
     }).toList();
-    final urgentMessages = _inboxFilter == 'urgent';
+    final urgentOnly = _inboxFilter == 'urgent';
     final fresh = matching.where((item) => item['read'] != true).toList();
     final earlier = matching.where((item) => item['read'] == true).toList();
     final filterLabels = <String, String>{
-      'all': _copy('All', 'تمام'),
+      'all': _copy('All', 'سب'),
       'urgent': _copy('Urgent', 'فوری'),
       'updates': _copy('Updates', 'اپ ڈیٹس'),
     };
-    const double minTopPad = 18;
-    final top = math.max(minTopPad, MediaQuery.paddingOf(context).top + 8);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final wide = textScale > 1.3;
-    // The wave edge is painted at a fixed depth, so the hero has to grow with
-    // the text or large-type users see labels sitting on the curve.
+    const double minTopPad = 18;
+    final top = math.max(minTopPad, MediaQuery.paddingOf(context).top + 8);
+    // The wave edge is painted at a fixed depth, so the hero grows with the
+    // text scale or large-type users see labels sitting on the curve.
     final cappedScale = textScale > 2 ? 2.0 : textScale;
-    final heroBottom = 62 * cappedScale;
+    final heroBottom = 110 * cappedScale;
+    final countLabel = isolateValueRuns(
+      _copy('$unread unread', '$unread نہ پڑھے'),
+    );
 
     return Scaffold(
       body: ListView(
@@ -2144,6 +2148,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
                         _copy('Inbox', 'ان باکس'),
                         style: Theme.of(context).textTheme.headlineLarge
                             ?.copyWith(
+                              fontSize: 30,
+                              height: 1.15,
                               color: LLColors.pureWhite,
                               fontWeight: FontWeight.w800,
                             ),
@@ -2161,29 +2167,33 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                if (wide) ...[
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: LLColors.pureWhite,
+                const SizedBox(height: 30),
+                if (wide)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          countLabel,
+                          textAlign: TextAlign.start,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(color: LLColors.pureWhite),
+                        ),
                       ),
-                    ),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: _markAllReadButton(unread),
-                  ),
-                ] else
+                      const SizedBox(height: 6),
+                      _markAllReadButton(unread),
+                    ],
+                  )
+                else
                   Row(
                     children: [
                       Expanded(
                         child: Semantics(
                           liveRegion: true,
                           child: Text(
-                            _copy('$unread unread', '$unread غیر پڑھے ہوئے'),
+                            countLabel,
+                            textAlign: TextAlign.start,
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(color: LLColors.pureWhite),
                           ),
@@ -2197,7 +2207,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    alignment: WrapAlignment.center,
+                    alignment: WrapAlignment.start,
                     children: [
                       for (final entry in filterLabels.entries)
                         _inboxFilterButton(entry, compact: true),
@@ -2234,7 +2244,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                   ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 240),
                     child: LLEmptyState(
-                      title: urgentMessages
+                      title: urgentOnly
                           ? _copy('No urgent messages', 'کوئی فوری پیغام نہیں')
                           : _copy('No messages yet', 'ابھی کوئی پیغام نہیں'),
                       message: _copy(
@@ -2246,9 +2256,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 else ...[
                   if (fresh.isNotEmpty) ...[
                     _inboxGroupLabel(
-                      urgentMessages
-                          ? _copy('Urgent', 'فوری')
-                          : _copy('Today', 'آج'),
+                      urgentOnly ? _copy('Urgent', 'فوری') : _copy('Today', 'آج'),
                     ),
                     for (final item in fresh) _inboxTile(item),
                   ],
@@ -2257,14 +2265,14 @@ class _GeneralScreenState extends State<GeneralScreen> {
                     _inboxGroupLabel(_copy('Earlier', 'پہلے')),
                     for (final item in earlier) _inboxTile(item),
                   ],
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 14),
                   Text(
                     _copy('Demo mode · sample data', 'ڈیمو موڈ · نمونہ ڈیٹا'),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(
                         context,
-                      ).colorScheme.onSurface.withValues(alpha: .55),
+                      ).colorScheme.onSurface.withValues(alpha: .6),
                     ),
                   ),
                 ],
@@ -2279,7 +2287,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
   Widget _markAllReadButton(int unread) => TextButton(
     onPressed: unread == 0 ? null : _markInboxRead,
     child: Text(
-      _copy('Mark all read', 'سب کو پڑھا ہوا کریں'),
+      _copy('Mark all read', 'سب پڑھے ہوئے کریں'),
       style: const TextStyle(
         color: LLColors.pureWhite,
         decoration: TextDecoration.underline,
@@ -2291,7 +2299,8 @@ class _GeneralScreenState extends State<GeneralScreen> {
     padding: const EdgeInsets.only(bottom: 10),
     child: Text(
       label.toUpperCase(),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        fontSize: 11,
         fontWeight: FontWeight.w800,
         letterSpacing: 1.2,
         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .68),
@@ -2299,16 +2308,22 @@ class _GeneralScreenState extends State<GeneralScreen> {
     ),
   );
 
-  /// Notification card matching `.nt`: 24 radius, start accent for unread,
-  /// trailing time column with the unread dot, icon medallion.
+  /// Notification row matching the prototype's `.nt`: 24 radius card, 40 px
+  /// medallion drawn from the design's own vector paths, 14/700 title,
+  /// 13 px body, trailing time column with the unread dot, and the 3 px start
+  /// accent plus red glow for unread rows.
   Widget _inboxTile(Map<String, Object?> item) {
     final theme = Theme.of(context);
     final unread = item['read'] != true;
-    final time = item['time'] as String?;
-    final icon = item['type'] == 'updates'
-        ? Icons.local_hospital_outlined
-        : Icons.water_drop_outlined;
+    final rawTime = item['time'] as String? ?? '';
+    final time = rawTime.isEmpty
+        ? ''
+        : ltrIsolate(localizedSample(rawTime, urdu: _isUrdu));
+    final icon = item['icon'] as String? ?? (unread ? 'drop' : 'shd');
+    final title = localisedOrNull(item['title'] as String?);
+    final body = localisedOrNull(item['message'] as String?);
     final radius = BorderRadius.circular(LLRadii.card);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: DecoratedBox(
@@ -2341,111 +2356,88 @@ class _GeneralScreenState extends State<GeneralScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (unread) Container(width: 3, color: LLColors.lifeRed),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 16,
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: unread
-                                    ? const LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          LLColors.lifeRed,
-                                          LLColors.deepCrimson,
-                                        ],
-                                      )
-                                    : null,
-                                color: unread ? null : LLColors.deepShadow,
-                              ),
-                              child: Icon(
-                                icon,
-                                size: 20,
-                                color: LLColors.pureWhite,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    localizedSample(
-                                      item['title'] as String? ??
-                                          _copy(
-                                            'Sample message',
-                                            'نمونہ پیغام',
-                                          ),
-                                      urdu: _isUrdu,
-                                    ),
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                    if (unread)
+                      const SizedBox(
+                        width: 3,
+                        child: ColoredBox(color: LLColors.lifeRed),
+                      ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LLMedallion(
+                            icon: icon,
+                            urgent: unread && item['type'] == 'urgent',
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontSize: 14,
+                                    height: 1.4,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    localizedSample(
-                                      item['message'] as String? ??
-                                          _copy(
-                                            'Sample details unavailable.',
-                                            'نمونہ تفصیل دستیاب نہیں۔',
-                                          ),
-                                      urdu: _isUrdu,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: .77),
-                                    ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  body,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 13,
+                                    height: 1.35,
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: .77),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            if (time != null || unread) ...[
-                              const SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  if (time != null)
-                                    Text(
-                                      localizedSample(time, urdu: _isUrdu),
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            color: theme.colorScheme.onSurface
-                                                .withValues(alpha: .77),
-                                          ),
-                                    ),
-                                  if (unread)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 6),
-                                      child: Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: LLColors.lifeRed,
+                          ),
+                          if (time.isNotEmpty || unread) ...[
+                            const SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                if (time.isNotEmpty)
+                                  Text(
+                                    time,
+                                    textAlign: TextAlign.end,
+                                    style: theme.textTheme.labelSmall
+                                        ?.copyWith(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: .77),
                                         ),
+                                  ),
+                                if (unread)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: LLColors.lifeRed,
                                       ),
                                     ),
-                                ],
-                              ),
-                            ],
+                                  ),
+                              ],
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
+                  ),
                   ],
                 ),
               ),
@@ -2454,6 +2446,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
         ),
       ),
     );
+  }
+
+  /// Sample copy is translated by the shared helper; anything that comes back
+  /// unchanged is still isolated so digits keep their order in Urdu.
+  String localisedOrNull(String? raw) {
+    final value = raw ?? _copy('Sample message', 'نمونہ پیغام');
+    return isolateValueRuns(localizedSample(value, urdu: _isUrdu));
   }
 
   Widget _profileHubScreen() {
