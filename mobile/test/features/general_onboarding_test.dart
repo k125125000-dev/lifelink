@@ -246,12 +246,15 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester, '/screen/G-11');
+    // The design opens on the "All" segment, so both sample items show.
     expect(find.text('Sample donor alert'), findsOneWidget);
-    expect(find.text('Sample request update'), findsNothing);
+    expect(find.text('Sample request update'), findsOneWidget);
+    expect(find.text('2 unread'), findsOneWidget);
 
     await tester.tap(find.text('Updates'));
     await pumpBounded(tester);
     expect(find.text('Sample request update'), findsOneWidget);
+    expect(find.text('Sample donor alert'), findsNothing);
     expect(
       find.text('Sample status · verified by sample staff'),
       findsOneWidget,
@@ -266,8 +269,12 @@ void main() {
       isTrue,
     );
 
+    await tester.tap(find.text('All'));
+    await pumpBounded(tester);
     await tester.tap(find.text('Urgent'));
     await pumpBounded(tester);
+    expect(find.text('Sample donor alert'), findsOneWidget);
+    expect(find.text('Sample request update'), findsNothing);
     store.setValue('inbox', []);
     await pumpBounded(tester);
     expect(find.text('No urgent messages'), findsOneWidget);

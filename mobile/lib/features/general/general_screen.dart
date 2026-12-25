@@ -2118,8 +2118,12 @@ class _GeneralScreenState extends State<GeneralScreen> {
       'urgent': _copy('Urgent', 'فوری'),
       'updates': _copy('Updates', 'اپ ڈیٹس'),
     };
-    final top = math.max(18.0, MediaQuery.paddingOf(context).top + 8);
-    final wide = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final top = math.max(18, MediaQuery.paddingOf(context).top + 8);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final wide = textScale > 1.3;
+    // The wave edge is painted at a fixed depth, so the hero has to grow with
+    // the text or large-type users see labels sitting on the curve.
+    final heroBottom = 62 * textScale.clamp(1.0, 2.0);
 
     return Scaffold(
       body: ListView(
@@ -2127,7 +2131,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
         children: [
           LLHeroPanel(
             kind: LLHeroKind.inbox,
-            padding: EdgeInsets.fromLTRB(20, top, 20, 62),
+            padding: EdgeInsets.fromLTRB(20, top, 20, heroBottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
