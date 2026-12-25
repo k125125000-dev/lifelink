@@ -126,3 +126,17 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - Tests: `TC-FR-GEN-018` in `mobile/test/bidi_blood_group_test.dart` — group alone, in a sentence, in a list, a
   trailing separator, units and a phone code, plus a widget test in Urdu RTL asserting no `·` after an isolate and no
   flipped sign. G-11 Urdu RTL re-scored 9.
+
+## 2026-12-25: FR-GEN-018 closed, G-11 accepted at 9.0
+
+- `bidiSegment` now keeps only the middot inside the isolate (`' ·'`) and leaves the following space to the copy, so a
+  call site reads `'${bidiSegment(group)} $status'` and still gets exactly one space. The comma variant is
+  `separator: ','`.
+- 15 call sites swept (donor journey/library/registration, general, donor contact, need blood, request activity,
+  cancel, closure, series detail, status timeline); no `ltrIsolate(...)` is followed by a separator any more.
+- `TC-FR-GEN-018` (`mobile/test/bidi_blood_group_test.dart`) covers a group alone, inside an Urdu sentence, inside a
+  list, a trailing separator, units and a phone code, plus a widget test in RTL asserting no `·` after an isolate and
+  no flipped sign. `D-06` expectations updated to the corrected string.
+- CI green on `b019ea0`: 343 tests, analyze 0 issues, formatting clean.
+- G-11 re-scored: Layout 9, Colour 9, Typography 9, Components 9, Icons 9, Urdu RTL 9, 200%/reduced motion 9 (9.0).
+- Next: G-03 onboarding (draft-lite reference), then the requester flow, one screen per pass.

@@ -149,3 +149,9 @@ Left: prototype. Middle: app golden. Right: 50% overlay. Top row English light, 
 ![G-12](visual/G-12_compare.jpg)
 
 ![D-07](visual/D-07_compare.jpg)
+
+### Urdu RTL re-score after FR-GEN-018
+
+G-11 is 9.0 across all seven categories. The only known Urdu difference left is stylistic: the prototype uses
+`{n} نہ پڑھے` for the unread count while the app writes `{n} غیر پڑھے ہوئے`, which is the plainer phrasing this
+product uses elsewhere. No stray dot, flipped sign or re-ordered time remains.
