@@ -2123,7 +2123,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
     final wide = textScale > 1.3;
     // The wave edge is painted at a fixed depth, so the hero has to grow with
     // the text or large-type users see labels sitting on the curve.
-    final heroBottom = 62 * textScale.clamp(1.0, 2.0);
+    final heroBottom = 62.0 * math.min(textScale, 2.0);
 
     return Scaffold(
       body: ListView(
