@@ -40,10 +40,7 @@ void main() {
 
     test('units and codes are isolated the same way', () {
       expect(bidiSegment('2 units'), '\u20662 units ·\u2069');
-      expect(
-        bidiSegment('+92 300 1234567'),
-        '\u2066+92 300 1234567 ·\u2069',
-      );
+      expect(bidiSegment('+92 300 1234567'), '\u2066+92 300 1234567 ·\u2069');
     });
   });
 
