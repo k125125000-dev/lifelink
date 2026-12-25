@@ -181,7 +181,7 @@ void main() {
     expect(find.text('Requester-submitted sample request'), findsOneWidget);
     expect(
       find.textContaining(
-        'Sample request · \u2066B+\u2069 · 2 units · Sample Hospital',
+        'Sample request · \u2066B+ · \u20692 units · Sample Hospital',
       ),
       findsOneWidget,
     );

@@ -10,8 +10,8 @@ void main() {
 
     test('pins digits and latin notes inside Urdu sample copy', () {
       final result = isolateValueRuns('نمونہ درخواست · A+ · 2 یونٹ');
-      expect(result.contains('\u2066A+\u2069'), isTrue);
-      expect(result.contains('\u20662\u2069'), isTrue);
+      // FR-GEN-018: the separators now travel inside the isolate.
+      expect(result.contains('\u2066A+ · 2\u2069'), isTrue);
     });
 
     test('leaves pure English copy untouched', () {

@@ -65,7 +65,7 @@ void main() {
       ),
     );
     expect(find.byType(Text), findsNWidgets(strings.length));
-    for (final Text text in tester.widgetList<Text>(find.byType(Text))) {
+    for (final text in tester.widgetList<Text>(find.byType(Text))) {
       final data = text.data ?? '';
       expect(data.contains('\u2069 ·'), isFalse, reason: data);
       expect(data.contains('\u2066+A'), isFalse, reason: data);
