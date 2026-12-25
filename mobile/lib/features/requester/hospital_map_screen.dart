@@ -429,8 +429,7 @@ class _SampleRoadPainter extends CustomPainter {
       ..drawLine(Offset(0, h * .769), Offset(w, h * .641), road)
       ..drawLine(Offset(w * .257, 0), Offset(w * .371, h), road)
       ..drawLine(Offset(w * .743, 0), Offset(w * .657, h), road);
-    final cross = Paint()
-      ..color = LLColors.pureWhite.withValues(alpha: .92);
+    final cross = Paint()..color = LLColors.pureWhite.withValues(alpha: .92);
     for (final (cx, cy) in [(w * .171, h * .205), (w * .771, h * .769)]) {
       canvas
         ..drawRect(
