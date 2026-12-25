@@ -118,6 +118,7 @@ class LLButton extends StatelessWidget {
     this.icon,
     this.padding,
     this.borderRadius,
+    this.expanded = false,
   });
   final String label;
   final VoidCallback? onPressed;
@@ -131,6 +132,10 @@ class LLButton extends StatelessWidget {
   /// Corner radius override; defaults to [LLRadii.button]. The onboarding
   /// call to action is a full pill (28) in the design, not the standard 16.
   final double? borderRadius;
+
+  /// Fills the available width and centres the label inside it. Off by
+  /// default so docked and inline buttons keep their intrinsic width.
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +211,7 @@ class LLButton extends StatelessWidget {
         onPressed: action,
         padding: padding,
         borderRadius: borderRadius,
+        expandChild: expanded,
         minimumHeight: variant == LLButtonVariant.emergency
             ? LLSpacing.emergencyTarget
             : LLSpacing.touchTarget,
@@ -1848,6 +1854,7 @@ class _LLGradientSurface extends StatefulWidget {
     required this.child,
     this.padding,
     this.borderRadius,
+    this.expandChild = false,
   });
 
   final Color color;
@@ -1856,6 +1863,7 @@ class _LLGradientSurface extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final double? borderRadius;
+  final bool expandChild;
 
   @override
   State<_LLGradientSurface> createState() => _LLGradientSurfaceState();
@@ -1939,7 +1947,7 @@ class _LLGradientSurfaceState extends State<_LLGradientSurface> {
                               vertical: LLSpacing.cardGap,
                             ),
                         child: Center(
-                          widthFactor: 1,
+                          widthFactor: widget.expandChild ? null : 1,
                           heightFactor: 1,
                           child: widget.child,
                         ),
