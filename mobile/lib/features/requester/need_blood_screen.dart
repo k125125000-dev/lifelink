@@ -222,10 +222,31 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          TextButton.icon(
-                            onPressed: _showDisclaimer,
-                            icon: const Icon(Icons.info_outline),
-                            label: Text(l10n.text('medicalDisclaimer')),
+                          Semantics(
+                            button: true,
+                            label: l10n.text('medicalDisclaimer'),
+                            child: InkWell(
+                              onTap: _showDisclaimer,
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.info_outline,
+                                    color: LLColors.lifeRed,
+                                  ),
+                                  const SizedBox(width: LLSpacing.unit),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.text('medicalDisclaimer'),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        decoration:
+                                            TextDecoration.underline,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                           Text(l10n.text('medicalDisclaimerText')),
                         ],
@@ -619,10 +640,6 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                ),
-                Text(
-                  l10n.text('unitsLabel'),
-                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),
