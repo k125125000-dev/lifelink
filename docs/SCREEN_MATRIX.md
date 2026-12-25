@@ -9,15 +9,34 @@ The `design_*` goldens in `mobile/test/goldens/` use the prototype's own sample 
 Scores are the developer's own visual judgement out of 10, not an independent review. The repository does not define
 the seven categories, so the ones below are the developer's choice.
 
-| Category | G-12 | D-07 |
-| --- | --- | --- |
-| Layout and spacing | 9 | 9 |
-| Colour and tokens | 9 | 9 |
-| Typography | 9 | 9 |
-| Components and shapes | 9 | 9 |
-| Icons and art | 9 | 9 |
-| Urdu RTL and dark theme | 9 | 9 |
-| 200% text and reduced motion | 9 | 9 |
+| Category | G-12 | D-07 | G-11 |
+| --- | --- | --- | --- |
+| Layout and spacing | 9 | 9 | 9 |
+| Colour and tokens | 9 | 9 | 9 |
+| Typography | 9 | 9 | 8.5 |
+| Components and shapes | 9 | 9 | 9 |
+| Icons and art | 9 | 9 | 8.5 |
+| Urdu RTL and dark theme | 9 | 9 | 8.5 |
+| 200% text and reduced motion | 9 | 9 | 9 |
+
+### Bespoke polish progress (one screen at a time, design order)
+
+`bespoke-polished` means the screen was rebuilt against the prototype's own computed CSS and scored 9+ in every
+category after side-by-side and 50% overlay review. `layer-only` means it only inherits the shared design layer.
+
+| Screen | Reference | State | Mean of the seven scores |
+| --- | --- | --- | --- |
+| G-12 Profile hub | final-chain | bespoke-polished | 9.0 |
+| D-07 Alert detail | final-chain | bespoke-polished | 9.0 |
+| G-11 Inbox | final-chain | bespoke-polished, 3 tenths open | 8.8 |
+| G-03 Onboarding | draft-lite | layer-only | not scored yet |
+| R-01 Requester home | draft-lite | layer-only | not scored yet |
+| R-02 Need blood form | final-chain | layer-only (structure follows the draft, not the final chain) | not scored yet |
+| all other screens | mixed | layer-only | not scored yet |
+
+Open G-11 differences: the hero is about 30 px shorter than the prototype and the cards are 76 px tall against
+87 px, so type is one step smaller (title 13.5 vs 14, body 12 vs 13); the prototype's medallions are bespoke SVGs
+where the app uses Material glyphs; in Urdu the `9:00 AM` sample time re-orders as `AM 9:00` under bidi.
 
 Known differences and limits:
 

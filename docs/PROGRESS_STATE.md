@@ -70,3 +70,22 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - Known nits for the next batch: the countdown ring's outer glow reaches the card edge in
   D-07, the inbox "Earlier" section is an empty band, and scroll views have no nav-height
   bottom inset so the last row sits under the floating bar.
+
+## 2026-12-25: bespoke polish, screen 1 of 5 (G-11 Inbox)
+
+- Owner's three nits fixed once, in shared places: the D-07 ring glow is clipped to the card, the inbox gained real
+  `TODAY`/`EARLIER` grouping (no empty band), and every nav-bearing scroll view reserves
+  `LLSpacing.navHeight + 18` (+48 at 200% text) plus the system inset through `LLNavScaffold`.
+  `mobile/test/nav_inset_test.dart` proves the last row clears the docked bar in en and ur at 200% text.
+- G-11 rebuilt against the prototype CSS: crimson hero with the `All | Urgent | Updates` segmented pill row inside
+  the hero, live unread count, `Mark all read`, wave edge, then 24-radius cards with filled medallions, 14/700
+  titles, 77%-ink bodies, right-aligned time with the unread dot and the 3 px start accent (4-item seed:
+  `sample-alert-01`, `sample-update-01`, `sample-urgent-02`, `sample-update-02`).
+- `All` is the default segment, matching the prototype; `FR-NOT-010` was updated to that behaviour instead of
+  asserting the old urgent-first default.
+- New goldens: `R-01`..`R-03` frames and 200% text frames for `G-03`, `G-11`, `R-01`..`R-03`.
+- Honest score for G-11: 8.8 mean (typography, icons, Urdu RTL are 8.5). Remaining gaps are listed in
+  `docs/SCREEN_MATRIX.md`; three tenths are still open before I move to G-03.
+- Note for the workflow: a `[render-goldens]` push re-renders the PNGs in a follow-up bot commit, so the `android`
+  job in that same run compares against the previous PNGs and reports goldens as changed. Dispatch `ci.yml` on the
+  bot commit to get a true verdict.
