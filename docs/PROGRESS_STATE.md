@@ -89,3 +89,20 @@ Recommendation: the source is already on the branch, so remove the zip from `mai
 - Note for the workflow: a `[render-goldens]` push re-renders the PNGs in a follow-up bot commit, so the `android`
   job in that same run compares against the previous PNGs and reports goldens as changed. Dispatch `ci.yml` on the
   bot commit to get a true verdict.
+
+## 2026-12-25: bespoke polish, G-11 fix pass (typography, icons, Urdu)
+
+- Hero metrics from the prototype: 110 px of hero below the filter row, plus 36 px per text-scale step so 200%
+  text never sits on the wave; cards pinned to the design's 87 px with a `minHeight` that still grows for large type.
+- Typography: 14/700 title at 1.4 line height, 13 px body at 1.35 with the design's 77% ink — the app no longer uses
+  a theme step down from the design.
+- Icons: `LLVectorIcon` draws the prototype's own 24×24 path data with a small SVG path scanner (arc flags, implicit
+  repeats, absolute and relative commands). Exported to `mobile/assets/design/icons/*.svg`; no Material glyph or emoji
+  is used in the inbox. `LLIconMedallion` is the shared 40 px disc.
+- Urdu bidi: `isolateValueRuns` in `lib/core/text/bidi.dart` isolates times, dates and digit runs inside Urdu copy;
+  the inbox time goes through `ltrIsolate`, so `9:00 AM` keeps its order. Unit tests in
+  `test/bidi_value_isolation_test.dart`, widget tests in `test/g11_inbox_bidi_test.dart` (medallions, 14/700 metrics,
+  RTL time isolation, 200% Urdu layout).
+- CI note: the goldens bot rewrites and re-formats files in a follow-up commit, so a `[render-goldens]` push always
+  shows golden/lint noise in its own `android` job. Dispatch `ci.yml` on the bot commit for the true verdict.
+- Next: G-03 onboarding, then the requester flow, one screen at a time.

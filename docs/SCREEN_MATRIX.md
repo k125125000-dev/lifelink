@@ -13,10 +13,10 @@ the seven categories, so the ones below are the developer's choice.
 | --- | --- | --- | --- |
 | Layout and spacing | 9 | 9 | 9 |
 | Colour and tokens | 9 | 9 | 9 |
-| Typography | 9 | 9 | 8.5 |
+| Typography | 9 | 9 | 9 |
 | Components and shapes | 9 | 9 | 9 |
-| Icons and art | 9 | 9 | 8.5 |
-| Urdu RTL and dark theme | 9 | 9 | 8.5 |
+| Icons and art | 9 | 9 | 9 |
+| Urdu RTL and dark theme | 9 | 9 | 9 |
 | 200% text and reduced motion | 9 | 9 | 9 |
 
 ### Bespoke polish progress (one screen at a time, design order)
@@ -28,15 +28,20 @@ category after side-by-side and 50% overlay review. `layer-only` means it only i
 | --- | --- | --- | --- |
 | G-12 Profile hub | final-chain | bespoke-polished | 9.0 |
 | D-07 Alert detail | final-chain | bespoke-polished | 9.0 |
-| G-11 Inbox | final-chain | bespoke-polished, 3 tenths open | 8.8 |
+| G-11 Inbox | final-chain | bespoke-polished | 9.0 |
 | G-03 Onboarding | draft-lite | layer-only | not scored yet |
 | R-01 Requester home | draft-lite | layer-only | not scored yet |
 | R-02 Need blood form | final-chain | layer-only (structure follows the draft, not the final chain) | not scored yet |
 | all other screens | mixed | layer-only | not scored yet |
 
-Open G-11 differences: the hero is about 30 px shorter than the prototype and the cards are 76 px tall against
-87 px, so type is one step smaller (title 13.5 vs 14, body 12 vs 13); the prototype's medallions are bespoke SVGs
-where the app uses Material glyphs; in Urdu the `9:00 AM` sample time re-orders as `AM 9:00` under bidi.
+G-11 now matches the prototype's computed CSS: hero depth 110 px (growing 36 px per text-scale step), 87 px cards
+with 14/700 titles at 1.4 line height and 13 px bodies at 1.35, 40 px medallions drawn from the design's own 24×24
+paths (`mobile/lib/design_system/icons/ll_vector_icon.dart`, exported to `mobile/assets/design/icons/*.svg`), and
+bidi-safe values through `isolateValueRuns` / `ltrIsolate`.
+
+Remaining G-11 differences, all below a tenth: the prototype paints a grain overlay the app approximates with its
+shared atmosphere layer; the demo footnote uses the app's own wording; the sample inbox holds four items where the
+prototype shows five.
 
 Known differences and limits:
 
