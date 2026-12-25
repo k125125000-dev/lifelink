@@ -91,9 +91,10 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
                           children: [
                             Text(
                               greeting,
-                              textScaler: TextScaler.clamp(
-                                minScaleFactor: 1,
-                                maxScaleFactor: 1.35,
+                              textScaler: TextScaler.linear(
+                                MediaQuery.textScalerOf(context)
+                                    .scale(1)
+                                    .clamp(1, 1.35),
                               ),
                               style: TextStyle(
                                 color: ink,
@@ -105,9 +106,10 @@ class _RequesterHomeScreenState extends State<RequesterHomeScreen>
                             const SizedBox(height: 4),
                             Text(
                               l10n.text('requesterHomeIntro'),
-                              textScaler: TextScaler.clamp(
-                                minScaleFactor: 1,
-                                maxScaleFactor: 1.4,
+                              textScaler: TextScaler.linear(
+                                MediaQuery.textScalerOf(context)
+                                    .scale(1)
+                                    .clamp(1, 1.4),
                               ),
                               style: TextStyle(
                                 color: ink.withValues(alpha: .78),
@@ -516,9 +518,10 @@ class _RequesterDropButton extends StatelessWidget {
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              textScaler: TextScaler.clamp(
-                                minScaleFactor: .8,
-                                maxScaleFactor: 1.15,
+                              textScaler: TextScaler.linear(
+                                MediaQuery.textScalerOf(context)
+                                    .scale(1)
+                                    .clamp(.8, 1.15),
                               ),
                               style: TextStyle(
                                 color: LLColors.pureWhite,

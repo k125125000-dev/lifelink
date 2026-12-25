@@ -719,9 +719,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                 child: Text(
                                   _isUrdu ? titles[index].$2 : titles[index].$1,
                                   textAlign: TextAlign.center,
-                                  textScaler: TextScaler.clamp(
-                                    minScaleFactor: .85,
-                                    maxScaleFactor: _isUrdu ? 1.3 : 1.2,
+                                  textScaler: TextScaler.linear(
+                                    MediaQuery.textScalerOf(context)
+                                        .scale(1)
+                                        .clamp(.85, _isUrdu ? 1.3 : 1.2),
                                   ),
                                   style: TextStyle(
                                     color: color,
@@ -742,9 +743,10 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                       ? descriptions[index].$2
                                       : descriptions[index].$1,
                                   textAlign: TextAlign.center,
-                                  textScaler: TextScaler.clamp(
-                                    minScaleFactor: 1,
-                                    maxScaleFactor: 1.35,
+                                  textScaler: TextScaler.linear(
+                                    MediaQuery.textScalerOf(context)
+                                        .scale(1)
+                                        .clamp(1, 1.35),
                                   ),
                                   style: TextStyle(
                                     color: color.withValues(
@@ -790,15 +792,13 @@ class _GeneralScreenState extends State<GeneralScreen> {
                                     Icons.shield_outlined,
                                     size: 18,
                                   ),
-                                  label: Flexible(
-                                    child: Text(
-                                      _copy(
-                                        'Medical safety information',
-                                        'طبی حفاظت کی معلومات',
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
+                                  label: Text(
+                                    _copy(
+                                      'Medical safety information',
+                                      'طبی حفاظت کی معلومات',
                                     ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   style: TextButton.styleFrom(
                                     foregroundColor: color,

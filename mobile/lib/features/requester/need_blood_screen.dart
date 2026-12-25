@@ -363,17 +363,20 @@ class _NeedBloodScreenState extends State<NeedBloodScreen>
                             ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: _showDisclaimer,
-                      child: Text(
-                        l10n.text('medicalDisclaimer'),
-                        style: const TextStyle(
-                          color: LLColors.pureWhite,
-                          decoration: TextDecoration.underline,
-                        ),
+                  ],
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: _showDisclaimer,
+                    child: Text(
+                      l10n.text('medicalDisclaimer'),
+                      style: const TextStyle(
+                        color: LLColors.pureWhite,
+                        decoration: TextDecoration.underline,
                       ),
                     ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Align(
