@@ -117,9 +117,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('G-03 Urdu counter stays LTR inside RTL at 200%', (
-    tester,
-  ) async {
+  testWidgets('G-03 Urdu counter stays LTR inside RTL at 200%', (tester) async {
     await pumpScreen(tester, '/screen/G-02', textScale: 2);
     await tester.scrollUntilVisible(
       find.text('اردو'),

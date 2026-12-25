@@ -44,12 +44,8 @@ class _LogoMarkPainter extends CustomPainter {
     final drop = Path()
       ..moveTo(50, 5)
       ..cubicTo(50, 5, 17, 45, 17, 67)
-      ..arcToPoint(
-        const Offset(83, 67),
-        radius: const Radius.circular(33),
-        largeArcFlag: false,
-        clockwise: false,
-      )
+      ..cubicTo(17, 85, 31, 100, 50, 100)
+      ..cubicTo(69, 100, 83, 85, 83, 67)
       ..cubicTo(83, 45, 50, 5, 50, 5)
       ..close();
     canvas.drawPath(drop, Paint()..color = fill);
@@ -267,7 +263,7 @@ class _PawnScenePainter extends CustomPainter {
         y <= center.dy + radius;
         y += step
       ) {
-        if (Offset(x, y).distanceTo(center) <= radius) {
+        if ((Offset(x, y) - center).distance <= radius) {
           canvas.drawCircle(Offset(x, y), 1.8, paint);
         }
       }

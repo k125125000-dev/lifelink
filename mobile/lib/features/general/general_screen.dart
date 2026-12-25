@@ -633,7 +633,7 @@ class _GeneralScreenState extends State<GeneralScreen> {
     );
     // The design header sits 52 px from the frame top on every device.
     final topInset = MediaQuery.paddingOf(context).top;
-    final headerTop = (52 - topInset).clamp(8.0, 52.0).toDouble();
+    final headerTop = (52 - topInset).clamp(8.0, 52.0);
     return Scaffold(
       backgroundColor: darkScene ? LLColors.deepShadow : LLColors.pearlMist,
       body: DecoratedBox(
